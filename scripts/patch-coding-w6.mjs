@@ -109,28 +109,40 @@ const steps = [
 
   `💣 Step 4 — Fire a cannonball!
 
-① Click the PAINT icon (brush, bottom-right) → draw a small filled circle
+① First, make a variable to track which way Kart is pointing:
+   VARIABLES → "Make a Variable" → type "KartDir" → OK
+   Click Kart → inside the forever loop, snap at the top:
+   VARIABLES ▸ "set [KartDir] to ( )"
+     — scroll to the VERY BOTTOM of the Motion list
+     — the last 3 oval blocks are: "x position", "y position", "direction"
+     — drag the "direction" oval into the empty slot
+   ✅ Now KartDir always knows which way Kart is facing!
+
+② Click the PAINT icon (brush, bottom-right) → draw a small filled circle
    → rename it "Ball"
-② Click Ball → drag to code area:
+
+③ Click Ball → drag to code area:
    EVENTS ▸ "when 🚩 clicked"
    LOOKS  ▸ "hide"
 
-③ NEW empty spot — second stack:
+④ NEW empty spot — second stack:
    EVENTS ▸ "when [space] key pressed"
-   MOTION ▸ "go to [Kart]"
-     — click the dropdown → choose "Kart"
-   MOTION ▸ "point in direction (direction of Kart)"
-     — MOTION ▸ "direction" block from Kart: right-click "Kart" → drag its direction reporter
-     — OR: use MOTION ▸ "direction" reporter (shows Kart's current angle)
+   MOTION ▸ "go to [Kart]"   ← dropdown → choose "Kart"
+   MOTION ▸ "point in direction ( )"
+     — drag VARIABLES ▸ "KartDir" into the empty slot
    LOOKS  ▸ "show"
    CONTROL ▸ "repeat until < >"
-     — hexagon: SENSING "touching [edge]?"
+     — click the hexagon slot → OPERATORS ▸ "< > or < >"
+     — left side:  SENSING "touching [edge]?"
+     — right side: SENSING "touching [Enemy]?"
    INSIDE the repeat:
      MOTION ▸ "move 10 steps"
-   AFTER the repeat (outside, below):
+   AFTER the repeat (snap outside, below):
    LOOKS  ▸ "hide"
 
-✅ Press Space → cannonball fires in whatever direction the kart is facing!`,
+✅ Press Space → cannonball fires in the direction Kart is facing!
+   It travels until it hits the EDGE or the ENEMY — then disappears.
+   ⚠️ It doesn't score yet — that's Step 5!`,
 
   `🎯 Step 5 — Hit the enemy + Score!
 
@@ -139,13 +151,12 @@ const steps = [
    VARIABLES ▸ "set Score to 0"
 
 ③ Click Ball → find "when [space] pressed" stack
-   INSIDE the repeat loop, after "move 10 steps", add:
+   AFTER the repeat loop (where "hide" already is), snap ABOVE the hide:
    CONTROL ▸ "if < > then"
      — hexagon: SENSING "touching [Enemy]?"
      INSIDE the if:
        VARIABLES ▸ "change Score by 1"
-       LOOKS     ▸ "hide"
-       ⚠️ The hide stops the ball after it hits!
+   (the hide below already runs — ball disappears whether it hit enemy or edge)
 
 ✅ Drive, aim, press Space — hit the enemy kart to score!
 🎮 You built a working arena game! Can you get 10 hits?`,
@@ -228,14 +239,27 @@ const challenges = [
 ]
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
-const meta = {
-  language: 'scratch',
-  challenge: 'Kart Smash!',
-  tagline: 'Drive, aim, and blast — build your own arena battle game!',
-  teacherOnly: true,       // steps are hidden from students in new UI
-  steps,
-  challenges,
-  step_count: steps.length,
+// G1-2: teacher-only — steps projected by teacher, students copy from screen
+// G3-4: steps visible on student devices — they can self-pace; teacher still leads
+const metaByGrade = {
+  'g1-2': {
+    language: 'scratch',
+    challenge: 'Kart Smash!',
+    tagline: 'Drive, aim, and blast — build your own arena battle game!',
+    teacherOnly: true,
+    steps,
+    challenges,
+    step_count: steps.length,
+  },
+  'g3-4': {
+    language: 'scratch',
+    challenge: 'Kart Smash!',
+    tagline: 'Drive, aim, and blast — build your own arena battle game!',
+    teacherOnly: false,
+    steps,
+    challenges,
+    step_count: steps.length,
+  },
 }
 
 // ── Update both G1-2 and G3-4 W6 coding content items ────────────────────────
@@ -258,6 +282,7 @@ for (const gradeBand of ['g1-2', 'g3-4']) {
     continue
   }
 
+  const meta = metaByGrade[gradeBand]
   await sql`
     UPDATE content_items
     SET title      = 'Kart Smash!',

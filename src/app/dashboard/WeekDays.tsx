@@ -103,6 +103,7 @@ export function WeekDays({ weekDays, weekStart, hasContent, canEnterResults = tr
                 : isG12Build && dayId
                   ? `/build/day/${dayId}/watch`
                   : subject === 'science' ? '/science/lab'
+                : dayId && subject === 'coding' ? `/coding/day/${dayId}?tutorial=1`
                 : dayId && subject !== 'build' ? `/${subject}/day/${dayId}` : '#'
               return (
                 <div key={dow} className={`${colors.light} border-2 ${colors.border} rounded-3xl p-6 mb-6`}>

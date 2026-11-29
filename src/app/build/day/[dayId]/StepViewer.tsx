@@ -99,6 +99,18 @@ const PREP_INFO: Record<string, { image?: string; steps: string[]; warning: stri
       'COLLECT ALL MARBLES before clean-up — marbles on the floor are a serious slip hazard.',
     ],
   },
+  'Catapult': {
+    warning: '⚠️ A tennis ball is heavy — it can sting. Never allow students to aim at people. Set a clear launch line before class!',
+    steps: [
+      'Per student: 8 popsicle sticks, 3 rubber bands, 1 bottle cap, 1 turkey tennis ball (tennis ball with felt feathers attached), tape. 4 sticks make the criss-cross base, 4 make the criss-cross top (same way). Prep a few spare sticks in case of breakage.',
+      'Check the felt feathers are glued or taped firmly on every turkey tennis ball so they stay on in flight.',
+      'Set up 3 paper cups per kid as targets — closest cup 1 point, middle cup 2 points, farthest cup 3 points. Put a cardboard box behind the cups as a backstop to catch misses.',
+      'Mark a tape launch line on the floor — all students must stay behind it for every launch.',
+      'Build your own demo catapult and test it with a turkey tennis ball. Know the approximate pull-back for the cup targets.',
+      'Have a completed demo catapult ready so kids can see the finished product and how it launches.',
+      'For the challenge: who can score the most points in 5 launches? Closest cup 1 point, middle cup 2 points, farthest cup 3 points. Kids can press more or less to tune the launch.',
+    ],
+  },
 }
 
 export function StepViewer({ contentItemId, dayId, title, theme, stepUrls, steps, initialStep, completed, gradeBand, startWithSetup = true, backHref = '/teacher' }: Props) {

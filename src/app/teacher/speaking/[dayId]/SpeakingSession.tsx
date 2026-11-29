@@ -253,6 +253,18 @@ const CARD_CONTENT: Record<string, { bg: string; lines: string[] }> = {
     bg: 'bg-slate-800',
     lines: ['⏸ THE PAUSE', '', 'The pause is the punchline.', '', 'Say the funny line.', '', 'STOP.', '', 'Wait for the room.', '', 'THEN continue.'],
   },
+  'Rule of 3 Card': {
+    bg: 'bg-amber-500',
+    lines: ['3️⃣ THE RULE OF THREE', '', 'Comedy comes in threes — ALWAYS.', '', 'First two SET the pattern.', 'The THIRD one breaks it.', '', '─────────────────', '', '"I forgot my lunch.', 'I forgot my homework.', 'I forgot my own name."', '', 'The third must be UNEXPECTED.'],
+  },
+  'The Callback Card': {
+    bg: 'bg-indigo-600',
+    lines: ['🔄 THE CALLBACK', '', 'Plant a detail EARLY.', 'Bring it back at the END — with a twist.', '', '─────────────────', '', 'START:', '"I had one shoelace untied."', '', 'END:', '"And you know what?', 'That shoe is still untied.', 'Right now.', 'As I stand here."', '', 'The audience LOVES being in on the secret.'],
+  },
+  'Comedy Toolkit Card': {
+    bg: 'bg-yellow-500',
+    lines: ['🧰 THE COMEDIAN\'S TOOLKIT', '', '3️⃣  RULE OF THREE', 'Third item = unexpected punchline', '', '💥  EXAGGERATION', 'Make one detail 10× bigger', '', '⏸  THE PAUSE', 'After the punchline — STOP. Wait.', '', '🔄  THE CALLBACK', 'Plant early → return at the end', '', '😄  SELF-DEPRECATION', 'Laugh at yourself first — confidently'],
+  },
   'Inform vs. Persuade Card': {
     bg: 'bg-blue-700',
     lines: ['🎯 INFORM vs. PERSUADE', '', '📚  INFORM', 'Hook → Facts × 3 → Conclusion', 'Goal: CLARITY', '', '📣  PERSUADE', 'Hook → Point → Logos → Pathos → Ethos → Call to Action', 'Goal: ACTION'],
@@ -621,12 +633,24 @@ export function SpeakingSession({ contentItemId, meta, students, initialDoneIds 
         <>
           {/* Quick reference card */}
           {meta.improvGame && (
-            <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl px-4 py-3 flex items-start gap-3">
-              <span className="text-xl shrink-0">🎭</span>
-              <div>
-                <p className="text-xs font-black text-orange-700 uppercase tracking-wide mb-0.5">{meta.improvGame.name}</p>
-                <p className="text-sm text-orange-900">{meta.improvGame.description}</p>
+            <div className="bg-orange-50 border-2 border-orange-200 rounded-2xl px-4 py-4">
+              <div className="flex items-start gap-3 mb-3">
+                <span className="text-xl shrink-0">🎭</span>
+                <div>
+                  <p className="text-xs font-black text-orange-700 uppercase tracking-wide mb-0.5">{meta.improvGame.name}</p>
+                  <p className="text-sm text-orange-900">{meta.improvGame.description}</p>
+                </div>
               </div>
+              {meta.improvGame.instructions && meta.improvGame.instructions.length > 0 && (
+                <div className="space-y-2 mt-1">
+                  {meta.improvGame.instructions.map((instr, i) => (
+                    <div key={i} className="flex items-start gap-2.5">
+                      <span className="bg-orange-200 text-orange-800 font-black text-xs rounded-full w-5 h-5 flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                      <p className="text-sm text-orange-900 leading-snug">{instr}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

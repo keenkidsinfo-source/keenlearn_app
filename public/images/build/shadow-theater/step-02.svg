@@ -1,0 +1,50 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#fff9f0"/>
+  <text x="200" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#92400e">🖼️ Build the Screen Frame</text>
+
+  <!-- Step A: Cardstock with window cut -->
+  <text x="70" y="50" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="bold">① Cut window</text>
+  <rect x="20" y="58" width="100" height="80" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <rect x="38" y="73" width="64" height="50" rx="2" fill="white" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="70" y="103" text-anchor="middle" font-size="9" fill="#9ca3af">window</text>
+  <!-- Scissors icon -->
+  <text x="58" y="155" font-size="14">✂️</text>
+
+  <!-- Arrow -->
+  <text x="140" y="100" font-size="22" fill="#d97706">→</text>
+
+  <!-- Step B: Tissue paper taped over window -->
+  <text x="220" y="50" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="bold">② Tape tissue paper</text>
+  <rect x="170" y="58" width="100" height="80" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <rect x="182" y="67" width="76" height="62" rx="2" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2" opacity="0.85"/>
+  <!-- Tape strips at corners -->
+  <rect x="178" y="65" width="14" height="6" rx="1" fill="#86efac" opacity="0.8"/>
+  <rect x="256" y="65" width="14" height="6" rx="1" fill="#86efac" opacity="0.8"/>
+  <rect x="178" y="123" width="14" height="6" rx="1" fill="#86efac" opacity="0.8"/>
+  <rect x="256" y="123" width="14" height="6" rx="1" fill="#86efac" opacity="0.8"/>
+  <text x="220" y="102" text-anchor="middle" font-size="8" fill="#0369a1">tissue paper</text>
+  <text x="220" y="113" text-anchor="middle" font-size="8" fill="#0369a1">(translucent!)</text>
+
+  <!-- Arrow -->
+  <text x="290" y="100" font-size="22" fill="#d97706">→</text>
+
+  <!-- Step C: Frame standing upright with books -->
+  <text x="352" y="50" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="bold">③ Stand upright</text>
+  <!-- Books -->
+  <rect x="315" y="155" width="30" height="9" rx="2" fill="#f87171"/>
+  <rect x="312" y="164" width="36" height="9" rx="2" fill="#fb923c"/>
+  <!-- Frame standing on books -->
+  <rect x="322" y="75" width="60" height="82" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <rect x="331" y="84" width="42" height="64" rx="2" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5" opacity="0.85"/>
+  <!-- light glow from behind -->
+  <ellipse cx="352" cy="116" rx="16" ry="22" fill="#fef08a" opacity="0.3"/>
+
+  <!-- Translucent label -->
+  <rect x="40" y="200" width="320" height="52" rx="12" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text x="200" y="218" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369a1">Tissue paper = TRANSLUCENT</text>
+  <text x="200" y="234" text-anchor="middle" font-size="10" fill="#0369a1">It lets some light through — making shadows</text>
+  <text x="200" y="248" text-anchor="middle" font-size="10" fill="#0369a1">soft and visible from the front.</text>
+
+  <!-- Tip at bottom -->
+  <text x="200" y="278" text-anchor="middle" font-size="9" fill="#9ca3af">Tape all 4 edges tight — no wrinkles = sharper shadows!</text>
+</svg>

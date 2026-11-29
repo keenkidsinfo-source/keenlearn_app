@@ -49578,6 +49578,14 @@ class Interface extends react__WEBPACK_IMPORTED_MODULE_2___default.a.Component {
                 // On slower machines the toolbox can be left stale after loadProject().
                 setTimeout(function() {
                   try {
+                    // Force Code tab visible and stage to large mode (not full) so blocks panel always shows.
+                    // This is critical when loading external .sb3 files from TurboWarp which may have
+                    // custom stage sizes or settings that push the editor into full-stage mode.
+                    if (window.ReduxStore) {
+                      window.ReduxStore.dispatch({ type: 'scratch-gui/navigation/ACTIVATE_TAB', activeTabIndex: 0 });
+                      window.ReduxStore.dispatch({ type: 'scratch-gui/StageSize/SET_STAGE_SIZE', stageSize: 'large' });
+                      console.log('[KK] forced Code tab + large stage');
+                    }
                     var ws = window.Blockly && typeof window.Blockly.getMainWorkspace === 'function' && window.Blockly.getMainWorkspace();
                     if (ws && typeof ws.refreshToolboxSelection_ === 'function') {
                       ws.refreshToolboxSelection_();
@@ -49594,7 +49602,7 @@ class Interface extends react__WEBPACK_IMPORTED_MODULE_2___default.a.Component {
                   } catch(e) { console.warn('[KK] toolbox refresh failed:', e); }
                   window.__kkProjectLoaded = true;
                   window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*');
-                }, 300);
+                }, 500);
               })
               .catch(function(e) { console.warn('[KK] loadProject failed:',e); window.__kkProjectLoaded = true; window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*'); });
           }

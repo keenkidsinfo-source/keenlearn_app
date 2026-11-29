@@ -3,6 +3,17 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import type { GradeBand } from '@/lib/db/schema'
+import { TutorialScreen, type TutorialStep } from './TutorialScreen'
+import { evaluateLevel, badgeDisplay } from '@/lib/coding/levelChecks'
+import type { LevelDef } from '@/lib/coding/levelChecks'
+
+interface Challenge {
+  id: string
+  title: string
+  hint: string
+  blocks?: string[]
+  tips?: string[]
+}
 
 interface Props {
   contentItemId: string
@@ -20,6 +31,14 @@ interface Props {
   steps?: string[]
   initialStep?: number
   g12StopAfter?: number  // 1-based step number where G1-2 finish (G3-4 sees a challenge banner after)
+  teacherOnly?: boolean          // steps hidden; students see Challenges tab only
+  challenges?: Challenge[]       // unlockable challenge cards
+  unlockedChallenges?: string[]  // challenge ids unlocked by teacher for this student
+  // Tutorial (optional concept intro shown before the editor on first visit)
+  tutorialSteps?: TutorialStep[]
+  tutorialSeen?: boolean          // true if student already dismissed the tutorial
+  sessionDataRaw?: Record<string, unknown>  // current session_data for merge on save
+  levels?: LevelDef[] | null // meta.levels from the lesson record; when present, auto-unlock is on
 }
 
 // ── Text-to-speech helper ──────────────────────────────────────────────────
@@ -74,8 +93,24 @@ function speak(text: string, baseRate = 0.6) {
 
 export function CodingSandbox({
   contentItemId, sessionContentItemId, title, theme, language, projectId, projectUrl,
-  starterUrl, savedCode, gradeBand, challenge, tagline, steps, initialStep = 0, g12StopAfter,
+  starterUrl, savedCode, gradeBand, challenge, tagline, steps, initialStep = 0, g12StopAfter, levels,
+  teacherOnly, challenges, unlockedChallenges = [],
+  tutorialSteps, tutorialSeen = false, sessionDataRaw = {},
 }: Props) {
+  // Show tutorial on first visit if tutorialSteps are defined and not yet seen
+  const shouldShowTutorial = !tutorialSeen && Array.isArray(tutorialSteps) && tutorialSteps.length > 0
+  const [showTutorial, setShowTutorial] = useState(shouldShowTutorial)
+
+  const handleTutorialDismiss = useCallback(() => {
+    setShowTutorial(false)
+    // Persist tutorialSeen flag — merge with existing sessionData so unlockedChallenges survives
+    const merged = { ...sessionDataRaw, tutorialSeen: true }
+    fetch(`/api/v1/sessions/${sessionContentItemId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionData: merged }),
+    }).catch(() => {})
+  }, [sessionContentItemId, sessionDataRaw])
   // G1-2 gets a noticeably slower reading speed (younger ears need more time)
   const ttsRate = gradeBand === 'g1-2' ? 0.5 : 0.6
   const router          = useRouter()
@@ -102,6 +137,8 @@ export function CodingSandbox({
   const [currentStep, setCurrentStep] = useState(
     steps && initialStep >= steps.length ? 0 : initialStep
   )
+  const [challengeOpen, setChallengeOpen] = useState(false)
+  const [stepsOpen, setStepsOpen] = useState(true)  // instructions visible by default
 
   // Save step position to student_sessions (fire-and-forget)
   const saveStep = useCallback((step: number) => {
@@ -130,14 +167,123 @@ export function CodingSandbox({
       }),
     }).catch(() => {})
   }, [sessionContentItemId, steps])
+
+  // ── Auto-unlock (level-based lessons) ───────────────────────────────────
+  // Additive only: manual Prev/Next/Done in StepPanel below are untouched
+  // and always work — this is the Tuesday fallback and the teacher override.
+  // When `levels` is present (meta.levels from the lesson record), a 3 s
+  // interval reads the live Scratch project (the same vm.toJSON() read
+  // KeeBot uses) and checks ONLY the current core level. On a pass it
+  // advances exactly one step through the existing handleStepChange path
+  // (so progress persistence is identical to tapping Next), shows a
+  // celebration, and awards that level's badge. Bonus levels (entries past
+  // steps.length) never advance steps; they only award badges when their
+  // checks pass. Anything inconclusive (VM not ready, unparseable project,
+  // malformed shape) skips the tick — auto-unlock NEVER advances on
+  // uncertainty. Finishing stays manual: passing the last level does NOT
+  // trigger Done!/redirect; the kid still taps Done!, which is what marks
+  // the session completed.
+  const [celebration, setCelebration] = useState<string | null>(null)
+  const celebrationTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const currentStepRef   = useRef(currentStep)
+  const awardedRef       = useRef<Set<string>>(new Set())
+  useEffect(() => { currentStepRef.current = currentStep }, [currentStep])
+  useEffect(() => () => { if (celebrationTimer.current) clearTimeout(celebrationTimer.current) }, [])
+
+  const showCelebration = useCallback((text: string) => {
+    setCelebration(text)
+    if (celebrationTimer.current) clearTimeout(celebrationTimer.current)
+    celebrationTimer.current = setTimeout(() => setCelebration(null), 3500)
+  }, [])
+
+  // Award one badge, deduped client-side; the server dedupes too (see
+  // /api/v1/achievements). Returns true only when the server confirmed the
+  // row, so a failed POST retries on later ticks instead of being lost.
+  // (Two overlapping ticks could double-POST the same badge; the server
+  // dedupe makes that harmless.)
+  const awardBadge = useCallback(async (badgeType: string) => {
+    if (awardedRef.current.has(badgeType)) return false
+    try {
+      const res = await fetch('/api/v1/achievements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ badgeType }),
+      })
+      if (!res.ok) return false
+      awardedRef.current.add(badgeType)
+      return true
+    } catch { return false }
+  }, [])
+
+  useEffect(() => {
+    if (language !== 'scratch') return
+    if (!levels || levels.length === 0 || !steps || steps.length === 0) return
+    // Core alignment guard: the first steps.length level defs must gate the
+    // steps 1:1. A shorter levels array means the lesson record is not a
+    // level lesson — disable auto-unlock rather than guessing.
+    if (levels.length < steps.length) {
+      console.warn('[KK] auto-unlock disabled: levels shorter than steps')
+      return
+    }
+    const timer = setInterval(async () => {
+      if (!projectReadyRef.current) return
+      const iframeWin = iframeRef.current?.contentWindow as any
+      const vm = iframeWin?.vm
+      if (!vm) return
+      let project: unknown
+      try {
+        project = JSON.parse(vm.toJSON())
+      } catch { return } // unparseable snapshot — never advance on uncertainty
+      const step = currentStepRef.current
+      // Catch-up: badges for core levels already passed (covers a failed
+      // award POST on the advance tick) — silent, no banner.
+      for (let i = 0; i < Math.min(step, steps.length); i++) {
+        const prev = levels[i]
+        if (prev && !awardedRef.current.has(prev.badgeType) && evaluateLevel(project, prev.check) === true) {
+          await awardBadge(prev.badgeType)
+        }
+      }
+      // Bonus badges (they only award, never advance). A core advance
+      // below overwrites the banner so the level-up is what the kid sees.
+      for (const def of levels.slice(steps.length)) {
+        if (evaluateLevel(project, def.check) === true) {
+          const ok = await awardBadge(def.badgeType)
+          if (ok) {
+            const d = badgeDisplay(def.badge)
+            showCelebration(`🏅 ${d.emoji} ${d.label} earned!`)
+          }
+        }
+      }
+      // Core advance: only the CURRENT step's check, exactly one step,
+      // never backward, never past the last step.
+      if (step >= steps.length) return
+      const def = levels[step]
+      if (!def) return
+      if (evaluateLevel(project, def.check) !== true) return
+      const d = badgeDisplay(def.badge)
+      await awardBadge(def.badgeType)
+      if (step < steps.length - 1) {
+        handleStepChange(step + 1)
+        showCelebration(`🎉 ${d.emoji} ${d.label} — Level ${step + 2} unlocked!`)
+      } else {
+        showCelebration(`🏆 ${d.emoji} ${d.label} — you finished all levels!`)
+      }
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [language, levels, steps, handleStepChange, awardBadge, showCelebration])
+
   const [hasProject, setHasProject]   = useState(!!projectId)
-  // iframeSrc starts null when we need to pre-load data into localStorage first:
-  //   • saved projects: fetch projectUrl → localStorage → iframe
-  //   • new projects with a starterUrl: fetch starter → localStorage → iframe
-  // For truly blank new projects (no starter, no saved project): start immediately.
-  const [iframeSrc, setIframeSrc] = useState<string | null>(
-    (projectUrl || starterUrl) ? null : `/scratch/editor.html?kk=${Date.now()}`
-  )
+  // iframeSrc starts null on both server and client to avoid hydration mismatches.
+  // The iframe URL is set in useEffect after mount:
+  //   • saved projects: existing useEffect loads from projectUrl → sets iframeSrc
+  //   • new projects with starterUrl: existing useEffect loads starter → sets iframeSrc
+  //   • truly blank new projects (no starter, no saved project): the effect below fires
+  const [iframeSrc, setIframeSrc] = useState<string | null>(null)
+  // Remount key for the editor iframe. Explicit reloads (file Load, Reload
+  // button) bump this so React remounts the iframe and TurboWarp re-reads
+  // kk_project from localStorage. The src itself stays a plain cached URL —
+  // no timestamp cache-buster — so repeat lesson opens reuse the cached editor.
+  const [editorKey, setEditorKey] = useState(0)
 
   // ── KeeBot state ──────────────────────────────────────────────────────────
   const [chatOpen, setChatOpen]     = useState(false)
@@ -301,74 +447,136 @@ export function CodingSandbox({
     const handler = (e: MessageEvent) => {
       if (e.data?.type !== 'KK_PROJECT_LOADED') return
       projectReadyRef.current = true
+      // Trigger an immediate save 8 s after project loads so brand-new projects
+      // are persisted to the DB without waiting for the 30 s auto-save interval.
+      // This also handles the case where kids open the page, build for < 30 s,
+      // then navigate away — their first save is guaranteed.
+      setTimeout(() => {
+        if (language === 'scratch') saveScratch()
+        else savePython()
+      }, 8_000)
     }
     window.addEventListener('message', handler)
     return () => window.removeEventListener('message', handler)
-  }, [])
+  }, [language, saveScratch, savePython])
 
   // ── Auto-save (change-detection) ──────────────────────────────────────────
-  // Checks every 60 s but only fires a real DB write when content has changed
-  // since the last successful save. Eliminates redundant uploads when kids are
-  // idle, reading instructions, or just watching the car simulation run.
+  // Checks every 30 s (reduced from 90 s) but only fires a real DB write when
+  // content has changed since the last successful save.
   useEffect(() => {
     if (language === 'scratch') {
       autoSaveTimer.current = setInterval(() => {
         if (!projectReadyRef.current) return
-        // Only save when __kkLastSb3 has changed since the last successful save
         const iframeWin = iframeRef.current?.contentWindow as any
         const currentSb3 = iframeWin?.__kkLastSb3 as string | null | undefined
         if (currentSb3 && currentSb3 === lastSavedSb3.current) return // no change
         saveScratch()
-      }, 90_000)
+      }, 30_000)
     } else {
       autoSaveTimer.current = setInterval(() => {
-        // Only save when Python code has changed since the last successful save
         if (pyCode.current === lastSavedPy.current) return
         savePython()
-      }, 90_000)
+      }, 30_000)
     }
     return () => { if (autoSaveTimer.current) clearInterval(autoSaveTimer.current) }
   }, [language, saveScratch, savePython])
 
-  // ── Keepalive save on tab/page close ─────────────────────────────────────
-  // We use the pre-computed __kkLastSb3 (updated every 3 s inside the iframe)
-  // so beforeunload can fire a keepalive fetch synchronously — no async needed.
-  // This avoids the old vm.toJSON() approach that lost custom drawn assets.
-  // Guard: only save if the project has loaded (projectReadyRef) AND a project
-  // row exists, so we never overwrite with an empty VM on initial page load.
+  // ── Emergency backup on tab/page close ──────────────────────────────────
+  // The keepalive fetch body limit is 64 KB, but a Kart Smash .sb3 base64-encoded
+  // is 70–110 KB — so keepalive silently fails for most real projects.
+  //
+  // Strategy: write the latest project to localStorage synchronously on beforeunload
+  // (no size limit there), then on the NEXT page load read it back and upload to DB.
+  // This guarantees at most ~30 s of lost work (one auto-save interval) rather than
+  // potentially many minutes if the kid didn't manually save after building.
   useEffect(() => {
     if (language !== 'scratch') return
     const handleBeforeUnload = () => {
       const iframeWin = iframeRef.current?.contentWindow as any
       const lastSb3   = iframeWin?.__kkLastSb3 as string | null | undefined
       if (!lastSb3 || !projectReadyRef.current) return
-      if (currentProjectId.current) {
-        // Existing project — update it
-        fetch(`/api/v1/coding/${currentProjectId.current}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ projectJson: lastSb3, curriculumContentId: contentItemId }),
-          keepalive: true,
-        })
-      } else {
-        // Brand-new project — create it so work isn't lost
-        fetch('/api/v1/coding', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ curriculumContentId: contentItemId, title, language: 'scratch', projectJson: lastSb3 }),
+
+      // 1. Emergency backup to localStorage (always works, no size limit)
+      try {
+        localStorage.setItem('kk_pending_save', JSON.stringify({
+          projectId:        currentProjectId.current,
+          contentItemId,
+          title,
+          sb3:              lastSb3,
+          savedAt:          Date.now(),
+        }))
+      } catch { /* localStorage full — skip */ }
+
+      // 2. Also try keepalive fetch for small projects (< 64 KB body)
+      //    For larger projects this will silently fail but the localStorage backup covers it.
+      const body = currentProjectId.current
+        ? JSON.stringify({ projectJson: lastSb3, curriculumContentId: contentItemId })
+        : JSON.stringify({ curriculumContentId: contentItemId, title, language: 'scratch', projectJson: lastSb3 })
+
+      if (body.length < 60_000) {
+        fetch(currentProjectId.current ? `/api/v1/coding/${currentProjectId.current}` : '/api/v1/coding', {
+          method:    currentProjectId.current ? 'PUT' : 'POST',
+          headers:   { 'Content-Type': 'application/json' },
+          body,
           keepalive: true,
         })
       }
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [language, contentItemId])
+  }, [language, contentItemId, title])
+
+  // ── On mount: recover any pending save from a previous session ───────────
+  // If the page was closed/refreshed before the keepalive save could complete,
+  // the emergency localStorage backup gets uploaded to DB here, automatically.
+  useEffect(() => {
+    if (language !== 'scratch') return
+    const raw = localStorage.getItem('kk_pending_save')
+    if (!raw) return
+    try {
+      const pending = JSON.parse(raw)
+      // Only recover if it's for the same content item (same coding session)
+      if (pending.contentItemId !== contentItemId) return
+      // Don't recover if it's older than 2 hours (stale — something went wrong)
+      if (Date.now() - pending.savedAt > 2 * 60 * 60 * 1000) {
+        localStorage.removeItem('kk_pending_save')
+        return
+      }
+      // Remove immediately so a crash during upload doesn't loop
+      localStorage.removeItem('kk_pending_save')
+      // Upload — this runs BEFORE the saved project loads from projectUrl,
+      // so it brings the DB up to date before TurboWarp reads it.
+      console.log('[KK] Recovering emergency save from localStorage…')
+      const method = pending.projectId ? 'PUT' : 'POST'
+      const url    = pending.projectId ? `/api/v1/coding/${pending.projectId}` : '/api/v1/coding'
+      const body   = pending.projectId
+        ? { projectJson: pending.sb3, curriculumContentId: contentItemId }
+        : { curriculumContentId: contentItemId, title: pending.title, language: 'scratch', projectJson: pending.sb3 }
+      fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then(async res => {
+        if (res.ok) {
+          const data = await res.json()
+          if (!pending.projectId && data?.data?.id) {
+            currentProjectId.current = data.data.id
+            setHasProject(true)
+          }
+          console.log('[KK] Emergency save recovered successfully')
+        }
+      }).catch(e => console.warn('[KK] Emergency save recovery failed:', e))
+    } catch { localStorage.removeItem('kk_pending_save') }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // intentionally runs only once on mount
 
   // ── Blank new project: clear stale kk_project so TurboWarp starts empty ──────
   useEffect(() => {
     if (language !== 'scratch' || projectUrl || starterUrl) return
     localStorage.removeItem('kk_project')
-    // iframeSrc already set in useState — nothing else to do
+    // For blank new projects: set iframeSrc here (not in useState) so the
+    // iframe mounts only on the client, avoiding a hydration mismatch.
+    setIframeSrc('/scratch/editor.html')
   }, [language, projectUrl, starterUrl])
 
   // ── Fetch saved project → localStorage → TurboWarp (single load) ────────────
@@ -380,7 +588,7 @@ export function CodingSandbox({
       .then(data => {
         if (!cancelled && data) {
           localStorage.setItem('kk_project', data)
-          setIframeSrc(`/scratch/editor.html?kk=${Date.now()}`)
+          setIframeSrc('/scratch/editor.html')
         }
       })
       .catch(e => console.warn('[KK] project fetch failed', e))
@@ -416,7 +624,7 @@ export function CodingSandbox({
       } catch (err) {
         console.warn('[KK] starter fetch failed, starting blank', err)
       }
-      if (!cancelled) setIframeSrc(`/scratch/editor.html?kk=${Date.now()}`)
+      if (!cancelled) setIframeSrc('/scratch/editor.html')
     }
     loadStarter()
     return () => { cancelled = true }
@@ -431,6 +639,17 @@ export function CodingSandbox({
     </div>
   )
 
+  // Show tutorial overlay before the editor if applicable
+  if (showTutorial && tutorialSteps && tutorialSteps.length > 0) {
+    return (
+      <TutorialScreen
+        tutorialSteps={tutorialSteps}
+        gradeBand={gradeBand}
+        onDismiss={handleTutorialDismiss}
+      />
+    )
+  }
+
   if (language === 'scratch') {
     return (
       <div className="flex flex-col h-screen overflow-hidden bg-purple-50">
@@ -444,6 +663,35 @@ export function CodingSandbox({
             </p>
           </div>
           {headerStatus}
+          {/* Manual save button */}
+          {language === 'scratch' && hasProject && (
+            <button
+              onClick={saveScratch}
+              disabled={saving}
+              className="text-purple-200 hover:text-white text-sm font-bold shrink-0 disabled:opacity-50"
+              title="Save your project now"
+            >
+              {saving ? '⏳' : '💾'}
+            </button>
+          )}
+          {/* Challenges toggle */}
+          {(challenges?.length ?? 0) > 0 && (
+            <button
+              onClick={() => setChallengeOpen(v => !v)}
+              className={`font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all shrink-0
+                ${challengeOpen ? 'bg-yellow-400 text-yellow-900' : 'bg-yellow-400/30 hover:bg-yellow-400/60 text-yellow-100'}`}
+            >
+              🎯 Challenges ({unlockedChallenges.length}/{challenges!.length})
+            </button>
+          )}
+          {/* Tutorial replay button — only shown when tutorialSteps exist */}
+          {tutorialSteps && tutorialSteps.length > 0 && (
+            <button
+              onClick={() => { window.location.href = window.location.pathname + '?tutorial=1' }}
+              className="text-purple-300 hover:text-white text-xs font-semibold shrink-0"
+              title="Replay the tutorial"
+            >📚 Tutorial</button>
+          )}
           {/* Start fresh — wipes stale saved data so student isn't stuck with ? sprite */}
           {hasProject && currentProjectId.current && (
             <button
@@ -499,7 +747,8 @@ export function CodingSandbox({
               // Write to localStorage then reload — single-load approach
               localStorage.setItem('kk_project', base64)
               projectReadyRef.current = false
-              setIframeSrc(`/scratch/editor.html?kk=${Date.now()}`)
+              setIframeSrc('/scratch/editor.html')
+              setEditorKey(k => k + 1) // remount so the new project loads
             }}
           />
           <button
@@ -522,7 +771,8 @@ export function CodingSandbox({
               }
               if (lastSb3) localStorage.setItem('kk_project', lastSb3)
               projectReadyRef.current = false
-              setIframeSrc(`/scratch/editor.html?kk=${Date.now()}`)
+              setIframeSrc('/scratch/editor.html')
+              setEditorKey(k => k + 1) // remount: same URL would not reload
             }}
             className="text-purple-300 hover:text-white text-xs font-semibold shrink-0"
             title="Reload coding editor (fixes missing blocks)"
@@ -534,27 +784,60 @@ export function CodingSandbox({
                 ? 'bg-yellow-400 hover:bg-yellow-300 text-yellow-900 animate-pulse'
                 : 'bg-purple-500 hover:bg-purple-400 text-white'}`}
           >{!hasProject ? '💾 Save first!' : 'Save'}</button>
-          <form action="/api/v1/auth/logout" method="POST">
-            <button type="submit" className="text-purple-300 hover:text-white text-xs font-semibold ml-1 shrink-0">Sign out</button>
-          </form>
+          <button
+            onClick={async () => {
+              if (!confirm('Sign out? Your project will be saved first.')) return
+              if (projectReadyRef.current) {
+                try { await saveScratch() } catch {}
+              }
+              const form = document.createElement('form')
+              form.method = 'POST'
+              form.action = '/api/v1/auth/logout'
+              document.body.appendChild(form)
+              form.submit()
+            }}
+            className="text-purple-300 hover:text-white text-xs font-semibold ml-1 shrink-0"
+          >Sign out</button>
         </header>
 
-        <StepPanel
-          steps={steps} challenge={challenge} g12StopAfter={g12StopAfter}
-          currentStep={currentStep} onStepChange={handleStepChange}
-          onComplete={handleStepComplete}
-          onDone={() => router.push('/dashboard')}
-          onSpeak={(text) => speak(text, ttsRate)}
-          onKeeBotToggle={() => setChatOpen(v => !v)}
-          keeBotOpen={chatOpen}
-          gradeBand={gradeBand ?? undefined}
-        />
+        {(challenges?.length ?? 0) > 0 && (
+          <ChallengesPanel
+            challenges={challenges!}
+            unlockedChallenges={unlockedChallenges}
+            open={challengeOpen}
+            onToggle={() => setChallengeOpen(v => !v)}
+          />
+        )}
+        {/* Auto-unlock celebration — same look as StepPanel's toast; tap to dismiss */}
+        {celebration && (
+          <button
+            onClick={() => setCelebration(null)}
+            className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-green-500 text-white text-sm font-black px-5 py-2.5 rounded-2xl shadow-xl animate-bounce whitespace-nowrap"
+          >
+            {celebration}
+          </button>
+        )}
+        {!teacherOnly && gradeBand !== 'g1-2' && (
+          <StepPanel
+            steps={steps} challenge={challenge} g12StopAfter={g12StopAfter}
+            currentStep={currentStep} onStepChange={handleStepChange}
+            onComplete={handleStepComplete}
+            onDone={() => router.push('/dashboard')}
+            onSpeak={(text) => speak(text, ttsRate)}
+            onKeeBotToggle={() => setChatOpen(v => !v)}
+            keeBotOpen={chatOpen}
+            gradeBand={gradeBand ?? undefined}
+            open={stepsOpen}
+            onToggle={() => setStepsOpen(v => !v)}
+          />
+        )}
 
         {/* Main area: iframe + optional KeeBot side panel, side by side */}
         <div className="flex-1 flex flex-row overflow-hidden min-h-0">
           <div className="relative flex-1 flex flex-col min-h-0">
             {iframeSrc ? (
               <iframe
+                key={editorKey}
                 ref={iframeRef}
                 src={iframeSrc}
                 className="flex-1 w-full border-0 min-h-0"
@@ -567,10 +850,10 @@ export function CodingSandbox({
               </div>
             )}
             {/* First-visit hint — no saved project yet */}
-            {!projectUrl && (
+            {!hasProject && (
               <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-                <div className="bg-yellow-400 text-yellow-900 text-xs font-bold px-4 py-2 rounded-full shadow-md">
-                  ✨ New project — start building! Your work saves automatically.
+                <div className="bg-orange-400 text-white text-xs font-bold px-4 py-2 rounded-full shadow-md animate-pulse">
+                  ⚠️ Not saved yet — saving automatically in a few seconds…
                 </div>
               </div>
             )}
@@ -649,9 +932,9 @@ export function CodingSandbox({
 
 // ── Step-by-step panel — one step at a time ───────────────────────────────
 function StepPanel({
-  steps, challenge, currentStep, onStepChange, onComplete, onDone, onSpeak, onKeeBotToggle, keeBotOpen, gradeBand, g12StopAfter,
+  steps, challenge, currentStep, onStepChange, onComplete, onDone, onSpeak, onKeeBotToggle, keeBotOpen, gradeBand, g12StopAfter, open = true, onToggle,
 }: {
-  steps?: string[]
+  steps?: (string | Record<string, string>)[]
   challenge?: string
   currentStep: number
   onStepChange: (n: number) => void
@@ -661,7 +944,9 @@ function StepPanel({
   onKeeBotToggle?: () => void
   keeBotOpen?: boolean
   gradeBand?: string
-  g12StopAfter?: number // 1-based: first G3-4-only step is g12StopAfter+1
+  g12StopAfter?: number
+  open?: boolean
+  onToggle?: () => void
 }) {
   const [toast, setToast] = useState<string | null>(null)
   const stepScrollRef = useRef<HTMLDivElement>(null)
@@ -675,7 +960,23 @@ function StepPanel({
 
   if (!steps || steps.length === 0) return null
   const total   = steps.length
-  const step    = (steps[currentStep] ?? '').trim().replace(/\n{2,}/g, '\n')
+  // Steps can be plain strings OR rich objects {emoji, title, text, tip} from newer seed scripts
+  const rawStep = steps[currentStep] ?? ''
+  const stepObj = typeof rawStep === 'object' ? rawStep as any : null
+  const step    = stepObj
+    ? `${stepObj.emoji ?? ''} ${stepObj.title ?? ''}\n${stepObj.text ?? ''}`.trim()
+    : (rawStep as string).trim().replace(/\n{2,}/g, '\n')
+
+  // Split step into title (first line) and body (rest).
+  // Strip the redundant "Step N — " prefix from the first line since the
+  // header already shows the step number.
+  // Remove any line that is purely a step counter like "🎮 Step 2 of 6"
+  const stepLines = step.split('\n').filter(
+    line => !/^.{0,5}step\s+\d+(\s+of\s+\d+)?\s*$/i.test(line.trim())
+  )
+  const stepTitle = (stepLines[0] ?? '')
+    .replace(/^.{0,5}step\s+\d+(\s+of\s+\d+)?\s*[—–:-]+\s*/i, '').trim()
+  const stepBody  = stepLines.slice(1).join('\n').trim()
   const isFirst = currentStep === 0
   const isLast  = currentStep === total - 1
   // Show G3-4 challenge banner when we've crossed the G1-2 finish line
@@ -695,6 +996,17 @@ function StepPanel({
 
   return (
     <div className="bg-yellow-50 border-b border-yellow-200 shrink-0 relative">
+      {/* Collapse toggle header */}
+      {onToggle && (
+        <button
+          onClick={onToggle}
+          className="w-full flex items-center justify-between px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 text-xs font-bold transition-colors"
+        >
+          <span>📋 Instructions · Step {currentStep + 1} of {total}</span>
+          <span>{open ? '▲ Hide' : '▼ Show'}</span>
+        </button>
+      )}
+      {!open ? null : <>
       {/* Toast */}
       {toast && (
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
@@ -718,15 +1030,16 @@ function StepPanel({
           <p className="text-xs font-bold leading-none mb-0.5" style={{ color: isChallenge ? '#7c3aed' : undefined }} >
             {isChallenge
               ? `🔥 G3-4 Challenge · Step ${currentStep + 1} of ${total}`
-              : `🎯 ${challenge ?? 'Challenge'} · Step ${currentStep + 1} of ${total}`}
+              : `🎮 Step ${currentStep + 1} of ${total}`}
           </p>
           {isChallenge && (
             <p className="text-xs font-semibold text-purple-600 bg-purple-50 rounded px-1.5 py-0.5 mb-1 leading-tight">
               G1-2 — great job, you&apos;re done! G3-4 — keep going! 🚀
             </p>
           )}
-          <div ref={stepScrollRef} className="h-24 overflow-y-auto">
-            <p className="text-sm text-gray-700 leading-snug whitespace-pre-line">{step}</p>
+          <div ref={stepScrollRef} className="max-h-32 overflow-y-auto">
+            <p className="text-sm font-bold text-gray-800 leading-snug mb-0.5">{stepTitle}</p>
+            {stepBody && <p className="text-sm text-gray-700 leading-snug whitespace-pre-line">{stepBody}</p>}
           </div>
         </div>
 
@@ -763,6 +1076,103 @@ function StepPanel({
           >🤖</button>
         )}
       </div>
+      </>}
+    </div>
+  )
+}
+
+// ── Challenges panel — collapsible strip showing unlockable challenge cards ──
+function ChallengesPanel({
+  challenges, unlockedChallenges, open, onToggle,
+}: {
+  challenges: Challenge[]
+  unlockedChallenges: string[]
+  open: boolean
+  onToggle: () => void
+}) {
+  const unlockedSet = new Set(unlockedChallenges)
+  const unlockedCount = challenges.filter(c => unlockedSet.has(c.id)).length
+
+  if (!open) {
+    return (
+      <div className="bg-yellow-50 border-b border-yellow-200 shrink-0">
+        <button
+          onClick={onToggle}
+          className="w-full px-4 py-2 flex items-center gap-2 text-sm font-bold text-yellow-800 hover:bg-yellow-100 transition-colors"
+        >
+          <span>🎯 Challenges</span>
+          <span className="bg-yellow-200 text-yellow-900 text-xs font-black px-2 py-0.5 rounded-full">
+            {unlockedCount}/{challenges.length} unlocked
+          </span>
+          <span className="ml-auto text-yellow-500">▼ Show</span>
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-yellow-50 border-b border-yellow-200 shrink-0">
+      {/* Panel header */}
+      <button
+        onClick={onToggle}
+        className="w-full px-4 py-2 flex items-center gap-2 text-sm font-bold text-yellow-800 hover:bg-yellow-100 transition-colors border-b border-yellow-200"
+      >
+        <span>🎯 Challenges</span>
+        <span className="bg-yellow-200 text-yellow-900 text-xs font-black px-2 py-0.5 rounded-full">
+          {unlockedCount}/{challenges.length} unlocked
+        </span>
+        <span className="ml-auto text-yellow-500">▲ Hide</span>
+      </button>
+
+      {/* Challenge cards — compact row, no code steps shown to students */}
+      <div className="flex gap-2 overflow-x-auto px-4 py-2 pb-2">
+        {challenges.map(c => (
+          <ChallengeCard key={c.id} challenge={c} isUnlocked={unlockedSet.has(c.id)} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ChallengeCard({ challenge: c, isUnlocked }: { challenge: Challenge; isUnlocked: boolean }) {
+  const [tipsOpen, setTipsOpen] = useState(false)
+  return (
+    <div
+      className={`shrink-0 w-52 rounded-xl border-2 px-3 py-2 flex flex-col gap-1 transition-all
+        ${isUnlocked
+          ? 'bg-white border-yellow-400 shadow-sm'
+          : 'bg-yellow-100/50 border-yellow-200 opacity-60'}`}
+    >
+      <div className="flex items-center gap-1.5">
+        <span className="text-base">{isUnlocked ? '🎯' : '🔒'}</span>
+        <p className={`font-black text-xs leading-tight ${isUnlocked ? 'text-gray-800' : 'text-gray-400'}`}>
+          {c.title}
+        </p>
+      </div>
+      {isUnlocked ? (
+        <>
+          <p className="text-[11px] text-gray-600 leading-snug">{c.hint}</p>
+          {(c.tips?.length ?? 0) > 0 && (
+            <>
+              <button
+                onClick={() => setTipsOpen(v => !v)}
+                className="mt-0.5 text-[10px] font-bold text-yellow-700 hover:text-yellow-900 flex items-center gap-1 transition-colors"
+              >
+                💡 Tips {tipsOpen ? '▲' : '▼'}
+              </button>
+              {tipsOpen && (
+                <ol className="mt-1 flex flex-col gap-0.5 pl-3 list-decimal">
+                  {c.tips!.map((tip, i) => (
+                    <li key={i} className="text-[10px] text-gray-600 leading-snug">{tip}</li>
+                  ))}
+                </ol>
+              )}
+            </>
+          )}
+        </>
+      ) : (
+        <p className="text-[11px] text-gray-400 italic">Ask your teacher to unlock!</p>
+      )}
     </div>
   )
 }

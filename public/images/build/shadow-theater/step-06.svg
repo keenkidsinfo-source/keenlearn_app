@@ -1,0 +1,75 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#0f172a"/>
+  <text x="200" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#34d399">🌀 Mission 3 — The Shadow Shapeshifter</text>
+
+  <!-- 3 states: face-on (wide shadow), 45deg (medium), edge-on (thin) -->
+
+  <!-- State 1: Face-on -->
+  <text x="75" y="50" text-anchor="middle" font-size="10" fill="#94a3b8">Face-on</text>
+  <!-- Flashlight small -->
+  <rect x="10" y="120" width="24" height="12" rx="3" fill="#374151"/>
+  <ellipse cx="34" cy="126" rx="6" ry="7" fill="#fbbf24"/>
+  <!-- Light cone 1 -->
+  <polygon points="40,126 120,70 120,182" fill="#fef08a" opacity="0.08"/>
+  <!-- Bat puppet face-on -->
+  <path d="M75 126 Q60 112 48 116 Q62 123 65 130 Q70 119 75 126 Q80 119 85 130 Q88 123 102 116 Q90 112 75 126Z" fill="#1e293b" stroke="#4c1d95" stroke-width="1.5"/>
+  <line x1="75" y1="137" x2="75" y2="165" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+  <!-- Screen 1 -->
+  <rect x="118" y="78" width="30" height="96" rx="3" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="122" y="84" width="22" height="84" rx="1" fill="#e0f2fe" opacity="0.1"/>
+  <!-- Wide shadow on screen -->
+  <path d="M131 126 Q123 115 120 118 Q125 123 126 130 Q129 121 131 126 Q133 121 136 130 Q137 123 142 118 Q139 115 131 126Z" fill="#060918" opacity="0.9"/>
+  <text x="133" y="185" text-anchor="middle" font-size="8" fill="#60a5fa">WIDE shadow</text>
+
+  <!-- Arrow -->
+  <text x="163" y="130" font-size="16" fill="#34d399">→</text>
+  <text x="163" y="143" text-anchor="middle" font-size="8" fill="#34d399">twist</text>
+
+  <!-- State 2: 45 degrees -->
+  <text x="210" y="50" text-anchor="middle" font-size="10" fill="#94a3b8">Rotating...</text>
+  <rect x="160" y="120" width="24" height="12" rx="3" fill="#374151"/>
+  <ellipse cx="184" cy="126" rx="6" ry="7" fill="#fbbf24"/>
+  <!-- 45 deg puppet (ellipse-ish) -->
+  <ellipse cx="210" cy="126" rx="16" ry="8" fill="#1e293b" stroke="#7c3aed" stroke-width="1.5"/>
+  <line x1="210" y1="137" x2="210" y2="165" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+  <!-- Screen 2 -->
+  <rect x="235" y="78" width="30" height="96" rx="3" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="239" y="84" width="22" height="84" rx="1" fill="#e0f2fe" opacity="0.1"/>
+  <!-- Medium shadow on screen -->
+  <ellipse cx="250" cy="126" rx="4" ry="9" fill="#060918" opacity="0.9"/>
+  <text x="250" y="185" text-anchor="middle" font-size="8" fill="#60a5fa">narrowing...</text>
+
+  <!-- Arrow -->
+  <text x="278" y="130" font-size="16" fill="#34d399">→</text>
+  <text x="278" y="143" text-anchor="middle" font-size="8" fill="#34d399">twist more</text>
+
+  <!-- State 3: Edge-on (almost gone) -->
+  <text x="340" y="50" text-anchor="middle" font-size="10" fill="#94a3b8">Edge-on!</text>
+  <rect x="295" y="120" width="24" height="12" rx="3" fill="#374151"/>
+  <ellipse cx="319" cy="126" rx="6" ry="7" fill="#fbbf24"/>
+  <!-- Edge-on puppet (thin line) -->
+  <line x1="340" y1="112" x2="340" y2="140" stroke="#4c1d95" stroke-width="4" stroke-linecap="round"/>
+  <line x1="340" y1="140" x2="340" y2="165" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+  <!-- Screen 3 -->
+  <rect x="363" y="78" width="30" height="96" rx="3" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="367" y="84" width="22" height="84" rx="1" fill="#e0f2fe" opacity="0.1"/>
+  <!-- Thin shadow on screen -->
+  <line x1="378" y1="107" x2="378" y2="145" stroke="#060918" stroke-width="3" opacity="0.9"/>
+  <text x="378" y="185" text-anchor="middle" font-size="8" fill="#34d399">DISAPPEARED!</text>
+
+  <!-- Rotate arrows on puppet 3 -->
+  <path d="M328 118 A12 12 0 0 1 352 118" stroke="#34d399" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+  <path d="M352 134 A12 12 0 0 1 328 134" stroke="#34d399" stroke-width="1.5" fill="none"/>
+  <defs>
+    <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6Z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Science box -->
+  <rect x="20" y="200" width="360" height="65" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="200" y="218" text-anchor="middle" font-size="10" font-weight="bold" fill="#34d399">WHY does the shadow shrink?</text>
+  <text x="200" y="234" text-anchor="middle" font-size="9" fill="#a7f3d0">A shadow shows the 2D silhouette of whatever faces the light.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="9" fill="#a7f3d0">Flat puppet face-on = wide shadow. Turned edge-on = thin line.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="9" fill="#fde68a">Same reason a coin looks thin when you hold it sideways!</text>
+</svg>

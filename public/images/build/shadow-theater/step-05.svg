@@ -1,0 +1,57 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#0f172a"/>
+  <text x="200" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#a78bfa">👻 Mission 2 — The Ghostly Glow Effect</text>
+
+  <!-- Flashlight -->
+  <rect x="15" y="120" width="36" height="18" rx="4" fill="#374151"/>
+  <ellipse cx="51" cy="129" rx="9" ry="10" fill="#fbbf24"/>
+  <!-- Light cone -->
+  <polygon points="60,129 200,60 200,198" fill="#fef08a" opacity="0.10"/>
+  <line x1="60" y1="129" x2="200" y2="80" stroke="#fde68a" stroke-width="1" opacity="0.4"/>
+  <line x1="60" y1="129" x2="200" y2="129" stroke="#fde68a" stroke-width="1.5" opacity="0.5"/>
+  <line x1="60" y1="129" x2="200" y2="178" stroke="#fde68a" stroke-width="1" opacity="0.4"/>
+
+  <!-- Puppet (ghost silhouette with holes) -->
+  <!-- Ghost body -->
+  <path d="M140 100 Q140 80 160 80 Q180 80 180 100 L180 150 Q175 145 170 150 Q165 143 160 150 Q155 143 150 150 Q145 145 140 150Z" fill="#1e293b" stroke="#7c3aed" stroke-width="1.5"/>
+  <!-- Holes in ghost (eyes, mouth) - WHITE for opaque paper -->
+  <ellipse cx="153" cy="108" rx="5" ry="6" fill="#fef3c7"/>
+  <ellipse cx="167" cy="108" rx="5" ry="6" fill="#fef3c7"/>
+  <ellipse cx="160" cy="120" rx="4" ry="3" fill="#fef3c7"/>
+  <!-- Small holes -->
+  <circle cx="150" cy="125" r="2" fill="#fef3c7"/>
+  <circle cx="170" cy="125" r="2" fill="#fef3c7"/>
+  <!-- Skewer -->
+  <line x1="160" y1="155" x2="160" y2="195" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Light rays through holes -->
+  <line x1="153" y1="107" x2="230" y2="105" stroke="#fde68a" stroke-width="2" opacity="0.8"/>
+  <line x1="167" y1="107" x2="235" y2="105" stroke="#fde68a" stroke-width="2" opacity="0.8"/>
+  <line x1="160" y1="120" x2="232" y2="120" stroke="#fde68a" stroke-width="1.5" opacity="0.7"/>
+  <line x1="150" y1="125" x2="228" y2="127" stroke="#fde68a" stroke-width="1.2" opacity="0.6"/>
+  <line x1="170" y1="125" x2="236" y2="127" stroke="#fde68a" stroke-width="1.2" opacity="0.6"/>
+
+  <!-- Screen -->
+  <rect x="210" y="55" width="70" height="148" rx="4" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <rect x="216" y="63" width="58" height="132" rx="2" fill="#e0f2fe" opacity="0.10"/>
+
+  <!-- Shadow on screen (dark ghost outline) -->
+  <path d="M243 92 Q243 76 256 76 Q269 76 269 92 L269 138 Q266 133 263 138 Q260 133 256 138 Q252 133 249 138 Q246 133 243 138Z" fill="#060918" opacity="0.9"/>
+  <!-- Glowing spots on screen (light through holes) -->
+  <ellipse cx="250" cy="100" rx="5" ry="6" fill="#fef08a" opacity="0.9"/>
+  <ellipse cx="263" cy="100" rx="5" ry="6" fill="#fef08a" opacity="0.9"/>
+  <ellipse cx="256" cy="112" rx="4" ry="3" fill="#fef08a" opacity="0.85"/>
+  <circle cx="247" cy="118" r="2.5" fill="#fde68a" opacity="0.8"/>
+  <circle cx="265" cy="118" r="2.5" fill="#fde68a" opacity="0.8"/>
+
+  <!-- Labels -->
+  <text x="256" y="150" text-anchor="middle" font-size="8" fill="#a78bfa">Glowing spots!</text>
+  <text x="160" y="205" text-anchor="middle" font-size="8" fill="#94a3b8">Ghost puppet</text>
+  <text x="160" y="216" text-anchor="middle" font-size="8" fill="#94a3b8">(holes = white dots)</text>
+
+  <!-- Concept box -->
+  <rect x="20" y="220" width="360" height="55" rx="10" fill="#1e293b" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="200" y="238" text-anchor="middle" font-size="10" font-weight="bold" fill="#c4b5fd">Light travels in STRAIGHT LINES through holes!</text>
+  <text x="200" y="253" text-anchor="middle" font-size="9" fill="#94a3b8">Black paper (OPAQUE) blocks all light.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="9" fill="#fde68a">Each hole lets a beam shoot straight to the screen = glowing spot.</text>
+</svg>

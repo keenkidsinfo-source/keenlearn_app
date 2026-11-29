@@ -22,7 +22,7 @@ export interface TheorySlide {
 }
 
 export interface TheoryDeck {
-  gradeBand: 'g1-2' | 'g3-4'
+  gradeBand: 'g1-2' | 'g3-4' | 'both'
   weekNumber: number
   title: string
   subject?: string
@@ -1268,7 +1268,72 @@ const parachuteG34Deck: TheoryDeck = {
   ],
 }
 
-export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck]
+// ── Curtner · Turkey Launch Catapult · Lever + Fulcrum ───────────────────────
+
+const catapultDeck: TheoryDeck = {
+  gradeBand: 'both',
+  weekNumber: 1,
+  title: 'Turkey Launch Science!',
+  subject: 'Simple Machines: Lever',
+  slides: [
+    {
+      emoji: '🚀',
+      color: 'orange',
+      title: 'What Did We Build?',
+      headline: 'A catapult is a LEVER — a beam that pivots and flings things!',
+      bullets: [
+        'Two criss-cross layers of popsicle sticks — a base and a top.',
+        'The top is TIED to the base on one side — that tie is the hinge.',
+        'A bottle cap on the free end holds the turkey.',
+        'Press the cup end down, let go — the turkey FLIES!',
+      ],
+      tryThis: 'Before we build — what do you think makes the turkey fly?',
+    },
+    {
+      emoji: '⚖️',
+      color: 'blue',
+      title: 'What is a Lever?',
+      headline: 'A lever is a beam that pivots on a point — the fulcrum.',
+      bullets: [
+        '**BEAM** — the long part that moves (our top criss-cross).',
+        '**FULCRUM** — the pivot point it turns on (the tie on one side + the base).',
+        '**LOAD** — what we want to move (the turkey!).',
+        '**EFFORT** — the push we give it (your hand pressing down).',
+      ],
+      vocab: { word: 'Lever', definition: 'A beam that pivots on a fulcrum to move a load' },
+      tryThis: 'Can you spot a lever in the classroom right now?',
+    },
+    {
+      emoji: '🔗',
+      color: 'green',
+      title: 'The Tie Is the Secret!',
+      headline: 'Tying the top to the bottom on one side makes a hinge — that is what launches the turkey.',
+      bullets: [
+        'The tie holds the top to the base on ONE side only.',
+        'That side stays put — it is the hinge (the fulcrum).',
+        'The other side is FREE — press it down, and it stores energy.',
+        'Let go — the free side snaps UP, and the turkey flies into the cup!',
+      ],
+      vocab: { word: 'Fulcrum', definition: 'The fixed point a lever pivots on' },
+      tryThis: 'Press the cup end down slowly, then let go fast. What happens?',
+    },
+    {
+      emoji: '🌍',
+      color: 'purple',
+      title: 'Levers Everywhere!',
+      headline: 'You just built a lever — the same simple machine used all around you!',
+      bullets: [
+        '🪜 **Seesaw** — beam + fulcrum in the middle + two loads!',
+        '✂️ **Scissors** — two levers joined at a fulcrum.',
+        '⚖️ **Balance scale** — a lever that measures weight.',
+        '🦾 **Crowbar** — a lever that lifts heavy things.',
+      ],
+      tryThis: 'Find 2 levers at home tonight. What is the beam, the fulcrum, and the load?',
+    },
+  ],
+}
+
+export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck]
 
 // Returns null if no deck exists for that week — caller should hide the Theory button
 export function getTheoryDeck(gradeBand: string, weekNumber: number): TheoryDeck | null {

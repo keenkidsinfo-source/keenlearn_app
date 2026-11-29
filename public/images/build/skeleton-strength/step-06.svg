@@ -1,0 +1,79 @@
+<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" width="960" height="540">
+<rect width="960" height="540" fill="#f0f4f8"/>
+<rect width="960" height="66" fill="#1e293b"/>
+<text x="480" y="43" font-size="26" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">🏆  Step 6 — Test with Pennies!</text>
+
+<text x="480" y="92" font-size="16" text-anchor="middle" fill="#374151" font-family="system-ui,-apple-system,sans-serif">Place a small book on top first — then stack pennies/marbles on the book. Count!</text>
+
+<!-- Test setup (left) -->
+<rect x="30" y="108" width="440" height="268" fill="white" stroke="#e5e7eb" stroke-width="2" rx="12"/>
+<text x="250" y="134" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e293b" font-family="system-ui,-apple-system,sans-serif">🧪 How to Test</text>
+
+<!-- Steps text -->
+<text x="50" y="158" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">① Place bone across 2 equal stacks of books</text>
+<text x="50" y="178" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">② Set a small book flat on top of the bone</text>
+<text x="50" y="198" font-size="13" font-weight="bold" fill="#7c3aed" font-family="system-ui,-apple-system,sans-serif">   (gives a flat surface for pennies/marbles!)</text>
+<text x="50" y="218" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">③ Stack pennies/marbles on the centre of the book</text>
+<text x="50" y="238" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">④ Count how many it holds for 10 seconds</text>
+<text x="50" y="258" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">⑤ Record your design type + penny/marble count!</text>
+
+<!-- Diagram: two book stacks + bone + small book on top + pennies -->
+<!-- Left support stack -->
+<rect x="55" y="318" width="55" height="44" fill="#6366f1" stroke="#1e293b" stroke-width="2" rx="3"/>
+<rect x="58" y="310" width="55" height="12" fill="#818cf8" stroke="#1e293b" stroke-width="2" rx="2"/>
+<!-- Right support stack -->
+<rect x="330" y="318" width="55" height="44" fill="#6366f1" stroke="#1e293b" stroke-width="2" rx="3"/>
+<rect x="330" y="310" width="55" height="12" fill="#818cf8" stroke="#1e293b" stroke-width="2" rx="2"/>
+<!-- bone across the gap -->
+<rect x="70" y="296" width="280" height="16" fill="#d4956a" stroke="#92400e" stroke-width="3" rx="4"/>
+<text x="210" y="307" font-size="10" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">YOUR BONE</text>
+<!-- small book on top of bone -->
+<rect x="130" y="274" width="160" height="22" fill="#a78bfa" stroke="#6d28d9" stroke-width="2" rx="3"/>
+<text x="210" y="289" font-size="11" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">📖 small book</text>
+<!-- pennies stack on top of book -->
+<ellipse cx="210" cy="264" rx="22" ry="9" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="210" cy="255" rx="22" ry="9" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="210" cy="246" rx="22" ry="9" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="210" cy="237" rx="22" ry="9" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<text x="248" y="250" font-size="14" fill="#16a34a" font-family="system-ui,-apple-system,sans-serif">← add one</text>
+<text x="248" y="266" font-size="14" fill="#16a34a" font-family="system-ui,-apple-system,sans-serif">   at a time!</text>
+
+<!-- Class chart (right) -->
+<rect x="486" y="108" width="444" height="268" fill="white" stroke="#e5e7eb" stroke-width="2" rx="12"/>
+<text x="708" y="134" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e293b" font-family="system-ui,-apple-system,sans-serif">📊 Class Chart</text>
+<!-- Table header -->
+<rect x="500" y="144" width="416" height="28" fill="#1e293b" rx="6"/>
+<text x="578" y="163" font-size="13" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">Student</text>
+<text x="718" y="163" font-size="13" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">Design</text>
+<text x="878" y="163" font-size="13" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">Pennies 🪙</text>
+<!-- Table rows -->
+<line x1="500" y1="172" x2="916" y2="172" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="500" y1="196" x2="916" y2="196" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="500" y1="220" x2="916" y2="220" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="500" y1="244" x2="916" y2="244" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="500" y1="268" x2="916" y2="268" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="500" y1="292" x2="916" y2="292" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="500" y1="316" x2="916" y2="316" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="648" y1="144" x2="648" y2="340" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="800" y1="144" x2="800" y2="340" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="500" y="172" width="416" height="24" fill="#f9fafb"/>
+<rect x="500" y="220" width="416" height="24" fill="#f9fafb"/>
+<rect x="500" y="268" width="416" height="24" fill="#f9fafb"/>
+<text x="578" y="190" font-size="12" text-anchor="middle" fill="#9ca3af" font-family="system-ui,-apple-system,sans-serif">Name…</text>
+<text x="578" y="214" font-size="12" text-anchor="middle" fill="#9ca3af" font-family="system-ui,-apple-system,sans-serif">Name…</text>
+<text x="578" y="238" font-size="12" text-anchor="middle" fill="#9ca3af" font-family="system-ui,-apple-system,sans-serif">Name…</text>
+<text x="578" y="262" font-size="12" text-anchor="middle" fill="#9ca3af" font-family="system-ui,-apple-system,sans-serif">Name…</text>
+<text x="578" y="286" font-size="12" text-anchor="middle" fill="#9ca3af" font-family="system-ui,-apple-system,sans-serif">Name…</text>
+<text x="578" y="310" font-size="12" text-anchor="middle" fill="#9ca3af" font-family="system-ui,-apple-system,sans-serif">Name…</text>
+<!-- Design options legend -->
+<text x="708" y="340" font-size="11" text-anchor="middle" fill="#6b7280" font-family="system-ui,-apple-system,sans-serif">Flat / Folded / Tube / Triangle / Combo</text>
+
+<!-- Discussion -->
+<rect x="30" y="390" width="900" height="46" fill="#dcfce7" stroke="#16a34a" stroke-width="2" rx="12"/>
+<text x="480" y="410" font-size="15" font-weight="bold" text-anchor="middle" fill="#166534" font-family="system-ui,-apple-system,sans-serif">💬 Discuss: Which design held the most? WHY?</text>
+<text x="480" y="428" font-size="13" text-anchor="middle" fill="#166534" font-family="system-ui,-apple-system,sans-serif">How did changing the SHAPE (not the amount of paper) change the strength?</text>
+
+<rect x="30" y="448" width="900" height="40" fill="#fef9c3" stroke="#ca8a04" stroke-width="2" rx="10"/>
+<text x="480" y="464" font-size="13" font-weight="bold" text-anchor="middle" fill="#713f12" font-family="system-ui,-apple-system,sans-serif">🔬 Science words: FORCE · LOAD · COMPRESSION · STRUCTURE · ENGINEERING DESIGN</text>
+<text x="480" y="480" font-size="12" text-anchor="middle" fill="#713f12" font-family="system-ui,-apple-system,sans-serif">Real bones: hollow tube + triangular lattice inside — the same principles you just tested!</text>
+</svg>

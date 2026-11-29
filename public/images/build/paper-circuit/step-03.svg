@@ -1,0 +1,43 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#fff9f0"/>
+  <text x="200" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#0369a1">💡 Add the Light Diffuser</text>
+
+  <!-- Card open, inside view -->
+  <text x="200" y="50" text-anchor="middle" font-size="10" fill="#374151">Open the card — work on the INSIDE of the front panel</text>
+
+  <!-- Inside front panel -->
+  <rect x="60" y="60" width="130" height="110" rx="4" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+  <!-- Window cut-out shape on inside -->
+  <polygon points="78,67 178,67 172,118 84,118" fill="white" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="128" y="95" text-anchor="middle" font-size="9" fill="#9ca3af">window</text>
+  <text x="128" y="107" text-anchor="middle" font-size="9" fill="#9ca3af">(hole)</text>
+  <text x="128" y="155" text-anchor="middle" font-size="9" fill="#92400e">Inside front panel</text>
+
+  <!-- Arrow -->
+  <text x="210" y="118" font-size="22" fill="#0369a1">→</text>
+
+  <!-- Tissue paper being placed -->
+  <rect x="235" y="60" width="130" height="110" rx="4" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+  <!-- Tissue paper layer behind window -->
+  <polygon points="253,67 353,67 347,118 259,118" fill="#bae6fd" stroke="#7dd3fc" stroke-width="2" opacity="0.8"/>
+  <!-- Tape corners -->
+  <rect x="253" y="63" width="16" height="8" rx="2" fill="#86efac" opacity="0.8"/>
+  <rect x="347" y="63" width="16" height="8" rx="2" fill="#86efac" opacity="0.8"/>
+  <rect x="253" y="116" width="16" height="8" rx="2" fill="#86efac" opacity="0.8"/>
+  <rect x="347" y="116" width="16" height="8" rx="2" fill="#86efac" opacity="0.8"/>
+  <text x="303" y="97" text-anchor="middle" font-size="9" fill="#0369a1">tissue paper</text>
+  <text x="303" y="109" text-anchor="middle" font-size="9" fill="#0369a1">taped behind</text>
+  <text x="303" y="155" text-anchor="middle" font-size="9" fill="#92400e">Diffuser in place ✅</text>
+
+  <!-- Result: closed card with glow -->
+  <rect x="140" y="195" width="120" height="80" rx="4" fill="#fef9c3" stroke="#d97706" stroke-width="2.5"/>
+  <!-- Flashlight body -->
+  <rect x="163" y="243" width="34" height="22" rx="3" fill="#f87171"/>
+  <!-- Glowing beam through tissue -->
+  <polygon points="155,200 225,200 220,243 160,243" fill="#bae6fd" stroke="#7dd3fc" stroke-width="1.5" opacity="0.85"/>
+  <!-- Soft glow rays -->
+  <line x1="190" y1="200" x2="180" y2="185" stroke="#fde68a" stroke-width="1.5" opacity="0.6"/>
+  <line x1="200" y1="198" x2="200" y2="183" stroke="#fde68a" stroke-width="1.5" opacity="0.6"/>
+  <line x1="210" y1="200" x2="220" y2="185" stroke="#fde68a" stroke-width="1.5" opacity="0.6"/>
+  <text x="200" y="290" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">When the LED lights up → soft glow! ✨</text>
+</svg>

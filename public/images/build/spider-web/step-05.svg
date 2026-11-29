@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" font-family="Arial, sans-serif">
+  <rect width="480" height="320" fill="#fff7ed" rx="12"/>
+  <text x="240" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#7c2d12">Step 4: The Science — Why Webs Are So Strong</text>
+
+  <!-- Real spider web diagram (center) -->
+  <!-- Radial spokes from center -->
+  <circle cx="195" cy="155" r="85" fill="none" stroke="#e5e7eb" stroke-width="1"/>
+  <!-- spokes -->
+  <line x1="195" y1="70" x2="195" y2="240" stroke="#92400e" stroke-width="2"/>
+  <line x1="110" y1="155" x2="280" y2="155" stroke="#92400e" stroke-width="2"/>
+  <line x1="135" y1="95" x2="255" y2="215" stroke="#92400e" stroke-width="2"/>
+  <line x1="255" y1="95" x2="135" y2="215" stroke="#92400e" stroke-width="2"/>
+  <line x1="120" y1="125" x2="270" y2="185" stroke="#92400e" stroke-width="1.5" opacity="0.7"/>
+  <line x1="120" y1="185" x2="270" y2="125" stroke="#92400e" stroke-width="1.5" opacity="0.7"/>
+  <!-- spiral rings -->
+  <circle cx="195" cy="155" r="28" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="none" opacity="0.8"/>
+  <circle cx="195" cy="155" r="50" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.6"/>
+  <circle cx="195" cy="155" r="70" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.4"/>
+  <!-- center dot -->
+  <circle cx="195" cy="155" r="5" fill="#92400e"/>
+  <!-- Spider -->
+  <text x="195" y="108" text-anchor="middle" font-size="20">🕷️</text>
+
+  <!-- Labels pointing to parts -->
+  <line x1="195" y1="128" x2="340" y2="105" stroke="#92400e" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="345" y="100" font-size="10" fill="#7c2d12" font-weight="bold">Radial threads</text>
+  <text x="345" y="113" font-size="9" fill="#374151">(spokes — strong)</text>
+  <text x="345" y="125" font-size="9" fill="#374151">spread force outward</text>
+
+  <line x1="245" y1="155" x2="340" y2="155" stroke="#d97706" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="345" y="150" font-size="10" fill="#92400e" font-weight="bold">Spiral threads</text>
+  <text x="345" y="163" font-size="9" fill="#374151">(rings — stretchy)</text>
+  <text x="345" y="175" font-size="9" fill="#374151">absorb energy</text>
+
+  <!-- 3 key facts at bottom -->
+  <rect x="15" y="248" width="133" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="81" y="266" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">Stronger than steel</text>
+  <text x="81" y="280" text-anchor="middle" font-size="9" fill="#374151">by weight — silk is</text>
+  <text x="81" y="293" text-anchor="middle" font-size="9" fill="#374151">incredibly light!</text>
+
+  <rect x="158" y="248" width="133" height="60" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+  <text x="224" y="266" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46">Spreads the force</text>
+  <text x="224" y="280" text-anchor="middle" font-size="9" fill="#374151">Weight moves along</text>
+  <text x="224" y="293" text-anchor="middle" font-size="9" fill="#374151">ALL the threads</text>
+
+  <rect x="301" y="248" width="163" height="60" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="382" y="266" text-anchor="middle" font-size="10" font-weight="bold" fill="#4c1d95">Partial breaks OK</text>
+  <text x="382" y="280" text-anchor="middle" font-size="9" fill="#374151">If one thread breaks,</text>
+  <text x="382" y="293" text-anchor="middle" font-size="9" fill="#374151">the rest still holds!</text>
+</svg>

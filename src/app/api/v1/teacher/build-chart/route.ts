@@ -57,7 +57,7 @@ const StudentResultSchema = z.object({
 const bodySchema = z.object({
   weekStartDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   buildTitle:    z.string(),
-  gradeBand:     z.enum(['g1-2', 'g3-4']),
+  gradeBand:     z.enum(['g1-2', 'g3-4', 'both']),
   classroomId:   z.string().optional(),
   results:       z.array(StudentResultSchema),
 })
@@ -190,7 +190,17 @@ export async function POST(req: NextRequest) {
       let win: string | null = null
       let notes: string | null = null
 
-      if (gradeBand === 'g1-2') {
+      if (result.totalScore != null || result.round1Points != null || result.afterFixPoints != null || result.game1Score != null || result.game2Score != null) {
+        // Points-based build (e.g. Turkey Launch Catapult, Candy Catapult)
+        const parts: string[] = []
+        if (result.round1Points != null) parts.push(`Round 1: ${result.round1Points} points`)
+        if (result.afterFixPoints != null) parts.push(`After your fix: ${result.afterFixPoints} points`)
+        if (result.game1Score != null) parts.push(`Game 1 score: ${result.game1Score} points`)
+        if (result.game2Score != null) parts.push(`Game 2 score: ${result.game2Score} points`)
+        if (result.totalScore != null) parts.push(`Total score: ${result.totalScore} points ✅`)
+        win = result.totalScore != null ? `Total score: ${result.totalScore} points ✅` : (parts[0] ?? null)
+        notes = parts.join('\n') || null
+      } else if (gradeBand === 'g1-2') {
         const parts: string[] = []
         if (result.maxClips != null) parts.push(`Cable Car max cargo: **${result.maxClips} paperclips** ✅`)
         if (result.round1Clips != null) parts.push(`Round 1: ${result.round1Clips} clips`)

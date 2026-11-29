@@ -276,6 +276,8 @@ export function ScienceLabClient({
   const [whatILearned, setWhatILearned] = useState('')
   const [expandedVocab, setExpandedVocab] = useState<number | null>(null)
   const [showExplain, setShowExplain]   = useState(false)
+  const [wonder, setWonder]             = useState('')
+  const [ownExplain, setOwnExplain]     = useState('')
 
   // Load: first from localStorage (instant), then sync from server (authoritative)
   // Note: phase is intentionally NOT restored — always start at predict
@@ -286,6 +288,8 @@ export function ScienceLabClient({
       if (saved.observations) setObservations(saved.observations)
       if (saved.whatHappened) setWhatHappened(saved.whatHappened)
       if (saved.whatILearned) setWhatILearned(saved.whatILearned)
+      if (saved.wonder)       setWonder(saved.wonder)
+      if (saved.ownExplain)   setOwnExplain(saved.ownExplain)
     } catch {}
   }, [storageKey])
 
@@ -302,6 +306,8 @@ export function ScienceLabClient({
         if (data.observations) setObservations(data.observations)
         if (data.whatHappened) setWhatHappened(data.whatHappened)
         if (data.whatILearned) setWhatILearned(data.whatILearned)
+        if (data.wonder)       setWonder(data.wonder)
+        if (data.ownExplain)   setOwnExplain(data.ownExplain)
         localStorage.setItem(storageKey, JSON.stringify(data))
       })
       .catch(() => {})
@@ -337,6 +343,8 @@ export function ScienceLabClient({
   function handleObservations(val: string) { setObservations(val); save({ observations: val }) }
   function handleWhatHappened(val: string) { setWhatHappened(val); save({ whatHappened: val }) }
   function handleWhatILearned(val: string) { setWhatILearned(val); save({ whatILearned: val }) }
+  function handleWonder(val: string)       { setWonder(val);       save({ wonder: val }) }
+  function handleOwnExplain(val: string)   { setOwnExplain(val);   save({ ownExplain: val }) }
   function goToPhase(p: Phase) { setPhase(p); save({ phase: p }) }
 
   // ── Per-lab content (direct if/else — no object key lookup) ─────────────────
@@ -348,8 +356,13 @@ export function ScienceLabClient({
   let voteDown: { emoji: string; label: string }
   let observePlaceholder: string
   let causePlaceholder: string
-  let learnedPlaceholder: string
   let predictionCorrectIsDown = false   // for water bottle: "stays in" = down vote
+
+  // Reflect prompts — questions kids can't answer by copying the explanation
+  let reflectSurpriseQ: string   // G1-2: what surprised you?
+  let reflectWonderQ:   string   // all: what question do you still have?
+  let reflectOwnQ:      string   // G3-4: explain in your OWN words (before seeing explanation)
+  let reflectApplyQ:    string   // G3-4: apply it to a new situation
 
   if (isFireLab) {
     labAnimation       = <FireAnimation />
@@ -358,9 +371,12 @@ export function ScienceLabClient({
     voteUp             = { emoji: '🔥', label: 'They stay lit!' }
     voteSide           = { emoji: '🤔', label: "I'm not sure…" }
     voteDown           = { emoji: '💨', label: 'They go out' }
-    observePlaceholder = 'e.g. The candles went out one by one when the bowl was tilted…'
-    causePlaceholder   = 'e.g. I think the gas pushed the air away from the flames…'
-    learnedPlaceholder = "e.g. I learned that CO₂ is heavier than air and that's why fire extinguishers work…"
+    observePlaceholder = 'What did YOUR EYES see? Describe the exact moment — in your own words!'
+    causePlaceholder   = 'What do YOU think made it happen? It\'s OK to guess!'
+    reflectSurpriseQ   = 'What surprised you the MOST about the demo? 😲'
+    reflectWonderQ     = 'What is ONE question you still have after the experiment?'
+    reflectOwnQ        = 'In your own words, why did the candles go out? (Don\'t look it up — think it through!)'
+    reflectApplyQ      = 'If you wanted to put out a campfire safely, what from today\'s lab would you use and why?'
   } else if (isWaterBalloon) {
     labAnimation       = <WaterBalloonAnimation />
     setupCaption       = 'The teacher will hold a water-filled balloon over a candle flame. Watch carefully — will it pop?'
@@ -370,13 +386,12 @@ export function ScienceLabClient({
     voteUp             = { emoji: '💥', label: 'It will POP!' }
     voteSide           = { emoji: '🤔', label: "I'm not sure…" }
     voteDown           = { emoji: '🎈', label: 'It stays whole!' }
-    observePlaceholder = 'e.g. The water balloon did not pop! I saw a black soot mark at the bottom but it stayed whole…'
-    causePlaceholder   = isG12
-      ? 'e.g. I think the water inside stopped the balloon from getting too hot…'
-      : 'e.g. I think the water absorbed the heat energy before the rubber could get hot enough to burst…'
-    learnedPlaceholder = isG12
-      ? 'e.g. I learned that water absorbs heat and can protect things from fire!'
-      : 'e.g. I learned that water has a high specific heat capacity — it absorbs a lot of heat energy before its temperature rises much…'
+    observePlaceholder = 'What did YOUR EYES see? Describe what happened — in your own words!'
+    causePlaceholder   = 'What do YOU think stopped the balloon from popping?'
+    reflectSurpriseQ   = 'What surprised you the most — and what made you think the opposite was going to happen? 🎈'
+    reflectWonderQ     = 'What is ONE question you still have after this experiment?'
+    reflectOwnQ        = 'Where did the heat go? Explain in your own words without peeking!'
+    reflectApplyQ      = 'How could a firefighter use this idea about water and heat to stay safer?'
     predictionCorrectIsDown = true
   } else if (isWaterBottle) {
     labAnimation       = <WaterBottleAnimation />
@@ -385,9 +400,12 @@ export function ScienceLabClient({
     voteUp             = { emoji: '💧', label: 'Water falls out' }
     voteSide           = { emoji: '🤔', label: "I'm not sure…" }
     voteDown           = { emoji: '🙃', label: 'Water stays in!' }
-    observePlaceholder = 'e.g. The water stayed inside even upside down! The toothpick floated up…'
-    causePlaceholder   = isG12 ? 'e.g. I think the screen kept the water from falling out…' : 'e.g. I think air pressure pushing up through the mesh holds the water in against gravity…'
-    learnedPlaceholder = isG12 ? 'e.g. I learned that air can hold water up!' : 'e.g. I learned that air pressure pushes in all directions and surface tension seals tiny holes…'
+    observePlaceholder = 'What did YOUR EYES see? Describe what happened — in your own words!'
+    causePlaceholder   = 'What do YOU think is holding the water in?'
+    reflectSurpriseQ   = 'On a scale of 1–10, how surprised were you? And what did you expect to happen instead? 😮'
+    reflectWonderQ     = 'What is ONE question you still have after this experiment?'
+    reflectOwnQ        = 'Explain in your own words why the water did not fall out. Try to use the word "pressure"!'
+    reflectApplyQ      = 'Name one place in real life where you\'ve seen something held in place by air or pressure — not from today\'s class!'
     predictionCorrectIsDown = true
   } else if (isRefraction) {
     labAnimation       = null
@@ -398,15 +416,12 @@ export function ScienceLabClient({
     voteUp             = { emoji: '✅', label: 'Yes — objects will look different!' }
     voteSide           = { emoji: '🤔', label: "I'm not sure…" }
     voteDown           = { emoji: '❌', label: 'No — they will look the same' }
-    observePlaceholder = isG12
-      ? 'e.g. The arrow looked like it flipped around! The pencil looked broken at the water line…'
-      : 'e.g. The arrow appeared to reverse direction through the water. The pencil looked bent at the boundary between air and water…'
-    causePlaceholder   = isG12
-      ? 'e.g. I think the water made the light change direction…'
-      : 'e.g. I think light travels at a different speed through water than through air, so its path bends at the boundary…'
-    learnedPlaceholder = isG12
-      ? 'e.g. I learned that water can bend light and make things look different!'
-      : 'e.g. I learned that refraction is the bending of light when it passes from one material into another, and it can make objects appear shifted, bent, or distorted…'
+    observePlaceholder = 'Describe what you saw with each object — in your own words. What looked strange?'
+    causePlaceholder   = 'Why do you think the objects looked different through water?'
+    reflectSurpriseQ   = 'Which object surprised you the most — the arrow, the pencil, or your drawing? Why that one? 🔍'
+    reflectWonderQ     = 'What is ONE question you still have about light and water?'
+    reflectOwnQ        = 'Without reading the explanation — try to describe in your own words why the arrow appeared to flip direction.'
+    reflectApplyQ      = 'Think of something in everyday life where light might be tricking your eyes. Describe it!'
     predictionCorrectIsDown = false
   } else if (lab.title.toLowerCase().includes('food') || lab.title.toLowerCase().includes('detective') || lab.title.toLowerCase().includes('dairy') || lab.title.toLowerCase().includes('cream')) {
     labAnimation       = null
@@ -417,15 +432,126 @@ export function ScienceLabClient({
     voteUp             = { emoji: '👍', label: 'They will behave the same!' }
     voteSide           = { emoji: '🤔', label: "I'm not sure…" }
     voteDown           = { emoji: '🔍', label: 'They will be different!' }
-    observePlaceholder = isG12
-      ? 'e.g. The cookie cream made lumps, but the dairy cream mixed more easily…'
-      : 'e.g. Cup A (cookie cream) formed lumps and separated. Cup B (dairy cream) mixed differently with the water…'
-    causePlaceholder   = isG12
-      ? 'e.g. I think they are made from different ingredients…'
-      : 'e.g. I think cookie cream has vegetable fats that don\'t mix well with water, while dairy cream has different properties…'
-    learnedPlaceholder = isG12
-      ? 'e.g. I learned that different foods can behave differently in water!'
-      : 'e.g. I learned that fats and oils don\'t mix easily with water, and observing how a food behaves in water gives us clues about its ingredients…'
+    observePlaceholder = 'What did YOU see in each cup? Describe the differences — in your own words!'
+    causePlaceholder   = 'Why do you think they behaved differently?'
+    reflectSurpriseQ   = 'Did anything look different from what you expected? Describe that moment! 🍪'
+    reflectWonderQ     = 'What is ONE question you still have about food science?'
+    reflectOwnQ        = 'In your own words — why do you think one cream mixed with water and the other didn\'t?'
+    reflectApplyQ      = 'Next time you\'re at a grocery store, how could you use what you learned today to compare two products?'
+    predictionCorrectIsDown = true
+  } else if (lab.title.toLowerCase().includes('color') || lab.title.toLowerCase().includes('potion') || lab.title.toLowerCase().includes('acid') || lab.title.toLowerCase().includes('indicator')) {
+    labAnimation       = null
+    setupCaption       = 'The teacher will pour each mystery liquid into the color indicator. Watch what happens!'
+    predictionQ        = isG12
+      ? 'What color do you think the purple liquid will turn when we add vinegar to it?'
+      : 'When an acid meets the indicator, what do you predict will happen? When a base meets it?'
+    voteUp             = { emoji: '🩷', label: 'Pink or Red' }
+    voteSide           = { emoji: '🟣', label: 'Stays purple' }
+    voteDown           = { emoji: '🔵', label: 'Blue or Green' }
+    observePlaceholder = 'What color did you ACTUALLY see for each liquid? Describe it exactly!'
+    causePlaceholder   = 'Why do you think different liquids made different colors?'
+    reflectSurpriseQ   = 'Which color change surprised you the most — and what did you expect instead? 🎨'
+    reflectWonderQ     = 'What is ONE question you still have about acids and bases?'
+    reflectOwnQ        = 'In your own words — why did vinegar turn the indicator a different color from baking soda? (Try to use the word "acid" or "base"!)'
+    reflectApplyQ      = 'If you had a mystery liquid at home, how would you test whether it\'s an acid or a base? What would you use?'
+    predictionCorrectIsDown = false
+  } else if (lab.title.toLowerCase().includes('lava') || lab.title.toLowerCase().includes('density') || lab.title.toLowerCase().includes('immiscib')) {
+    labAnimation       = null
+    setupCaption       = 'The teacher will drop colored vinegar into oil — watch what happens when it hits the baking soda!'
+    predictionQ        = isG12
+      ? 'What do you think will happen when we drop colored vinegar into the oil?'
+      : 'Will the colored vinegar mix with the oil, sink through it, or something else? What do you predict?'
+    voteUp             = { emoji: '🔼', label: 'It will float on top' }
+    voteSide           = { emoji: '🤔', label: 'It will mix in' }
+    voteDown           = { emoji: '🔽', label: 'It will sink through' }
+    observePlaceholder = 'Describe exactly what you saw — where did the colored vinegar go? What happened when it reached the bottom?'
+    causePlaceholder   = 'Why do you think the colored blobs moved up and then came back down?'
+    reflectSurpriseQ   = 'What surprised you the most about the lava lamp experiment? 🌋'
+    reflectWonderQ     = 'What is ONE question you still have about density or immiscible liquids?'
+    reflectOwnQ        = 'In your own words — why did the colored liquid go UP through the oil, and then come back DOWN?'
+    reflectApplyQ      = 'Where else in real life have you seen oil and water (or oil and liquid) refuse to mix? Describe one example!'
+    predictionCorrectIsDown = true
+  } else if (lab.title.toLowerCase().includes('invisible') || lab.title.toLowerCase().includes('lemon') || lab.title.toLowerCase().includes('spy') || lab.id.includes('invisible-ink')) {
+    labAnimation       = null
+    setupCaption       = 'The teacher will heat a blank piece of paper — watch a secret message appear from nowhere!'
+    predictionQ        = isG12
+      ? 'Do you think we can write a message that stays invisible until we want to reveal it?'
+      : 'When we heat the paper with lemon juice writing on it, what do you predict will happen? Will the whole paper change, or just certain parts?'
+    voteUp             = { emoji: '🔥', label: 'A hidden message appears!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = { emoji: '📄', label: 'Paper stays blank' }
+    observePlaceholder = 'What did YOUR EYES see when the paper was heated? Describe exactly what appeared and where!'
+    causePlaceholder   = 'Why do you think the message only showed up where the lemon juice was — and not everywhere?'
+    reflectSurpriseQ   = 'What surprised you the most about the invisible ink experiment? 🍋'
+    reflectWonderQ     = 'What is ONE question you still have about how heat changes things?'
+    reflectOwnQ        = 'In your own words — why did the lemon juice message appear when we added heat? Try to use the word "evaporation"!'
+    reflectApplyQ      = 'If you wanted to send a secret message to a friend, what would you use as invisible ink — and how would they reveal it?'
+    predictionCorrectIsDown = false
+  } else if (lab.title.toLowerCase().includes('slime') || lab.title.toLowerCase().includes('thermochrom') || lab.title.toLowerCase().includes('color chang') || lab.id.includes('color-changing-slime')) {
+    labAnimation       = null
+    setupCaption       = 'Watch the teacher knead a ball of slime — the color changes just from the heat of bare hands!'
+    predictionQ        = isG12
+      ? 'Do you think squeezing slime in your hands can actually change its color — without adding any dye?'
+      : 'When we knead the slime in our warm hands, what color do you predict it will turn?'
+    voteUp             = { emoji: '🌡️', label: 'Yes — the color changes!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = { emoji: '🎨', label: 'Nothing will change' }
+    observePlaceholder = 'What did YOUR EYES see when you kneaded the slime? What color did it turn?'
+    causePlaceholder   = 'Why do you think the slime changed color — what was different about the slime after kneading it?'
+    reflectSurpriseQ   = 'What surprised you the most about the color-changing slime? 🌡️'
+    reflectWonderQ     = 'What is ONE question you still have about how temperature can change things?'
+    reflectOwnQ        = 'In your own words — why did the slime change color when you kneaded it? Try to use the word "thermochromism"!'
+    reflectApplyQ      = 'Where else in real life have you seen something change because of temperature? Describe one example!'
+    predictionCorrectIsDown = false
+  } else if (lab.title.toLowerCase().includes('nail') || lab.title.toLowerCase().includes('screw') || lab.title.toLowerCase().includes('fastener') || lab.id.includes('nails-screws')) {
+    labAnimation       = null
+    setupCaption       = 'Watch the teacher hammer a nail AND twist in a screw — which one takes more effort to put in?'
+    predictionQ        = isG12
+      ? 'Which do you think will hold a heavy object better — a nail or a screw?'
+      : 'When we hang a weight from a nail vs. a screw, which one will stay in longer? What is it about the screw\'s design that might make a difference?'
+    voteUp             = { emoji: '🔨', label: 'The nail holds better!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = { emoji: '🔩', label: 'The screw holds better!' }
+    observePlaceholder = 'What did YOUR EYES see? Which fastener moved first? Describe exactly what happened!'
+    causePlaceholder   = 'Why do you think the screw (or nail) held better? What is different about their designs?'
+    reflectSurpriseQ   = 'What surprised you the most — was it the insertion, the grip test, or the removal? 🔩'
+    reflectWonderQ     = 'What is ONE question you still have about fasteners or force?'
+    reflectOwnQ        = 'In your own words — why does the thread on a screw make it grip better than a nail? Try to use the word "friction"!'
+    reflectApplyQ      = 'Look around at home tonight — find ONE thing held together with a screw and explain WHY a screw was used instead of a nail for that job.'
+    predictionCorrectIsDown = true
+  } else if (lab.title.toLowerCase().includes('ramp') || lab.id.includes('ramp')) {
+    labAnimation       = null
+    setupCaption       = 'Watch the teacher roll a car down a LOW ramp, then a HIGH ramp — which one travels farther?'
+    predictionQ        = isG12
+      ? 'If we roll the same car down a HIGH ramp and a LOW ramp, which ramp do you think makes the car go farther?'
+      : 'When we change the ramp from low to steep, what do you predict will happen to the car\'s speed and distance — and WHY?'
+    voteUp             = { emoji: '📐', label: 'High ramp — farther!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = { emoji: '📏', label: 'Same distance either way' }
+    observePlaceholder = 'What did YOUR EYES see? Which ramp made the car go farther — and by how much?'
+    causePlaceholder   = 'Why do you think the high ramp made a difference? What do you think changed about the car\'s movement?'
+    reflectSurpriseQ   = 'What surprised you the most about the ramp experiment? 🚗'
+    reflectWonderQ     = 'What is ONE question you still have about ramps or force?'
+    reflectOwnQ        = 'In your own words — why does a steeper ramp make the car go faster? Try to use the words "inclined plane" or "force"!'
+    reflectApplyQ      = 'Find ONE ramp in your school or neighbourhood. Describe where it is and what job it does — moving things UP or DOWN?'
+    predictionCorrectIsDown = false
+  } else if (lab.title.toLowerCase().includes('gear') || lab.id.includes('gear')) {
+    labAnimation       = null
+    setupCaption       = 'Watch the teacher connect two paper cup gears and turn one — which way does the other spin?'
+    predictionQ        = isG12
+      ? 'If the teacher turns Gear A clockwise, which way do you think Gear B will turn?'
+      : 'When a small gear drives a large gear, will the large gear turn faster or slower — and in which direction?'
+    voteUp             = { emoji: '🔄', label: 'Same direction!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = { emoji: '↩️', label: 'Opposite direction!' }
+    observePlaceholder = 'What did YOUR EYES see? Which way did each gear turn? Did the size of the gear change how fast it spun?'
+    causePlaceholder   = 'Why do you think the gears turned in opposite directions? What do the TEETH have to do with it?'
+    reflectSurpriseQ   = 'What surprised you the most about how gears work? ⚙️'
+    reflectWonderQ     = 'What is ONE question you still have about gears or rotation?'
+    reflectOwnQ        = isG12
+      ? 'In your own words — why do two connected gears spin in opposite directions? Try to use the word "teeth"!'
+      : 'In your own words — how does changing the SIZE of a gear change how fast it spins? Use the words "gear ratio" or "teeth"!'
+    reflectApplyQ      = 'Find ONE machine in your home or school that uses gears or wheels. Describe where it is and what job the gears do!'
     predictionCorrectIsDown = true
   } else {
     // magnet / fallback
@@ -435,9 +561,12 @@ export function ScienceLabClient({
     voteUp             = { emoji: '👍', label: 'Yes — it will float!' }
     voteSide           = { emoji: '🤔', label: "I'm not sure…" }
     voteDown           = { emoji: '👎', label: 'No, it will fall' }
-    observePlaceholder = 'e.g. The pen stayed between the magnets without falling…'
-    causePlaceholder   = 'e.g. I think the magnets pushing against each other keep it in the air…'
-    learnedPlaceholder = 'e.g. I learned that like poles of magnets push each other away…'
+    observePlaceholder = 'What did YOUR EYES see? Describe what happened — in your own words!'
+    causePlaceholder   = 'What do YOU think is making this work?'
+    reflectSurpriseQ   = 'What surprised you the most about this demo? 🧲'
+    reflectWonderQ     = 'What is ONE question you still have about magnets?'
+    reflectOwnQ        = 'In your own words — why does the pen stay floating? Try to use the word "force"!'
+    reflectApplyQ      = 'Think of one place in real life where magnets are used in a surprising way. Describe it!'
   }
 
   const voteOptions = { up: voteUp, side: voteSide, down: voteDown }
@@ -580,7 +709,7 @@ export function ScienceLabClient({
               <textarea
                 value={observations}
                 onChange={e => handleObservations(e.target.value)}
-                placeholder=""
+                placeholder={observePlaceholder}
                 rows={isG12 ? 3 : 4}
                 className="w-full border-2 border-teal-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-teal-500 resize-none"
               />
@@ -596,7 +725,7 @@ export function ScienceLabClient({
                 <textarea
                   value={whatHappened}
                   onChange={e => handleWhatHappened(e.target.value)}
-                  placeholder=""
+                  placeholder={causePlaceholder}
                   rows={4}
                   className="w-full border-2 border-teal-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-teal-500 resize-none"
                 />
@@ -612,7 +741,7 @@ export function ScienceLabClient({
                 <textarea
                   value={whatHappened}
                   onChange={e => handleWhatHappened(e.target.value)}
-                  placeholder=""
+                  placeholder={causePlaceholder}
                   rows={3}
                   className="w-full border-2 border-teal-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-teal-500 resize-none"
                 />
@@ -631,7 +760,7 @@ export function ScienceLabClient({
         {/* ── REFLECT phase ─────────────────────────────────────────────────── */}
         {phase === 'reflect' && (
           <>
-            {/* Was your prediction right? */}
+            {/* Prediction result */}
             {vote && (
               <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-5">
                 <p className="font-black text-gray-800 mb-2">🎯 Your prediction</p>
@@ -654,64 +783,129 @@ export function ScienceLabClient({
               </div>
             )}
 
-            {/* The science */}
-            <div className="bg-white rounded-2xl shadow-sm border border-teal-100 overflow-hidden">
-              <button
-                onClick={() => setShowExplain(v => !v)}
-                className="w-full flex items-center justify-between px-5 py-4 text-left"
-              >
-                <span className="font-black text-gray-800">
-                  {isG12 ? '🧠 What really happened?' : '🧠 The Science Explained'}
-                </span>
-                <span className="text-teal-500 text-xl">{showExplain ? '▲' : '▼'}</span>
-              </button>
-              {showExplain && (
-                <div className="px-5 pb-5 border-t border-teal-50">
-                  <p className="text-gray-700 text-sm leading-relaxed mt-3">{lab.kidExplanation}</p>
-                  <div className="mt-4 flex flex-col gap-2">
-                    {lab.realWorld.map((r, i) => (
-                      <div key={i} className="text-sm text-gray-600 bg-teal-50 rounded-xl px-3 py-2">{r}</div>
-                    ))}
-                  </div>
-                </div>
-              )}
+            {/* ── YOUR OWN THINKING — must come BEFORE seeing the explanation ── */}
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
+              <p className="text-amber-800 text-sm font-bold">
+                ✍️ Answer these questions in your own words — BEFORE reading the explanation below!
+              </p>
+              <p className="text-amber-700 text-xs mt-1">
+                There are no wrong answers here. Just think for yourself!
+              </p>
             </div>
 
-            {/* What I learned */}
+            {/* Surprise question — both grades */}
             <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-5">
               <label className="block font-black text-gray-800 mb-2">
-                ✏️ {isG12 ? 'What did you learn?' : 'What did you learn today?'}
+                {reflectSurpriseQ}
               </label>
-              {!isG12 && (
-                <p className="text-xs text-gray-500 mb-2">Write one or two sentences — in your own words!</p>
-              )}
               <textarea
                 value={whatILearned}
                 onChange={e => handleWhatILearned(e.target.value)}
-                placeholder=""
-                rows={isG12 ? 2 : 4}
+                placeholder="Write what YOU noticed — not what you think the answer should be!"
+                rows={isG12 ? 2 : 3}
                 className="w-full border-2 border-teal-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-teal-500 resize-none"
               />
             </div>
 
-            {/* Discussion questions — G1-2 gets 2, G3-4 gets all */}
-            <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-5">
-              <p className="font-black text-gray-800 mb-3">💬 Think about these questions!</p>
-              <div className="flex flex-col gap-2">
-                {questionsToShow.map((q, i) => (
-                  <div key={i} className="bg-teal-50 border border-teal-100 rounded-xl px-3 py-2.5">
-                    <p className="text-sm text-gray-700 font-semibold">{i + 1}. {q.question}</p>
-                  </div>
-                ))}
+            {/* G3-4: own explanation — before seeing the science */}
+            {!isG12 && (
+              <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-5">
+                <label className="block font-black text-gray-800 mb-1">
+                  🧠 {reflectOwnQ}
+                </label>
+                <p className="text-xs text-gray-400 mb-2">Don&apos;t peek at the explanation yet — use what you saw and what you already know!</p>
+                <textarea
+                  value={ownExplain}
+                  onChange={e => handleOwnExplain(e.target.value)}
+                  placeholder="My thinking: …"
+                  rows={4}
+                  className="w-full border-2 border-teal-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-teal-500 resize-none"
+                />
               </div>
+            )}
+
+            {/* Wonder question — both grades */}
+            <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-5">
+              <label className="block font-black text-gray-800 mb-2">
+                🌟 {reflectWonderQ}
+              </label>
+              <textarea
+                value={wonder}
+                onChange={e => handleWonder(e.target.value)}
+                placeholder="I still wonder about…"
+                rows={2}
+                className="w-full border-2 border-teal-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-teal-500 resize-none"
+              />
             </div>
 
-            <button
-              onClick={() => router.push('/dashboard')}
-              className="bg-teal-600 text-white font-black py-4 rounded-2xl text-lg active:scale-95 transition-all shadow"
-            >
-              ← Back to Dashboard
-            </button>
+            {/* Unlock explanation — gated until they've written something */}
+            {!showExplain ? (
+              <button
+                onClick={() => setShowExplain(true)}
+                disabled={(whatILearned.trim().length + wonder.trim().length) < 15}
+                className="w-full bg-teal-600 disabled:bg-teal-200 disabled:text-teal-400 text-white font-black py-4 rounded-2xl text-base active:scale-95 transition-all shadow"
+              >
+                {(whatILearned.trim().length + wonder.trim().length) < 15
+                  ? '✏️ Write your answers above first…'
+                  : '🔬 Now see the science explanation →'}
+              </button>
+            ) : (
+              <>
+                {/* The science explanation */}
+                <div className="bg-white rounded-2xl shadow-sm border border-teal-200 overflow-hidden">
+                  <div className="bg-teal-600 px-5 py-3">
+                    <p className="text-white font-black">{isG12 ? '🧠 What really happened?' : '🧠 The Science Explained'}</p>
+                    <p className="text-teal-200 text-xs mt-0.5">Now compare this to what you wrote above!</p>
+                  </div>
+                  <div className="px-5 pb-5 pt-4">
+                    <p className="text-gray-700 text-sm leading-relaxed">{lab.kidExplanation}</p>
+                    <div className="mt-4 flex flex-col gap-2">
+                      {lab.realWorld.map((r, i) => (
+                        <div key={i} className="text-sm text-gray-600 bg-teal-50 rounded-xl px-3 py-2">{r}</div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* G3-4: apply it question — AFTER seeing the explanation */}
+                {!isG12 && (
+                  <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-5">
+                    <label className="block font-black text-gray-800 mb-1">
+                      🚀 {reflectApplyQ}
+                    </label>
+                    <p className="text-xs text-gray-400 mb-2">Use what you just read to answer a NEW situation!</p>
+                    <textarea
+                      value={whatHappened}
+                      onChange={e => handleWhatHappened(e.target.value)}
+                      placeholder="My answer: …"
+                      rows={3}
+                      className="w-full border-2 border-teal-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-teal-500 resize-none"
+                    />
+                  </div>
+                )}
+
+                {/* Discussion questions */}
+                {questionsToShow.length > 0 && (
+                  <div className="bg-white rounded-2xl shadow-sm border border-teal-100 p-5">
+                    <p className="font-black text-gray-800 mb-3">💬 {isG12 ? 'Talk about this with a friend!' : 'Discussion questions'}</p>
+                    <div className="flex flex-col gap-2">
+                      {questionsToShow.map((q, i) => (
+                        <div key={i} className="bg-teal-50 border border-teal-100 rounded-xl px-3 py-2.5">
+                          <p className="text-sm text-gray-700 font-semibold">{i + 1}. {q.question}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={() => router.push('/dashboard')}
+                  className="bg-teal-600 text-white font-black py-4 rounded-2xl text-lg active:scale-95 transition-all shadow"
+                >
+                  ← Back to Dashboard
+                </button>
+              </>
+            )}
           </>
         )}
       </main>

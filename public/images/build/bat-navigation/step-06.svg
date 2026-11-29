@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" font-family="Arial, sans-serif">
+  <!-- Dark cave background -->
+  <rect width="480" height="320" fill="#111827" rx="12"/>
+  <!-- Cave ceiling jagged -->
+  <polygon points="0,0 480,0 480,55 440,35 400,55 350,28 300,50 240,20 190,48 140,30 90,52 40,25 0,45" fill="#1f2937"/>
+  <!-- Title -->
+  <text x="240" y="22" text-anchor="middle" font-size="14" font-weight="bold" fill="#fbbf24">🏆 Final Challenge: Trapped in the Dark Cave!</text>
+  <!-- Stars/darkness -->
+  <circle cx="30" cy="75" r="1.5" fill="white" opacity="0.6"/>
+  <circle cx="80" cy="90" r="1" fill="white" opacity="0.4"/>
+  <circle cx="450" cy="70" r="1.5" fill="white" opacity="0.5"/>
+  <circle cx="400" cy="85" r="1" fill="white" opacity="0.4"/>
+
+  <!-- Bat at left side -->
+  <text x="55" y="155" text-anchor="middle" font-size="48">🦇</text>
+  <text x="55" y="175" text-anchor="middle" font-size="10" fill="#fbbf24" font-weight="bold">YOU!</text>
+
+  <!-- Sound waves from bat -->
+  <path d="M82,145 Q105,130 128,145" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,3" opacity="0.9"/>
+  <path d="M82,145 Q115,120 148,145" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>
+  <path d="M82,145 Q125,108 168,145" fill="none" stroke="#3b82f6" stroke-width="1" stroke-dasharray="5,3" opacity="0.35"/>
+
+  <!-- Dark cave interior — obstacles are shadowy -->
+  <!-- Obstacle 1 (box) — partially visible -->
+  <rect x="165" y="125" width="55" height="55" rx="3" fill="#374151" opacity="0.8"/>
+  <rect x="165" y="125" width="55" height="12" rx="3" fill="#4b5563" opacity="0.8"/>
+  <text x="192" y="195" text-anchor="middle" font-size="9" fill="#9ca3af">?</text>
+
+  <!-- Echo from box 1 -->
+  <path d="M163,148 Q130,133 97,148" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" opacity="0.8"/>
+  <polygon points="99,144 91,148 99,152" fill="#dc2626" opacity="0.8"/>
+
+  <!-- Obstacle 2 (cup) — further, dimmer -->
+  <path d="M280,130 L292,180 L308,180 L320,130 Z" fill="#1f2937" stroke="#4b5563" stroke-width="1.5"/>
+  <text x="300" y="198" text-anchor="middle" font-size="9" fill="#6b7280">?</text>
+
+  <!-- Echo from cup 2 — delayed/softer -->
+  <path d="M278,165 Q200,148 120,165" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.45"/>
+
+  <!-- Obstacle 3 (book) — far, very dim -->
+  <rect x="370" y="125" width="45" height="55" rx="3" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+  <rect x="370" y="125" width="9" height="55" rx="2" fill="#1f2937"/>
+  <text x="392" y="198" text-anchor="middle" font-size="9" fill="#4b5563">?</text>
+
+  <!-- Challenge instructions box -->
+  <rect x="90" y="210" width="295" height="82" rx="10" fill="#1f2937" stroke="#fbbf24" stroke-width="2"/>
+  <text x="237" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#fbbf24">Your mission, bat:</text>
+  <text x="237" y="248" text-anchor="middle" font-size="10" fill="#d1d5db">Rearrange the boxes. Listen to the echoes.</text>
+  <text x="237" y="264" text-anchor="middle" font-size="10" fill="#d1d5db">Which object is closest — WITHOUT looking? 👁️</text>
+  <text x="237" y="280" text-anchor="middle" font-size="10" fill="#d1d5db">Record what you notice! ✏️</text>
+
+  <!-- Stars scattered at bottom edges -->
+  <circle cx="20" cy="240" r="1.5" fill="white" opacity="0.4"/>
+  <circle cx="460" cy="250" r="1" fill="white" opacity="0.4"/>
+  <circle cx="55" cy="290" r="1" fill="white" opacity="0.3"/>
+  <circle cx="440" cy="300" r="1.5" fill="white" opacity="0.3"/>
+
+  <!-- Footer -->
+  <text x="240" y="310" text-anchor="middle" font-size="10" fill="#6b7280">Remember: closer = faster echo!</text>
+</svg>

@@ -39,10 +39,10 @@ const builds = [
     theme: 'Flight + Air Resistance',
     tagline: 'Build a parachute and see how air slows things down!',
     resultFields: {
-      a:               { label: 'How many tan barks did it carry?', key: 'tanBarkCount'    },
-      b:               { label: 'Did it land softly? (Yes / No)',   key: 'softLanding'     },
-      unit:            'tan barks',
-      leaderboard:     'more',
+      a:               { label: 'Time without tan barks (secs)', key: 'tanBarkCount'    },
+      b:               { label: 'Time with tan barks (secs)',    key: 'softLanding'     },
+      unit:            'secs',
+      leaderboard:     'less',
       showLeaderboard: true,
     },
     steps: [
@@ -113,11 +113,11 @@ const builds = [
     theme: 'Flight + Air Resistance',
     tagline: 'Fold a paper dome and origami basket, connect them with string, and test how well they fly!',
     resultFields: {
-      a:               { label: 'Drop height (cm from ground)',  key: 'dropHeight'      },
-      b:               { label: 'Weights in basket (# coins)',   key: 'coinCount'       },
-      c:               { label: 'Landed upright? (Yes / No) 🏆', key: 'landedUpright'  },
-      unit:            'coins',
-      leaderboard:     'more',
+      a:               { label: 'Time without weights (secs)',  key: 'dropHeight'     },
+      b:               { label: 'Weights in basket (# coins)', key: 'coinCount'      },
+      c:               { label: 'Time with tan barks (secs)',  key: 'landedUpright'  },
+      unit:            'secs',
+      leaderboard:     'less',
       showLeaderboard: true,
     },
     steps: [

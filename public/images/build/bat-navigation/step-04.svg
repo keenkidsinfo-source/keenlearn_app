@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" font-family="Arial, sans-serif">
+  <rect width="480" height="320" fill="#f5f3ff" rx="12"/>
+  <text x="240" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#4c1d95">Step 3: Bat Challenge</text>
+  <!-- Bat emoji large -->
+  <text x="85" y="115" text-anchor="middle" font-size="60">🦇</text>
+  <text x="85" y="138" text-anchor="middle" font-size="12" fill="#6d28d9" font-weight="bold">YOU are the bat!</text>
+  <!-- Three objects at different distances -->
+  <!-- Close object -->
+  <rect x="175" y="110" width="55" height="55" rx="3" fill="#92400e" opacity="0.9"/>
+  <text x="202" y="180" text-anchor="middle" font-size="10" fill="#374151">CLOSE</text>
+  <text x="202" y="193" text-anchor="middle" font-size="9" fill="#16a34a">echo fast ⚡</text>
+  <!-- Far object -->
+  <rect x="330" y="110" width="55" height="55" rx="3" fill="#92400e" opacity="0.6"/>
+  <text x="357" y="180" text-anchor="middle" font-size="10" fill="#374151">FAR</text>
+  <text x="357" y="193" text-anchor="middle" font-size="9" fill="#dc2626">echo slow 🐢</text>
+  <!-- Sound waves to close object -->
+  <line x1="135" y1="138" x2="173" y2="138" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,3"/>
+  <polygon points="171,133 179,138 171,143" fill="#3b82f6"/>
+  <!-- Echo from close -->
+  <line x1="173" y1="150" x2="135" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3"/>
+  <polygon points="137,145 129,150 137,155" fill="#dc2626"/>
+  <!-- Sound waves to far object -->
+  <line x1="135" y1="132" x2="328" y2="132" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>
+  <polygon points="326,127 334,132 326,137" fill="#3b82f6" opacity="0.6"/>
+  <!-- Echo from far -->
+  <line x1="328" y1="145" x2="135" y2="145" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>
+  <polygon points="137,140 129,145 137,150" fill="#dc2626" opacity="0.6"/>
+  <!-- Try different objects row -->
+  <text x="240" y="218" text-anchor="middle" font-size="11" font-weight="bold" fill="#4c1d95">Try different objects — which gives the best echo?</text>
+  <!-- Box icon -->
+  <rect x="108" y="232" width="40" height="40" rx="3" fill="#d97706"/>
+  <text x="128" y="283" text-anchor="middle" font-size="10" fill="#374151">📦 Box</text>
+  <!-- Cup icon -->
+  <path d="M200,232 L207,272 L217,272 L224,232 Z" fill="#bfdbfe" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="212" y="283" text-anchor="middle" font-size="10" fill="#374151">🥤 Cup</text>
+  <!-- Book icon -->
+  <rect x="285" y="232" width="38" height="40" rx="3" fill="#ddd6fe"/>
+  <rect x="285" y="232" width="7" height="40" rx="2" fill="#7c3aed"/>
+  <text x="304" y="283" text-anchor="middle" font-size="10" fill="#374151">📚 Book</text>
+  <!-- Record instruction -->
+  <rect x="340" y="228" width="110" height="48" rx="6" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="395" y="248" text-anchor="middle" font-size="10" fill="#713f12">Record which</text>
+  <text x="395" y="261" text-anchor="middle" font-size="10" fill="#713f12">gave the</text>
+  <text x="395" y="274" text-anchor="middle" font-size="10" fill="#713f12">best echo! ✏️</text>
+</svg>

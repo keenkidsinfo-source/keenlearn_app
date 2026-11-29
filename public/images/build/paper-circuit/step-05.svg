@@ -1,0 +1,64 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#fff9f0"/>
+  <text x="200" y="22" text-anchor="middle" font-size="14" font-weight="bold" fill="#374151">🔋 Install Battery &amp; LED</text>
+
+  <!-- LEFT: Battery installation -->
+  <rect x="18" y="35" width="170" height="195" rx="6" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="103" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="#374151">Battery</text>
+
+  <!-- Copper traces (simplified) -->
+  <rect x="40" y="130" width="126" height="8" rx="2" fill="#b45309" opacity="0.7"/>
+  <rect x="40" y="150" width="126" height="8" rx="2" fill="#374151" opacity="0.7"/>
+  <text x="30" y="137" font-size="9" font-weight="bold" fill="#b45309">+</text>
+  <text x="30" y="157" font-size="9" font-weight="bold" fill="#374151">−</text>
+
+  <!-- Battery (coin cell) on traces -->
+  <circle cx="103" cy="100" r="30" fill="#6b7280" stroke="#374151" stroke-width="2.5"/>
+  <circle cx="103" cy="100" r="21" fill="#9ca3af" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="103" y="95" text-anchor="middle" font-size="8" font-weight="bold" fill="#1f2937">CR2032</text>
+  <text x="103" y="107" text-anchor="middle" font-size="8" fill="#374151">smooth = +</text>
+  <!-- Sticky note flap holding battery -->
+  <rect x="78" y="125" width="50" height="14" rx="3" fill="#fde68a" stroke="#f59e0b" stroke-width="1.5" opacity="0.9"/>
+  <text x="103" y="135" text-anchor="middle" font-size="7" fill="#92400e">paper flap holds it</text>
+  <!-- Arrows showing trace contact -->
+  <line x1="103" y1="130" x2="103" y2="138" stroke="#b45309" stroke-width="2" stroke-dasharray="2,2"/>
+
+  <text x="103" y="175" text-anchor="middle" font-size="8" fill="#374151">Smooth side (+) faces UP</text>
+  <text x="103" y="187" text-anchor="middle" font-size="8" fill="#374151">+ trace → top of battery</text>
+  <text x="103" y="199" text-anchor="middle" font-size="8" fill="#374151">− trace → rim/edge</text>
+  <text x="103" y="215" text-anchor="middle" font-size="8" fill="#374151">Use tape flap to hold in place</text>
+
+  <!-- RIGHT: LED installation -->
+  <rect x="212" y="35" width="170" height="195" rx="6" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="297" y="53" text-anchor="middle" font-size="10" font-weight="bold" fill="#374151">LED</text>
+
+  <!-- Copper traces -->
+  <rect x="232" y="130" width="130" height="8" rx="2" fill="#b45309" opacity="0.7"/>
+  <rect x="232" y="150" width="130" height="8" rx="2" fill="#374151" opacity="0.7"/>
+  <text x="222" y="137" font-size="9" font-weight="bold" fill="#b45309">+</text>
+  <text x="222" y="157" font-size="9" font-weight="bold" fill="#374151">−</text>
+
+  <!-- LED body -->
+  <ellipse cx="297" cy="80" rx="18" ry="16" fill="#fde68a" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="297" y="85" text-anchor="middle" font-size="10">💡</text>
+  <!-- Long leg (+) -->
+  <line x1="287" y1="96" x2="265" y2="134" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+  <text x="252" y="125" font-size="8" font-weight="bold" fill="#b45309">+ long</text>
+  <!-- Short leg (−) -->
+  <line x1="307" y1="96" x2="329" y2="154" stroke="#374151" stroke-width="3" stroke-linecap="round"/>
+  <text x="330" y="148" font-size="8" font-weight="bold" fill="#374151">− short</text>
+  <!-- Tape holding legs -->
+  <rect x="252" y="130" width="22" height="8" rx="2" fill="#86efac" opacity="0.85"/>
+  <rect x="318" y="149" width="22" height="8" rx="2" fill="#86efac" opacity="0.85"/>
+
+  <text x="297" y="175" text-anchor="middle" font-size="8" fill="#374151">Long leg (+) → positive trace</text>
+  <text x="297" y="187" text-anchor="middle" font-size="8" fill="#374151">Short leg (−) → negative trace</text>
+  <text x="297" y="199" text-anchor="middle" font-size="8" fill="#374151">Press legs flat — tape firmly!</text>
+  <text x="297" y="215" text-anchor="middle" font-size="8" fill="#dc2626">Wrong direction = no light ❌</text>
+
+  <!-- Test prompt -->
+  <rect x="18" y="240" width="364" height="52" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="200" y="258" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803d">🔴 TEST: Press on the battery — does the LED glow?</text>
+  <text x="200" y="272" text-anchor="middle" font-size="9" fill="#374151">✅ YES → awesome! Move to Step 6.</text>
+  <text x="200" y="285" text-anchor="middle" font-size="9" fill="#374151">❌ NO → check for tape gaps, or flip the LED 180° and try again.</text>
+</svg>

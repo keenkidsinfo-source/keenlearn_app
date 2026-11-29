@@ -10,6 +10,12 @@
     
       <link rel="manifest" href="manifest.webmanifest">
     
+    <script>
+      // ?mini=1 → start with a blank project (don't restore the student's saved session)
+      if (new URLSearchParams(location.search).get('mini') === '1') {
+        try { localStorage.removeItem('kk_project'); } catch(e) {}
+      }
+    </script>
     <style>
       .splash-screen {
         position: absolute;
@@ -193,5 +199,5 @@
     </script>
 
     <div id="app"></div>
-  <script src="js/vendors~addon-settings~credits~editor~embed~fullscreen~player.js"></script><script src="js/vendors~editor~embed~fullscreen~player.js"></script><script src="js/addon-settings~addons~editor~fullscreen~player.js"></script><script src="js/addon-settings~editor~embed~fullscreen~player.js"></script><script src="js/editor.js?v=14"></script></body>
+  <script src="js/vendors~addon-settings~credits~editor~embed~fullscreen~player.js"></script><script src="js/vendors~editor~embed~fullscreen~player.js"></script><script src="js/addon-settings~addons~editor~fullscreen~player.js"></script><script src="js/addon-settings~editor~embed~fullscreen~player.js"></script><script src="js/editor.js?v=15"></script></body>
 </html>

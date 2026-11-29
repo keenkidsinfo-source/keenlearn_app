@@ -9,7 +9,7 @@ import { CodingSandbox } from './CodingSandbox'
 
 interface Props {
   params: Promise<{ dayId: string }>
-  searchParams: Promise<{ fresh?: string }>
+  searchParams: Promise<{ fresh?: string; tutorial?: string }>
 }
 
 export default async function CodingDayPage({ params, searchParams }: Props) {
@@ -19,7 +19,9 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
   if (session.role === 'teacher' || session.role === 'admin') redirect('/teacher')
 
   const { dayId } = await params
-  const { fresh } = await searchParams
+  const { fresh, tutorial } = await searchParams
+  // ?tutorial=1 forces the tutorial screen to show — for teacher/admin preview only
+  const forceShowTutorial = tutorial === '1'
 
   const [day] = await db.select().from(curriculumDays).where(eq(curriculumDays.id, dayId)).limit(1)
   if (!day || day.subject !== 'coding') notFound()
@@ -59,12 +61,22 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
 
   // If the student clicked "Start fresh", wipe the saved project server-side so the
   // blank editor is guaranteed — even if the client-side DELETE request failed.
-  if (fresh && project) {
-    await db.delete(codingProjects).where(
-      and(eq(codingProjects.id, project.id), eq(codingProjects.studentId, session.sub))
-    )
+  // Then redirect to the clean URL so ?fresh=1 doesn't stick: otherwise every
+  // refresh would wipe the student's new work again. After the redirect the
+  // lesson's starter loads as usual (the maze for Week 11).
+  if (fresh) {
+    if (project) {
+      await db.delete(codingProjects).where(
+        and(eq(codingProjects.id, project.id), eq(codingProjects.studentId, session.sub))
+      )
+    }
+    redirect(`/coding/day/${dayId}`)
   }
-  const effectiveProject = fresh ? null : project
+  // Treat a tiny W7 save (≤5 KB, no R2 key) as if there's no project — it's the blank
+  // default Scratch cat, not the student's actual work. This lets the starter/prev-week
+  // fallback kick in and load the correct starting file instead of the empty canvas.
+  const projectIsTiny = project && !project.r2Key && (project.projectData?.length ?? 0) <= 5000
+  const effectiveProject = (fresh || projectIsTiny) ? null : project
 
   const projectUrl = (language === 'scratch' && effectiveProject && (effectiveProject.projectData || effectiveProject.r2Key))
     ? `/api/v1/coding/${effectiveProject.id}/data`
@@ -73,57 +85,73 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
     ? effectiveProject.projectData
     : null
 
-  // If no saved project for this week and it's Scratch, try to use the previous week's
-  // project as the starter so students continue building on their prior work.
-  // BUT: if the metadata already has a specific starterUrl (e.g. a Pokémon .sb3),
-  // that takes priority — don't override it with the previous week's project.
-  let starterUrl: string | null = meta?.starterUrl ?? null
-  // Skip prev-week fallback when student clicked "Start fresh" — they want a blank project
-  // Also skip when metadata explicitly opts out (e.g. W5 is a brand-new game, not a continuation)
-  if (!project && language === 'scratch' && !starterUrl && !fresh && !meta?.noStarterFallback) {
-    const [thisCurriculum] = await db
-      .select({ weekNumber: curriculum.weekNumber, gradeBand: curriculum.gradeBand })
-      .from(curriculum)
-      .where(eq(curriculum.id, day.curriculumId))
-      .limit(1)
-
-    if (thisCurriculum && thisCurriculum.weekNumber > 1) {
-      // Find the previous week's coding day
-      const [prevDay] = await db
-        .select({ id: curriculumDays.id })
-        .from(curriculumDays)
-        .innerJoin(curriculum, eq(curriculum.id, curriculumDays.curriculumId))
-        .where(and(
-          eq(curriculum.weekNumber, thisCurriculum.weekNumber - 1),
-          eq(curriculum.gradeBand, thisCurriculum.gradeBand),
-          eq(curriculumDays.subject, 'coding'),
-        ))
-        .limit(1)
-
-      if (prevDay) {
-        const [prevContent] = await db
-          .select({ id: curriculumContent.id })
-          .from(curriculumContent)
-          .where(eq(curriculumContent.curriculumDayId, prevDay.id))
+  // Starter URL priority (highest → lowest):
+  //   1. Student's own saved project from the PREVIOUS week — continuity first
+  //   2. meta.starterUrl — explicit starter as fallback when no prev-week project exists
+  //   3. Blank TurboWarp canvas
+  // Skip when the student clicked "Start fresh" or metadata opts out.
+  let starterUrl: string | null = null
+  if ((!project || projectIsTiny) && language === 'scratch' && !fresh) {
+    if (!meta?.noStarterFallback) {
+      // 1. Try prev-week project first — students continue their own work
+      try {
+        const [thisCurriculum] = await db
+          .select({ weekNumber: curriculum.weekNumber, gradeBand: curriculum.gradeBand })
+          .from(curriculum)
+          .where(eq(curriculum.id, day.curriculumId))
           .limit(1)
 
-        if (prevContent) {
-          const [prevProject] = await db
-            .select()
-            .from(codingProjects)
+        if (thisCurriculum && thisCurriculum.weekNumber > 1) {
+          const [prevDay] = await db
+            .select({ id: curriculumDays.id })
+            .from(curriculumDays)
+            .innerJoin(curriculum, eq(curriculum.id, curriculumDays.curriculumId))
             .where(and(
-              eq(codingProjects.studentId, session.sub),
-              eq(codingProjects.curriculumContentId, prevContent.id),
+              eq(curriculum.weekNumber, thisCurriculum.weekNumber - 1),
+              eq(curriculum.gradeBand, thisCurriculum.gradeBand),
+              eq(curriculumDays.subject, 'coding'),
             ))
             .limit(1)
 
-          if (prevProject && (prevProject.projectData || prevProject.r2Key)) {
-            starterUrl = `/api/v1/coding/${prevProject.id}/data`
+          if (prevDay) {
+            const [prevContent] = await db
+              .select({ id: curriculumContent.id })
+              .from(curriculumContent)
+              .where(eq(curriculumContent.curriculumDayId, prevDay.id))
+              .limit(1)
+
+            if (prevContent) {
+              const [prevProject] = await db
+                .select()
+                .from(codingProjects)
+                .where(and(
+                  eq(codingProjects.studentId, session.sub),
+                  eq(codingProjects.curriculumContentId, prevContent.id),
+                ))
+                .limit(1)
+
+              if (prevProject && (prevProject.projectData || prevProject.r2Key)) {
+                const prevSize = prevProject.projectData
+                  ? prevProject.projectData.length
+                  : 999999
+                if (prevSize > 5000) {
+                  starterUrl = `/api/v1/coding/${prevProject.id}/data`
+                }
+              }
+            }
           }
         }
+      } catch (e) {
+        console.error('[coding/day] prev-week starter fallback failed:', e)
       }
     }
+    // 2. No prev-week project found → use explicit starter if provided
+    if (!starterUrl && meta?.starterUrl) {
+      starterUrl = meta.starterUrl
+    }
   }
+
+  const rawSessionData = (sessionData?.sessionData as Record<string, unknown>) ?? {}
 
   return (
     <CodingSandbox
@@ -140,8 +168,15 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
       challenge={meta?.challenge}
       tagline={meta?.tagline}
       steps={meta?.steps}
+      levels={meta?.levels ?? null}
       g12StopAfter={meta?.g12StopAfter}
       initialStep={sessionData?.lastStepIndex ?? 0}
+      teacherOnly={meta?.teacherOnly}
+      challenges={meta?.challenges}
+      unlockedChallenges={(rawSessionData?.unlockedChallenges as string[]) ?? []}
+      tutorialSteps={meta?.tutorialSteps}
+      tutorialSeen={forceShowTutorial ? false : (rawSessionData?.tutorialSeen as boolean) ?? false}
+      sessionDataRaw={rawSessionData}
     />
   )
 }

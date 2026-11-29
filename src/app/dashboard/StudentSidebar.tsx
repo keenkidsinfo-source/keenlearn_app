@@ -27,7 +27,7 @@ function getHref(key: string, nav: WeekNav, gradeBand: 'g1-2' | 'g3-4' | null): 
   }
   if (key === 'public_speaking') return nav.public_speaking ? `/public_speaking/day/${nav.public_speaking}` : null
   if (key === 'science') return '/science/lab'
-  if (key === 'coding') return nav.coding ? `/coding/day/${nav.coding}` : null
+  if (key === 'coding') return nav.coding ? `/coding/day/${nav.coding}?tutorial=1` : null
   if (key === 'math') return nav.math ? `/math/day/${nav.math}` : null
   return null
 }

@@ -4,6 +4,8 @@
 export interface ResultField {
   label: string
   key: string
+  type?: 'number' | 'boolean'   // defaults to 'number' if omitted
+  description?: string           // optional sub-label shown under column header
 }
 
 export interface ResultFields {

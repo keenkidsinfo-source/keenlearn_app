@@ -17,6 +17,14 @@ const BADGE_META: Record<string, { emoji: string; label: string; desc: string }>
   week_complete:    { emoji: '🏆', label: 'Week Champion',   desc: 'Finished all 5 days in a week' },
   perfect_math:     { emoji: '⭐', label: 'Perfect Score',   desc: 'Got 100% on a math quiz' },
   streak_3:         { emoji: '🔥', label: '3-Day Streak',    desc: 'Logged in 3 days in a row' },
+  maze_pathfinder:  { emoji: '🧭', label: 'Path Finder',   desc: 'Finished Level 1: Move' },
+  maze_walldodger:  { emoji: '🧱', label: 'Wall Dodger',   desc: 'Finished Level 2: Walls' },
+  maze_keykeeper:   { emoji: '🔑', label: 'Key Keeper',    desc: 'Finished Level 3: Key' },
+  maze_dooropener:  { emoji: '🚪', label: 'Door Opener',   desc: 'Finished Level 4: Door' },
+  maze_master:      { emoji: '🏆', label: 'Maze Master',   desc: 'Finished Level 5: won the maze' },
+  maze_clock:       { emoji: '⏱️', label: 'Beat the Clock', desc: 'Finished the Timer Race bonus' },
+  maze_maker:       { emoji: '🎨', label: 'Maze Maker',    desc: 'Designed your own maze' },
+  maze_guard:       { emoji: '🛡️', label: 'Guard Dodger',  desc: 'Finished the Guard bonus (G3-4)' },
 }
 
 export default async function AchievementsPage() {

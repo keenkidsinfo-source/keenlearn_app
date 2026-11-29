@@ -67,6 +67,6 @@ export function apiError(message: string, code: string, status: number) {
 }
 
 // Standard API success response shape
-export function apiOk<T>(data: T, status = 200) {
-  return Response.json({ data, status }, { status })
+export function apiOk<T>(data: T, status = 200, headers?: HeadersInit) {
+  return Response.json({ data, status }, { status, headers })
 }

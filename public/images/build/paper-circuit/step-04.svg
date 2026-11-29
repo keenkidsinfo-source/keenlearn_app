@@ -1,0 +1,41 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#fff9f0"/>
+  <text x="200" y="22" text-anchor="middle" font-size="15" font-weight="bold" fill="#b45309">🔶 Map the Circuit Traces</text>
+
+  <!-- Inside of card (right panel) -->
+  <rect x="30" y="35" width="340" height="195" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2.5"/>
+  <text x="200" y="52" text-anchor="middle" font-size="9" fill="#92400e">Inside of card — right panel (circuit side)</text>
+
+  <!-- Battery position marker -->
+  <circle cx="90" cy="185" r="24" fill="#6b7280" stroke="#374151" stroke-width="2"/>
+  <circle cx="90" cy="185" r="16" fill="#9ca3af" stroke="#6b7280" stroke-width="1"/>
+  <text x="90" y="181" text-anchor="middle" font-size="7" font-weight="bold" fill="#1f2937">CR2032</text>
+  <text x="90" y="191" text-anchor="middle" font-size="7" fill="#374151">battery</text>
+  <text x="90" y="220" text-anchor="middle" font-size="8" fill="#374151">Battery spot</text>
+
+  <!-- LED position marker -->
+  <ellipse cx="310" cy="90" rx="14" ry="12" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="304" y1="102" x2="300" y2="122" stroke="#374151" stroke-width="2"/>
+  <line x1="316" y1="102" x2="320" y2="122" stroke="#374151" stroke-width="2"/>
+  <text x="300" y="115" text-anchor="middle" font-size="7" fill="#6b7280">−</text>
+  <text x="320" y="115" text-anchor="middle" font-size="7" fill="#ef4444">+</text>
+  <text x="310" y="138" text-anchor="middle" font-size="8" fill="#374151">LED spot</text>
+
+  <!-- Positive trace (red) -->
+  <polyline points="106,175 200,175 200,90 296,90" fill="none" stroke="#b45309" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+  <text x="155" y="168" text-anchor="middle" font-size="8" fill="#b45309">+ trace (positive)</text>
+
+  <!-- Negative trace (dark) - goes around outside -->
+  <polyline points="106,195 240,195 240,125 296,125" fill="none" stroke="#374151" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  <text x="175" y="210" text-anchor="middle" font-size="8" fill="#374151">− trace (negative)</text>
+
+  <!-- Labels on traces -->
+  <text x="55" y="178" font-size="8" font-weight="bold" fill="#b45309">+</text>
+  <text x="55" y="196" font-size="8" font-weight="bold" fill="#374151">−</text>
+
+  <!-- Warning box -->
+  <rect x="30" y="240" width="340" height="52" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="200" y="256" text-anchor="middle" font-size="9" fill="#dc2626">⚠️ The two traces must NEVER touch each other!</text>
+  <text x="200" y="269" text-anchor="middle" font-size="9" fill="#374151">Press tape firmly — any gap breaks the circuit.</text>
+  <text x="200" y="282" text-anchor="middle" font-size="9" fill="#374151">Fold tape neatly at corners — do not tear it.</text>
+</svg>

@@ -5,7 +5,7 @@ import { z } from 'zod'
 import nodemailer from 'nodemailer'
 import { db } from '@/lib/db'
 import {
-  users, classrooms, classroomCurriculum, curriculum,
+  users, classrooms, classroomTeachers, classroomCurriculum, curriculum,
   curriculumDays, curriculumContent, contentItems, studentSessions, schools,
 } from '@/lib/db/schema'
 import { eq, and, inArray, isNull } from 'drizzle-orm'
@@ -24,6 +24,28 @@ const bodySchema = z.object({
   selectedEmails: z.array(z.string().email()).optional(),
 })
 
+// Resolve the classroom for this request.
+// - Admin: any classroomId is allowed (existing behaviour).
+// - Teacher: a classroomId is allowed ONLY if the teacher is assigned to that
+//   classroom via classroom_teachers. Without a classroomId, falls back to
+//   the teacher's first assigned classroom.
+async function resolveClassroom(teacherId: string, role: string, requestedId?: string | null) {
+  if (requestedId) {
+    if (role === 'admin') {
+      const [c] = await db.select().from(classrooms).where(eq(classrooms.id, requestedId)).limit(1)
+      return c ?? null
+    }
+    const [row] = await db
+      .select({ classroom: classrooms })
+      .from(classroomTeachers)
+      .innerJoin(classrooms, eq(classroomTeachers.classroomId, classrooms.id))
+      .where(and(eq(classroomTeachers.teacherId, teacherId), eq(classrooms.id, requestedId)))
+      .limit(1)
+    return row?.classroom ?? null
+  }
+  return getTeacherClassroom(teacherId)
+}
+
 // ── GET /api/v1/teacher/send-report?weekStartDate=YYYY-MM-DD ─────────────────
 // Preview — returns match status per student (no Supabase needed).
 
@@ -38,7 +60,7 @@ export async function GET(req: NextRequest) {
   }
 
   const adminClassroomId = req.nextUrl.searchParams.get('classroomId')
-  const classroom = await getTeacherClassroom(session.sub, session.role === 'admin' ? adminClassroomId : undefined)
+  const classroom = await resolveClassroom(session.sub, session.role, adminClassroomId)
   if (!classroom) return apiError('No classroom found', 'NOT_FOUND', 404)
 
   const students = await db
@@ -76,7 +98,7 @@ export async function POST(req: NextRequest) {
   const { weekStartDate, classroomId: adminClassroomId, photos = [], selectedEmails } = parsed.data
 
   // ── 1. Load classroom + teacher email ───────────────────────────────────────
-  const classroom = await getTeacherClassroom(session.sub, session.role === 'admin' ? adminClassroomId : undefined)
+  const classroom = await resolveClassroom(session.sub, session.role, adminClassroomId)
   if (!classroom) return apiError('No classroom found', 'NOT_FOUND', 404)
 
   // Use the requesting teacher's own record for name + email
@@ -388,7 +410,6 @@ export async function POST(req: NextRequest) {
         from:    `"KeenKids Enrichment" <${GMAIL_USER}>`,
         replyTo: `"${teacherName}" <${teacherEmail}>`,
         to:      student.parentEmail,
-        bcc:     [teacherEmail, GMAIL_USER].filter((e, i, a) => e && a.indexOf(e) === i).join(','),
         subject: `${studentName}'s KeenKids Week ${weekRow.weekNumber} — ${weekLabel}`,
         html: minHtml,
         attachments,

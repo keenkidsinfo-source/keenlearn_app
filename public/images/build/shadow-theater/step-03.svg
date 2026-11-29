@@ -1,0 +1,47 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#fff9f0"/>
+  <text x="200" y="22" text-anchor="middle" font-size="14" font-weight="bold" fill="#4c1d95">Make Your Shadow Puppet</text>
+
+  <!-- Step A: Draw + cut -->
+  <text x="68" y="44" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="bold">1. Draw + cut</text>
+  <rect x="18" y="50" width="100" height="90" rx="3" fill="#1e1b4b" stroke="#4c1d95" stroke-width="2"/>
+  <path d="M68 93 Q50 75 34 79 Q52 88 56 98 Q63 86 68 93 Q73 86 80 98 Q84 88 102 79 Q86 75 68 93Z" fill="#7c3aed" opacity="0.7"/>
+  <text x="68" y="154" text-anchor="middle" font-size="9" fill="#7c3aed">Draw outline on</text>
+  <text x="68" y="165" text-anchor="middle" font-size="9" fill="#7c3aed">black paper</text>
+
+  <!-- Arrow 1 -->
+  <text x="135" y="100" font-size="20" fill="#7c3aed">&#8594;</text>
+
+  <!-- Step B: Punch holes -->
+  <text x="210" y="44" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="bold">2. Punch holes inside</text>
+  <rect x="160" y="50" width="100" height="90" rx="3" fill="#1e1b4b" stroke="#4c1d95" stroke-width="2"/>
+  <path d="M210 93 Q192 75 176 79 Q194 88 198 98 Q205 86 210 93 Q215 86 222 98 Q226 88 244 79 Q228 75 210 93Z" fill="#312e81"/>
+  <circle cx="204" cy="85" r="3.5" fill="#fef3c7"/>
+  <circle cx="216" cy="85" r="3.5" fill="#fef3c7"/>
+  <circle cx="210" cy="94" r="2.5" fill="#fef3c7"/>
+  <circle cx="197" cy="96" r="2" fill="#fef3c7"/>
+  <circle cx="223" cy="96" r="2" fill="#fef3c7"/>
+  <text x="210" y="154" text-anchor="middle" font-size="9" fill="#c4b5fd">Holes must be</text>
+  <text x="210" y="165" text-anchor="middle" font-size="9" fill="#c4b5fd">inside the shape!</text>
+
+  <!-- Arrow 2 -->
+  <text x="275" y="100" font-size="20" fill="#7c3aed">&#8594;</text>
+
+  <!-- Step C: Tape skewer -->
+  <text x="340" y="44" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="bold">3. Tape skewer</text>
+  <path d="M340 93 Q322 75 306 79 Q324 88 328 98 Q335 86 340 93 Q345 86 352 98 Q356 88 374 79 Q358 75 340 93Z" fill="#1e1b4b" stroke="#4c1d95" stroke-width="1.5"/>
+  <circle cx="334" cy="85" r="3" fill="#fef3c7"/>
+  <circle cx="346" cy="85" r="3" fill="#fef3c7"/>
+  <circle cx="340" cy="93" r="2" fill="#fef3c7"/>
+  <line x1="340" y1="103" x2="340" y2="158" stroke="#a16207" stroke-width="4" stroke-linecap="round"/>
+  <rect x="333" y="107" width="14" height="5" rx="1" fill="#86efac" opacity="0.85"/>
+  <rect x="333" y="118" width="14" height="5" rx="1" fill="#86efac" opacity="0.85"/>
+  <text x="340" y="170" text-anchor="middle" font-size="9" fill="#92400e">Ready!</text>
+
+  <!-- Key concept box -->
+  <rect x="20" y="185" width="360" height="70" rx="12" fill="#1e1b4b" stroke="#4c1d95" stroke-width="1.5"/>
+  <text x="200" y="203" text-anchor="middle" font-size="11" font-weight="bold" fill="#c4b5fd">Black paper = OPAQUE — blocks ALL light</text>
+  <text x="200" y="220" text-anchor="middle" font-size="10" fill="#a78bfa">Only holes let light through.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="10" fill="#a78bfa">Each hole shoots a beam to the screen</text>
+  <text x="200" y="250" text-anchor="middle" font-size="10" fill="#fde68a">= a glowing spot you can see!</text>
+</svg>

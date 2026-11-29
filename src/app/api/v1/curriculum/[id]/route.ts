@@ -43,5 +43,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     })
   )
 
-  return apiOk({ ...week, days: daysWithContent })
+  // Curriculum content changes rarely — cache at Vercel's edge for 2 min to reduce Fast Origin Transfer
+  return apiOk({ ...week, days: daysWithContent }, 200, {
+    'Cache-Control': 's-maxage=120, stale-while-revalidate=300',
+  })
 }

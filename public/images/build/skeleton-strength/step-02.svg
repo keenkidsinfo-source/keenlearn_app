@@ -1,0 +1,66 @@
+<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" width="960" height="540">
+<rect width="960" height="540" fill="#f0f4f8"/>
+<rect width="960" height="66" fill="#1e293b"/>
+<text x="480" y="43" font-size="26" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">📄  Step 2 — The Paper Test!</text>
+
+<text x="480" y="92" font-size="16" text-anchor="middle" fill="#374151" font-family="system-ui,-apple-system,sans-serif">Try it yourself before you build. Flat paper vs. tube — which holds more pennies/marbles?</text>
+
+<!-- Test A: Flat paper (left panel) -->
+<rect x="30" y="108" width="420" height="320" fill="white" stroke="#e5e7eb" stroke-width="2" rx="12"/>
+<rect x="30" y="108" width="420" height="44" fill="#ef4444" rx="10"/>
+<rect x="30" y="134" width="420" height="18" fill="#ef4444"/>
+<text x="240" y="136" font-size="17" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">Test A: FLAT PAPER 😐</text>
+
+<text x="240" y="172" font-size="14" font-weight="bold" text-anchor="middle" fill="#374151" font-family="system-ui,-apple-system,sans-serif">What to do:</text>
+<text x="60" y="196" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">① Lay one sheet of paper flat across two books</text>
+<text x="60" y="216" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">② Stack pennies/marbles on the centre one by one</text>
+<text x="60" y="236" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">③ Watch what happens!</text>
+
+<!-- Flat paper diagram -->
+<rect x="80" y="305" width="60" height="50" fill="#6366f1" rx="3"/>
+<rect x="300" y="305" width="60" height="50" fill="#6366f1" rx="3"/>
+<rect x="80" y="286" width="285" height="20" fill="#fef9c3" stroke="#ca8a04" stroke-width="2" rx="2"/>
+<!-- sagging paper -->
+<path d="M80,296 Q240,316 365,296" fill="none" stroke="#ca8a04" stroke-width="3" stroke-dasharray="6,3"/>
+<!-- penny stack -->
+<ellipse cx="222" cy="286" rx="20" ry="8" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="222" cy="278" rx="20" ry="8" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="222" cy="280" rx="20" ry="8" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<text x="240" y="368" font-size="26" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif">😬 It bends quickly!</text>
+
+<!-- Test B: Tube (right panel) -->
+<rect x="510" y="108" width="420" height="320" fill="white" stroke="#e5e7eb" stroke-width="2" rx="12"/>
+<rect x="510" y="108" width="420" height="44" fill="#16a34a" rx="10"/>
+<rect x="510" y="134" width="420" height="18" fill="#16a34a"/>
+<text x="720" y="136" font-size="17" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">Test B: ROLLED TUBE 🏆</text>
+
+<text x="720" y="172" font-size="14" font-weight="bold" text-anchor="middle" fill="#374151" font-family="system-ui,-apple-system,sans-serif">What to do:</text>
+<text x="535" y="196" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">① Roll the other sheet into a tight tube</text>
+<text x="535" y="216" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">② Tape the seam so it holds its shape</text>
+<text x="535" y="236" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">③ Balance across the same two books</text>
+<text x="535" y="256" font-size="13" fill="#374151" font-family="system-ui,-apple-system,sans-serif">④ Stack pennies/marbles — watch it hold!</text>
+
+<!-- Tube diagram -->
+<rect x="560" y="305" width="60" height="50" fill="#6366f1" rx="3"/>
+<rect x="780" y="305" width="60" height="50" fill="#6366f1" rx="3"/>
+<!-- tube body (cylinder) -->
+<rect x="560" y="280" width="285" height="25" fill="#bbf7d0" stroke="#16a34a" stroke-width="3" rx="4"/>
+<ellipse cx="560" cy="292" rx="11" ry="12" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+<ellipse cx="845" cy="292" rx="11" ry="12" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+<!-- penny stack on tube -->
+<ellipse cx="702" cy="280" rx="20" ry="8" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="702" cy="272" rx="20" ry="8" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="702" cy="264" rx="20" ry="8" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="702" cy="256" rx="20" ry="8" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+<ellipse cx="702" cy="248" rx="20" ry="8" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<text x="720" y="368" font-size="26" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif">💪 Still holding!</text>
+
+<!-- VS badge -->
+<circle cx="480" cy="288" r="28" fill="#1e293b"/>
+<text x="480" y="296" font-size="18" font-weight="bold" text-anchor="middle" fill="white" font-family="system-ui,-apple-system,sans-serif">VS</text>
+
+<!-- Bottom -->
+<rect x="30" y="444" width="900" height="54" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" rx="12"/>
+<text x="480" y="466" font-size="15" font-weight="bold" text-anchor="middle" fill="#4c1d95" font-family="system-ui,-apple-system,sans-serif">💡 Same paper. Same amount. Different SHAPE = different strength!</text>
+<text x="480" y="486" font-size="14" text-anchor="middle" fill="#4c1d95" font-family="system-ui,-apple-system,sans-serif">Use this idea to build your monster bone in Steps 3–6! ➡️</text>
+</svg>

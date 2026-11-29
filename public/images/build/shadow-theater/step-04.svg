@@ -1,0 +1,64 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">
+  <rect width="400" height="300" fill="#0f172a"/>
+  <text x="200" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#fbbf24">Mission 1 — The Giant Monster Effect</text>
+
+  <!-- LEFT SCENARIO: puppet close to screen = small shadow -->
+  <text x="95" y="42" text-anchor="middle" font-size="10" fill="#94a3b8">Puppet close to screen</text>
+
+  <!-- Flashlight left -->
+  <rect x="8" y="112" width="28" height="14" rx="3" fill="#374151"/>
+  <ellipse cx="36" cy="119" rx="7" ry="8" fill="#fbbf24"/>
+  <!-- Light cone left -->
+  <polygon points="43,119 160,72 160,166" fill="#fef08a" opacity="0.1"/>
+  <line x1="43" y1="119" x2="160" y2="80" stroke="#fde68a" stroke-width="1" opacity="0.4"/>
+  <line x1="43" y1="119" x2="160" y2="119" stroke="#fde68a" stroke-width="1.5" opacity="0.5"/>
+  <line x1="43" y1="119" x2="160" y2="158" stroke="#fde68a" stroke-width="1" opacity="0.4"/>
+
+  <!-- Bat puppet (close to screen at ~135) -->
+  <path d="M120 119 Q107 107 97 110 Q108 116 111 122 Q116 113 120 119 Q124 113 129 122 Q132 116 143 110 Q133 107 120 119Z" fill="#1e293b" stroke="#7c3aed" stroke-width="1.2"/>
+  <line x1="120" y1="128" x2="120" y2="150" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Screen left -->
+  <rect x="158" y="68" width="36" height="102" rx="3" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <rect x="163" y="74" width="26" height="90" rx="1" fill="#e0f2fe" opacity="0.12"/>
+
+  <!-- Small shadow on left screen -->
+  <path d="M176 119 Q171 113 167 114 Q171 118 172 122 Q174 116 176 119 Q178 116 180 122 Q181 118 185 114 Q181 113 176 119Z" fill="#020617" opacity="0.95"/>
+  <text x="176" y="183" text-anchor="middle" font-size="9" fill="#60a5fa">SMALL shadow</text>
+
+  <!-- CENTER divider arrow -->
+  <text x="200" y="124" text-anchor="middle" font-size="20" fill="#fbbf24">&#8594;</text>
+  <text x="200" y="140" text-anchor="middle" font-size="8" fill="#fbbf24">move back</text>
+  <text x="200" y="151" text-anchor="middle" font-size="8" fill="#fbbf24">toward light</text>
+
+  <!-- RIGHT SCENARIO: puppet back near flashlight = giant shadow -->
+  <text x="315" y="42" text-anchor="middle" font-size="10" fill="#94a3b8">Puppet near flashlight</text>
+
+  <!-- Flashlight right -->
+  <rect x="228" y="112" width="28" height="14" rx="3" fill="#374151"/>
+  <ellipse cx="256" cy="119" rx="7" ry="8" fill="#fbbf24"/>
+  <!-- Light cone right (wide) -->
+  <polygon points="263,119 380,40 380,198" fill="#fef08a" opacity="0.1"/>
+  <line x1="263" y1="119" x2="380" y2="55" stroke="#fde68a" stroke-width="1" opacity="0.4"/>
+  <line x1="263" y1="119" x2="380" y2="119" stroke="#fde68a" stroke-width="1.5" opacity="0.5"/>
+  <line x1="263" y1="119" x2="380" y2="183" stroke="#fde68a" stroke-width="1" opacity="0.4"/>
+
+  <!-- Bat puppet (back near flashlight at ~290) -->
+  <path d="M290 119 Q277 107 267 110 Q278 116 281 122 Q286 113 290 119 Q294 113 299 122 Q302 116 313 110 Q303 107 290 119Z" fill="#1e293b" stroke="#7c3aed" stroke-width="1.2"/>
+  <line x1="290" y1="128" x2="290" y2="150" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Screen right -->
+  <rect x="358" y="45" width="36" height="148" rx="3" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <rect x="363" y="51" width="26" height="136" rx="1" fill="#e0f2fe" opacity="0.12"/>
+
+  <!-- Giant shadow on right screen -->
+  <path d="M376 119 Q365 88 355 92 Q365 105 367 119 Q371 96 376 119 Q381 96 385 119 Q387 105 397 92 Q387 88 376 119Z" fill="#020617" opacity="0.95"/>
+  <text x="376" y="205" text-anchor="middle" font-size="9" fill="#34d399">GIANT!</text>
+
+  <!-- Science box -->
+  <rect x="15" y="218" width="370" height="65" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="200" y="235" text-anchor="middle" font-size="10" font-weight="bold" fill="#fbbf24">WHY? Light rays spread out from the source.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="9" fill="#cbd5e1">Puppet close to light = blocks more spreading rays = BIGGER shadow.</text>
+  <text x="200" y="265" text-anchor="middle" font-size="9" fill="#cbd5e1">Puppet far from light = blocks fewer rays = smaller shadow.</text>
+  <text x="200" y="278" text-anchor="middle" font-size="8" fill="#64748b">Record: small shadow size vs big shadow size in your notebook!</text>
+</svg>
