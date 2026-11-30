@@ -26,6 +26,47 @@ interface Props {
   backHref?: string
 }
 
+// Renders step text with proper alignment for numbered lists, checkboxes, and paragraphs
+function StepText({ text, isG12 }: { text: string; isG12: boolean }) {
+  const sz = isG12 ? 'text-base' : 'text-sm'
+  const lines = text.split('\n')
+  return (
+    <div className={`${sz} text-gray-700 leading-relaxed space-y-0.5`}>
+      {lines.map((line, i) => {
+        if (!line.trim()) return <div key={i} className="h-1.5" />
+
+        // Numbered list item: "1. ..."
+        const numMatch = line.match(/^(\d+\.)\s*(.*)$/)
+        if (numMatch) {
+          return (
+            <div key={i} className="flex gap-2">
+              <span className="flex-shrink-0 font-bold text-orange-500 w-5 text-right leading-relaxed">{numMatch[1]}</span>
+              <span>{numMatch[2]}</span>
+            </div>
+          )
+        }
+
+        // Checkbox: "□ ..."
+        if (line.startsWith('□')) {
+          return (
+            <div key={i} className="flex gap-2 ml-7">
+              <span className="flex-shrink-0">□</span>
+              <span>{line.slice(1).trim()}</span>
+            </div>
+          )
+        }
+
+        // Section header: ends with ":" and is mostly uppercase / short label
+        if (/^[A-Z][A-Z\s·\-–—&/()]+:/.test(line)) {
+          return <p key={i} className="font-bold text-gray-900 mt-1">{line}</p>
+        }
+
+        return <p key={i}>{line}</p>
+      })}
+    </div>
+  )
+}
+
 // Instructor prep data keyed by title keyword
 const PREP_INFO: Record<string, { image?: string; steps: string[]; warning: string }> = {
   'Cable Car': {
@@ -331,7 +372,7 @@ export function StepViewer({ contentItemId, dayId, title, theme, stepUrls, steps
                 <h2 className={`font-black text-gray-800 ${isG12 ? 'text-xl' : 'text-lg'}`}>{currentStep.title}</h2>
               </div>
             </div>
-            <p className={`text-gray-700 leading-relaxed whitespace-pre-wrap ${isG12 ? 'text-base' : 'text-sm'}`}>{currentStep.text}</p>
+            <StepText text={currentStep.text} isG12={isG12} />
             {currentStep.tip && (
               <div className="bg-orange-50 border border-orange-200 rounded-xl p-3">
                 <p className="text-orange-700 text-sm font-semibold">💡 {currentStep.tip}</p>
