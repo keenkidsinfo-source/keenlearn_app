@@ -550,10 +550,113 @@ const spaceShooterG34: CodingTheoryDeck = {
   ],
 }
 
+// ── G1-2 Week 13: Ski to the Lodge! ──────────────────────────────────────────
+const skiG12: CodingTheoryDeck = {
+  gradeBand: 'g1-2', weekNumber: 13, title: 'Ski to the Lodge!', color: '#0ea5e9',
+  slides: [
+    {
+      title: 'The Scrolling World — the mountain comes to YOU! ⛷️',
+      subtitle: 'New idea: the skier stays put — the world moves!',
+      body: [
+        'The Skier stays on the LEFT side of the screen. It never moves left or right — only UP and DOWN with the arrow keys.',
+        'The Tree, Rock, and Star appear at the RIGHT edge (x = 240) and glide LEFT across the stage. That gliding IS the scrolling.',
+        'Think of it like looking out a car window: YOU sit still, and the trees rush past you!',
+        '"repeat until (x position) < -235 → change x by -5" — the tree keeps moving left until it is off the screen, then the next one comes.',
+      ],
+      speakerNotes: 'Demo: move the tree by hand across the stage while the skier stays still. Ask: "Who is moving — the skier or the mountain?" The answer is the mountain! The skier only steers up and down.',
+      vocab: [
+        { term: 'scrolling', def: 'The world moves past the player instead of the player moving through the world' },
+        { term: 'spawn', def: 'When a sprite appears at a starting spot — here, at the right edge (x = 240)' },
+      ],
+      tryThis: 'What happens if you change "change x by -5" to "-15"? How does the game feel?',
+    },
+    {
+      title: 'Lives and Distance — up AND down! ❤️📏',
+      subtitle: 'Two numbers run the whole game.',
+      body: [
+        '"Lives" starts at 3. Touch a tree or rock → "change Lives by -1" AND the obstacle hides — one hit costs exactly ONE life, never more.',
+        'Touch a star → "change Lives by 1" — a life back! But never above 3. The cap keeps the game honest.',
+        '"Distance" goes up by 1 every half second. At Distance 100 → the Lodge appears and the skier says "You made it!" — you win!',
+        'At 0 lives → the skier says "Try again!" and the game stops. Reaching 100 wins; running out of lives loses.',
+      ],
+      speakerNotes: 'Draw it on the board: Lives 3 → hit → 2 → star → 3 (capped). Distance 0 → 1 → 2 … → 100 = WIN. Emphasise the star cap: "if Lives < 3 → change Lives by 1" — the check matters, otherwise lives could go above 3.',
+      vocab: [
+        { term: 'variable', def: 'A named box that holds a number — Lives and Distance are both variables' },
+        { term: 'cap', def: 'A maximum limit — Lives can never go above 3, even with a star' },
+      ],
+      tryThis: 'What if Lives started at 5 instead of 3? Easier or harder? What if Distance needed 200 to win?',
+      challenge: 'CHALLENGE: Can you make a star worth a point too? (That is a G3-4 upgrade — see the next slide!)',
+    },
+    {
+      title: "Today's Game — Ski to the Lodge! 🎿",
+      subtitle: 'Teacher demos live — you copy each block!',
+      body: [
+        '① Skier starts left, middle. Steer UP and DOWN with the arrow keys. Stay on the slope (y between -150 and 150).',
+        '② Distance ticks up every half second. At 100 → "You made it!" and the Lodge appears.',
+        '③ Trees and rocks scroll in from the right. A hit costs 1 life. Stars give a life back (max 3).',
+        '④ 18 demo actions today. The teacher shows each one on the big screen — you build it block by block!',
+      ],
+      speakerNotes: 'Show the finished game first so kids see the goal. Then demo action by action from the run sheet (18 actions for G1-2). Keep the pace slow — one action per screen, and check every kid sees the skier, tree, rock, star, and lodge in the starter before you start.',
+    },
+  ],
+}
+
+// ── G3-4 Week 13: Ski to the Lodge — Speed Up & Outrun the Bot! ─────────────
+const skiG34: CodingTheoryDeck = {
+  gradeBand: 'g3-4', weekNumber: 13, title: 'Ski to the Lodge — Speed Up & Outrun the Bot!', color: '#0284c7',
+  slides: [
+    {
+      title: 'Speed-up — halfway there, everything gets FASTER! 🚀',
+      subtitle: 'New idea: the game gets harder as you go.',
+      body: [
+        'Past Distance 50, the obstacles speed up. Inside the glide repeat, swap the plain "change x by -5" for an if: "if Distance > 50 → change x by -8, else → change x by -5".',
+        'The if goes INSIDE the glide repeat, replacing the plain change — not after the loop.',
+        'Add the same speed-up if to the Rock (-7 / -4) and the Star (-7 / -4). Same if, different numbers.',
+        'A third obstacle joins in: the Snowman, with the speed-up already in it (-9 / -6).',
+      ],
+      speakerNotes: 'Demo the before/after: run the game to Distance 50 and watch the trees suddenly go faster. Ask: "Why do we put the if INSIDE the repeat?" (Because the speed has to be checked every step, not once at the end.)',
+      vocab: [
+        { term: 'speed-up', def: 'Making obstacles move faster once the player is halfway to the goal' },
+        { term: 'condition', def: 'A test that picks one of two paths — here, "Distance > 50" picks fast or slow' },
+      ],
+      tryThis: 'What if the speed-up kicked in at Distance 25 instead of 50? How would the game feel?',
+    },
+    {
+      title: 'Score + the Bot — a rival on the slope! 🤖',
+      subtitle: 'Two G3-4 extras: points, and someone to beat.',
+      body: [
+        '"Score" is a new variable, set to 0 at the start. Every star is worth a life AND a point — the "change Score by 1" sits OUTSIDE the Lives cap check, so it counts even at 3 lives.',
+        'The Bot is a second skier (green jacket, orange hat). It appears at random times, glides across, and costs 1 life on a hit — just like a tree.',
+        'The Bot WOBBLES: inside its repeat, "change y by (pick random -10 to 10)" plus the same two y clamps as the Skier, so it weaves up and down and stays on the slope.',
+        'The Bot does NOT get the speed-up — it stays at -6. You cannot just sit still and wait for it to pass!',
+      ],
+      speakerNotes: 'Show the Bot in the finished game and point out the green jacket vs the player red jacket. Emphasise the Score placement: the +1 is outside the "if Lives < 3" check, so stars always score. For the wobble, stress the clamps — without them the Bot drifts off the top or bottom within seconds.',
+      vocab: [
+        { term: 'wobble', def: 'Random up-and-down movement — "change y by (pick random -10 to 10)" each step' },
+        { term: 'rival', def: 'Another character that competes with the player — the Bot is a rival skier' },
+      ],
+      challenge: 'CHALLENGE: Can you make the Bot faster once Distance passes 75 — but only the Bot, not the trees?',
+    },
+    {
+      title: "Today's Game — Ski to the Lodge! 🎿",
+      subtitle: 'Teacher demos live — 25 demo actions for G3-4.',
+      body: [
+        '①–⑱ Same as G1-2: steer, stay on the slope, Distance ticks up, trees/rocks/stars scroll, Lodge at 100.',
+        '⑲–⑳ Score: a variable, +1 per star (even at full lives).',
+        '㉑–㉒ Speed-up past Distance 50 on the tree, rock, and star. ㉓ The Snowman joins in.',
+        '㉔–㉕ The Bot: random appearances, wobbles, costs a life on a hit. If time runs short, cut the Bot first, then the Snowman, then the Score — the speed-up stays!',
+      ],
+      speakerNotes: 'G3-4 watches actions 1–18 with the whole class, then stays for the 7 extras. Use the run sheet cut order if time runs short: Bot first, then Snowman, then Score. The speed-up is the one extra to keep.',
+    },
+  ],
+}
+
+
 // ── Lookup table ───────────────────────────────────────────────────────────────
 const codingDecks: CodingTheoryDeck[] = [
   scratchIntroG12, loopsG12, pokemonG12, harryG12, spaceShooterG12,
   movingCarG34, parallelCodeG34, pokemonBattleG34, duelG34, spaceShooterG34,
+  skiG12, skiG34,
 ]
 
 export function getCodingTheoryDeck(
