@@ -1333,7 +1333,97 @@ const catapultDeck: TheoryDeck = {
   ],
 }
 
-export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck]
+// ── W12 Rube Goldberg Machine ─────────────────────────────────────────────────
+const rubeGoldbergG12Deck: TheoryDeck = {
+  gradeBand: 'g1-2',
+  weekNumber: 12,
+  title: 'Rube Goldberg Machine Challenge!',
+  subject: 'Chain Reactions · Energy Transfer',
+  slides: [
+    {
+      emoji: '⚙️',
+      title: 'Your Challenge',
+      headline: 'Build a chain reaction machine — one push sets off the whole thing!',
+      bullets: [
+        'Roll the car down the ramp to knock over the domino line',
+        'The last domino tips the marble cup',
+        'The marble rolls into the catching cup',
+        'Marble in the cup = SUCCESS! 🎉',
+      ],
+      color: 'orange',
+      challenge: 'As a team, decide who builds each step: ramp, domino line, marble cup, catching cup. Then connect them!',
+    },
+  ],
+}
+
+const rubeGoldbergG34Deck: TheoryDeck = {
+  gradeBand: 'g3-4',
+  weekNumber: 12,
+  title: 'Rube Goldberg Machine Challenge!',
+  subject: 'Chain Reactions · Energy Transfer · Engineering Design',
+  slides: [
+    {
+      emoji: '⚙️',
+      title: 'Your Challenge',
+      headline: 'Engineer a 4-step chain reaction that transfers energy from start to finish — no touching allowed after launch!',
+      bullets: [
+        'Car rolls down ramp → kinetic energy hits the first domino',
+        'Domino chain cascades → potential energy converts step by step',
+        'Last domino topples the marble cup → marbles launch off the table',
+        'Marbles land in the catching cup → SUCCESS! Track your tries and your time.',
+      ],
+      color: 'orange',
+      challenge: 'Sketch the energy transfer at each step before you build. Then: build, test, debug, iterate. How many tries does it take to run the full chain?',
+    },
+  ],
+}
+
+// ── W13 Tri Fidget Spinner ────────────────────────────────────────────────────
+const fidgetSpinnerG12Deck: TheoryDeck = {
+  gradeBand: 'g1-2',
+  weekNumber: 13,
+  title: 'Tri Fidget Spinner!',
+  subject: 'Rotation · Fixed Point · Balance',
+  slides: [
+    {
+      emoji: '🌀',
+      title: 'Your Challenge',
+      headline: 'Build a spinner that keeps spinning as long as possible!',
+      bullets: [
+        'Trace and cut out a three-arm spinner from cardstock',
+        'Tape one penny to the tip of each arm for weight',
+        'Push a toothpick through the center — that is your fixed spinning point!',
+        'Flick it and time it — longest spin wins! 🏆',
+      ],
+      color: 'purple',
+      challenge: 'Make sure your three arms are the same size and your toothpick goes right through the center. Then spin and time it — 3 tries, record your best!',
+    },
+  ],
+}
+
+const fidgetSpinnerG34Deck: TheoryDeck = {
+  gradeBand: 'g3-4',
+  weekNumber: 13,
+  title: 'Tri Fidget Spinner!',
+  subject: 'Rotation · Angular Momentum · Friction · Engineering Design',
+  slides: [
+    {
+      emoji: '🌀',
+      title: 'Your Challenge',
+      headline: 'Engineer the longest-spinning fidget spinner — and understand why it keeps going.',
+      bullets: [
+        'Build a symmetric three-arm cardstock spinner with penny weights at the tips',
+        'The farther the pennies from the center, the more angular momentum — it resists stopping!',
+        'Precision matters: an off-center axle wobbles, wastes energy, and stops faster',
+        'Test, iterate, and hit the leaderboard with your best spin time ⏱️',
+      ],
+      color: 'purple',
+      challenge: 'Variable to test: pennies at the ARM TIPS vs. halfway between center and tip. Build two spinners, time both, and report which lasted longer — and why.',
+    },
+  ],
+}
+
+export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck]
 
 // Returns null if no deck exists for that week — caller should hide the Theory button
 export function getTheoryDeck(gradeBand: string, weekNumber: number): TheoryDeck | null {

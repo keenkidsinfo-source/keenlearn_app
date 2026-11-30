@@ -331,7 +331,7 @@ export function StepViewer({ contentItemId, dayId, title, theme, stepUrls, steps
                 <h2 className={`font-black text-gray-800 ${isG12 ? 'text-xl' : 'text-lg'}`}>{currentStep.title}</h2>
               </div>
             </div>
-            <p className={`text-gray-700 leading-relaxed ${isG12 ? 'text-base' : 'text-sm'}`}>{currentStep.text}</p>
+            <p className={`text-gray-700 leading-relaxed whitespace-pre-wrap ${isG12 ? 'text-base' : 'text-sm'}`}>{currentStep.text}</p>
             {currentStep.tip && (
               <div className="bg-orange-50 border border-orange-200 rounded-xl p-3">
                 <p className="text-orange-700 text-sm font-semibold">💡 {currentStep.tip}</p>
