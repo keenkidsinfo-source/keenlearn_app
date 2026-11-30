@@ -248,29 +248,51 @@ export function ChartClient({ students, gradeBand, buildTitle, buildDayId, weekS
                       <td className="px-4 py-2 font-semibold text-gray-800 text-sm whitespace-nowrap">{display(student)}</td>
                       {/* Column A */}
                       <td className="px-2 py-1.5 text-center">
-                        <input
-                          data-nav
-                          type="number" min="0" inputMode="numeric"
-                          value={r.a}
-                          onChange={e => set(student.id, 'a', e.target.value)}
-                          onFocus={e => e.currentTarget.select()}
-                          onKeyDown={handleKey}
-                          placeholder={unit}
-                          className="w-20 text-center border border-gray-200 rounded-lg px-1 py-1 text-sm focus:outline-none focus:border-teal-300 transition-colors"
-                        />
+                        {resultFields.a?.type === 'boolean' ? (
+                          <div className="flex gap-1 justify-center">
+                            {(['1','0'] as const).map(v => (
+                              <button key={v} type="button" onClick={() => set(student.id, 'a', r.a === v ? '' : v)}
+                                className={`px-2 py-1 rounded-lg text-xs font-bold border transition-colors ${r.a === v ? 'border-teal-500 bg-teal-50 text-teal-700' : 'border-gray-200 bg-white text-gray-400'}`}>
+                                {v === '1' ? '✅' : '❌'}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <input
+                            data-nav
+                            type="number" min="0" inputMode="numeric"
+                            value={r.a}
+                            onChange={e => set(student.id, 'a', e.target.value)}
+                            onFocus={e => e.currentTarget.select()}
+                            onKeyDown={handleKey}
+                            placeholder={unit}
+                            className="w-20 text-center border border-gray-200 rounded-lg px-1 py-1 text-sm focus:outline-none focus:border-teal-300 transition-colors"
+                          />
+                        )}
                       </td>
                       {/* Column B */}
                       <td className="px-2 py-1.5 text-center">
-                        <input
-                          data-nav
-                          type="number" min="0" inputMode="numeric"
-                          value={r.b}
-                          onChange={e => set(student.id, 'b', e.target.value)}
-                          onFocus={e => e.currentTarget.select()}
-                          onKeyDown={handleKey}
-                          placeholder={unit}
-                          className="w-20 text-center border border-gray-200 rounded-lg px-1 py-1 text-sm focus:outline-none focus:border-teal-300 transition-colors"
-                        />
+                        {resultFields.b?.type === 'boolean' ? (
+                          <div className="flex gap-1 justify-center">
+                            {(['1','0'] as const).map(v => (
+                              <button key={v} type="button" onClick={() => set(student.id, 'b', r.b === v ? '' : v)}
+                                className={`px-2 py-1 rounded-lg text-xs font-bold border transition-colors ${r.b === v ? 'border-teal-500 bg-teal-50 text-teal-700' : 'border-gray-200 bg-white text-gray-400'}`}>
+                                {v === '1' ? '✅' : '❌'}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <input
+                            data-nav
+                            type="number" min="0" inputMode="numeric"
+                            value={r.b}
+                            onChange={e => set(student.id, 'b', e.target.value)}
+                            onFocus={e => e.currentTarget.select()}
+                            onKeyDown={handleKey}
+                            placeholder={unit}
+                            className="w-20 text-center border border-gray-200 rounded-lg px-1 py-1 text-sm focus:outline-none focus:border-teal-300 transition-colors"
+                          />
+                        )}
                       </td>
                       {/* Column C — only shown when hasC */}
                       {hasC && (
