@@ -30,18 +30,20 @@ interface Props {
 function StepText({ text, isG12 }: { text: string; isG12: boolean }) {
   const sz = isG12 ? 'text-base' : 'text-sm'
   const lines = text.split('\n')
-  return (
-    <div className={`${sz} text-gray-700 leading-relaxed space-y-0.5`}>
-      {lines.map((line, i) => {
-        if (!line.trim()) return <div key={i} className="h-1.5" />
 
-        // Numbered list item: "1. ..."
+  return (
+    <div className={`${sz} text-gray-700 leading-relaxed flex flex-col gap-1.5`}>
+      {lines.map((line, i) => {
+        // Blank line → visible paragraph gap
+        if (!line.trim()) return <div key={i} className="h-2" />
+
+        // Numbered list item: "1. ..." or "2. ..."
         const numMatch = line.match(/^(\d+\.)\s*(.*)$/)
         if (numMatch) {
           return (
-            <div key={i} className="flex gap-2">
-              <span className="flex-shrink-0 font-bold text-orange-500 w-5 text-right leading-relaxed">{numMatch[1]}</span>
-              <span>{numMatch[2]}</span>
+            <div key={i} className="flex gap-2 items-start">
+              <span className="flex-shrink-0 font-bold text-orange-500 w-5 text-right mt-px">{numMatch[1]}</span>
+              <span className="flex-1">{numMatch[2]}</span>
             </div>
           )
         }
@@ -49,16 +51,17 @@ function StepText({ text, isG12 }: { text: string; isG12: boolean }) {
         // Checkbox: "□ ..."
         if (line.startsWith('□')) {
           return (
-            <div key={i} className="flex gap-2 ml-7">
-              <span className="flex-shrink-0">□</span>
-              <span>{line.slice(1).trim()}</span>
+            <div key={i} className="flex gap-2 items-start pl-7">
+              <span className="flex-shrink-0 mt-px">□</span>
+              <span className="flex-1">{line.slice(1).trim()}</span>
             </div>
           )
         }
 
-        // Section header: ends with ":" and is mostly uppercase / short label
-        if (/^[A-Z][A-Z\s·\-–—&/()]+:/.test(line)) {
-          return <p key={i} className="font-bold text-gray-900 mt-1">{line}</p>
+        // Section header: first word is ALL-CAPS (3+ letters) and line contains : or —
+        const firstWord = line.split(/[\s:—]/)[0]
+        if (firstWord.length >= 3 && firstWord === firstWord.toUpperCase() && /[A-Z]{3}/.test(firstWord) && /[:—]/.test(line)) {
+          return <p key={i} className="font-bold text-gray-900 mt-2 mb-0.5">{line}</p>
         }
 
         return <p key={i}>{line}</p>
