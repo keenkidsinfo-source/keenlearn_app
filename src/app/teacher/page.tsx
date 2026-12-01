@@ -366,7 +366,7 @@ export default async function TeacherDashboardPage({
                 const label = SUBJECT_LABEL[ws.subject as Subject]
                 let href = '/teacher'
                 if (ws.subject === 'build') href = `/build/day/${ws.dayId}`
-                else if (ws.subject === 'coding') href = (classroom as any)?.gradeBand === 'g1-2' ? `/teacher/coding/${ws.dayId}` : `/coding/theory/${ws.dayId}`
+                else if (ws.subject === 'coding') href = `/teacher/coding/${ws.dayId}`
                 else if (ws.subject === 'public_speaking' && speakingDay) href = `/teacher/speaking/${speakingDay.dayId}${isAdmin && qClassroomId ? `?classroomId=${qClassroomId}` : ''}`
                 else if (ws.subject === 'science') href = '/teacher/science'
                 return (
