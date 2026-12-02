@@ -1378,6 +1378,123 @@ const rubeGoldbergG34Deck: TheoryDeck = {
   ],
 }
 
+// ── Periscope · Light & Reflection (Curtner STEAM Week 2) ───────────────────
+
+const periscopeDeck: TheoryDeck = {
+  gradeBand: 'both',
+  weekNumber: 2,
+  title: 'Periscope Science!',
+  subject: 'Light & Reflection',
+  slides: [
+    {
+      emoji: '🔭',
+      color: 'blue',
+      title: 'What Did We Build?',
+      headline: 'A periscope lets you see over and around things — using just two mirrors!',
+      bullets: [
+        'A tall cardstock tube you cut, folded, and glued.',
+        'Two mirrors stuck inside — one at the top, one at the bottom.',
+        'Look through the bottom and you can see what is above the top!',
+        'No batteries, no wires — just light and mirrors.',
+      ],
+      tryThis: 'Before we build — what do you think the mirrors do inside the tube?',
+    },
+    {
+      emoji: '💡',
+      color: 'orange',
+      title: 'Light Travels in Straight Lines',
+      headline: 'Light always moves straight — it cannot bend around a corner on its own.',
+      bullets: [
+        'Light from an object travels in a straight line to your eye.',
+        'A wall or a book blocks the light — so you cannot see past it.',
+        'A periscope does not bend light. It BOUNCES light around the corner.',
+        'The mirrors are the trick — they change the light’s direction.',
+      ],
+      vocab: { word: 'Light', definition: 'Energy that travels in straight lines from a source to your eye' },
+      tryThis: 'Shine a flashlight at the wall — the spot is straight ahead, never around the corner.',
+    },
+    {
+      emoji: '🪞',
+      color: 'green',
+      title: 'Mirrors Reflect Light',
+      headline: 'A mirror bounces light off at the same angle it came in — angle in = angle out.',
+      bullets: [
+        'Light hits a mirror and bounces off — that is called REFLECTION.',
+        'The angle light comes in at is the same angle it goes out at.',
+        'Tilt a mirror and the light goes a different way. That is how we steer it!',
+        'A flat mirror gives a clear image. A bent mirror gives a wobbly one.',
+      ],
+      vocab: { word: 'Reflection', definition: 'Light bouncing off a surface — angle in equals angle out' },
+      tryThis: 'Hold a mirror and tilt it — watch the light spot move on the wall!',
+    },
+    {
+      emoji: '📐',
+      color: 'purple',
+      title: 'Why 45 Degrees?',
+      headline: 'Both mirrors sit at 45 degrees — that turns the light exactly 90 degrees, twice.',
+      bullets: [
+        'The TOP mirror catches light coming from in front and bounces it DOWN the tube.',
+        'The BOTTOM mirror catches that light and bounces it FORWARD to your eye.',
+        'Each mirror turns the light 90 degrees. Two turns = light goes around the corner.',
+        'If a mirror is flat or too steep, the light misses the next mirror and you see darkness.',
+      ],
+      vocab: { word: 'Angle', definition: 'How tilted something is — our mirrors sit at 45 degrees' },
+      tryThis: 'If your view is dark, check: are both mirrors tilted at 45 degrees?',
+    },
+    {
+      emoji: '🌍',
+      color: 'red',
+      title: 'Real Periscopes!',
+      headline: 'The same mirror trick is used in submarines, tanks, and science labs!',
+      bullets: [
+        '🚢 **Submarines** — a periscope lets the crew see above the water while staying hidden below.',
+        '🪖 **Tanks** — soldiers look out without opening the hatch.',
+        '🔬 **Telescopes** — big mirrors gather light from faraway stars.',
+        '🏠 **Around corners** — some buildings use mirrors so people can see around a blind corner.',
+      ],
+      tryThis: 'Where else have you seen a mirror used to see around something?',
+    },
+    {
+      emoji: '📚',
+      color: 'green',
+      title: 'New Words We Learned!',
+      headline: 'Four science words you can use to explain your periscope.',
+      bullets: [
+        '**LIGHT** — Energy that travels in straight lines to your eye.',
+        '**REFLECTION** — Light bouncing off a surface.',
+        '**MIRROR** — A smooth, shiny surface that reflects light clearly.',
+        '**ANGLE** — How tilted something is — our mirrors sit at 45 degrees.',
+      ],
+      tryThis: 'Can you use all 4 words in one sentence to explain your periscope?',
+    },
+    {
+      emoji: '🙋',
+      color: 'orange',
+      title: 'Let’s Review!',
+      headline: 'Four quick questions — shout out the answers!',
+      bullets: [
+        '❓ Does light bend around a corner on its own? → **No — it travels straight!**',
+        '❓ What does a mirror do to light? → **It REFLECTS it — angle in = angle out!**',
+        '❓ Why are our mirrors at 45 degrees? → **Each one turns the light 90 degrees!**',
+        '❓ What do submarines use a periscope for? → **To see above the water while staying hidden!**',
+      ],
+    },
+    {
+      emoji: '🔬',
+      color: 'purple',
+      title: 'You are ENGINEERS!',
+      headline: 'You built it. You tested it. You figured out WHY. That’s science!',
+      bullets: [
+        '💡 **Light** travels in straight lines.',
+        '🪞 **Mirrors** reflect light — angle in = angle out.',
+        '📐 **45 degrees** turns the light exactly 90 degrees, twice.',
+        '🔭 **Two mirrors** let you see over and around anything!',
+      ],
+      tryThis: 'Tell someone at home: "I built a periscope and I can see over a wall with just two mirrors!"',
+    },
+  ],
+}
+
 // ── W13 Tri Fidget Spinner ────────────────────────────────────────────────────
 const fidgetSpinnerG12Deck: TheoryDeck = {
   gradeBand: 'g1-2',
@@ -1423,7 +1540,7 @@ const fidgetSpinnerG34Deck: TheoryDeck = {
   ],
 }
 
-export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck]
+export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck]
 
 // Returns null if no deck exists for that week — caller should hide the Theory button
 export function getTheoryDeck(gradeBand: string, weekNumber: number): TheoryDeck | null {
