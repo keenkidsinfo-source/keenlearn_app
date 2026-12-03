@@ -273,6 +273,9 @@ export function ScienceLabClient({
   const [vote, setVote]                 = useState<'up' | 'side' | 'down' | null>(null)
   const [predictReason, setPredictReason] = useState('')
   const [observations, setObservations] = useState('')
+  // Session-only unlock flags — not persisted, so each visit requires going through the phases
+  const [observeUnlocked, setObserveUnlocked] = useState(false)
+  const [reflectUnlocked, setReflectUnlocked] = useState(false)
   const [whatHappened, setWhatHappened] = useState('')
   const [whatILearned, setWhatILearned] = useState('')
   const [expandedVocab, setExpandedVocab] = useState<number | null>(null)
@@ -618,8 +621,8 @@ export function ScienceLabClient({
       <div className="flex bg-teal-700 px-4 gap-1 shrink-0">
         {([
           { id: 'predict', label: '🤔 Predict', unlocked: true },
-          { id: 'observe', label: '👀 Observe', unlocked: !!(vote && predictReason.trim().length >= 5) },
-          { id: 'reflect', label: '💡 Reflect', unlocked: observations.trim().length >= 10 },
+          { id: 'observe', label: '👀 Observe', unlocked: observeUnlocked },
+          { id: 'reflect', label: '💡 Reflect', unlocked: reflectUnlocked },
         ] as { id: Phase; label: string; unlocked: boolean }[]).map(tab => (
           <button
             key={tab.id}
@@ -716,7 +719,12 @@ export function ScienceLabClient({
             </div>
 
             <button
-              onClick={() => { if (vote && predictReason.trim().length >= 5) goToPhase('observe') }}
+              onClick={() => {
+                if (vote && predictReason.trim().length >= 5) {
+                  setObserveUnlocked(true)
+                  goToPhase('observe')
+                }
+              }}
               disabled={!vote || predictReason.trim().length < 5}
               className={`text-white font-black py-4 rounded-2xl text-lg transition-all shadow
                 ${vote && predictReason.trim().length >= 5
@@ -793,10 +801,19 @@ export function ScienceLabClient({
             )}
 
             <button
-              onClick={() => goToPhase('reflect')}
-              className="bg-teal-600 text-white font-black py-4 rounded-2xl text-lg active:scale-95 transition-all shadow"
+              onClick={() => {
+                if (observations.trim().length >= 10) {
+                  setReflectUnlocked(true)
+                  goToPhase('reflect')
+                }
+              }}
+              disabled={observations.trim().length < 10}
+              className={`text-white font-black py-4 rounded-2xl text-lg transition-all shadow
+                ${observations.trim().length >= 10
+                  ? 'bg-teal-600 active:scale-95'
+                  : 'bg-gray-300 cursor-not-allowed'}`}
             >
-              See the explanation 💡
+              {observations.trim().length < 10 ? 'Write what you observed to continue ✍️' : 'See the explanation 💡'}
             </button>
           </>
         )}
