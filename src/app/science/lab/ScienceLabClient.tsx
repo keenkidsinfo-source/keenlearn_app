@@ -283,19 +283,11 @@ export function ScienceLabClient({
   const [wonder, setWonder]             = useState('')
   const [ownExplain, setOwnExplain]     = useState('')
 
-  // Load: first from localStorage (instant), then sync from server (authoritative)
-  // Note: phase is intentionally NOT restored — always start at predict
+  // On mount, clear any stale localStorage for this lab so device-sharing
+  // doesn't leak one student's answers to the next student.
+  // Server is the only authoritative restore source (it's per user account).
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
-      if (saved.vote)          setVote(saved.vote)
-      if (saved.predictReason) setPredictReason(saved.predictReason)
-      if (saved.observations)  setObservations(saved.observations)
-      if (saved.whatHappened) setWhatHappened(saved.whatHappened)
-      if (saved.whatILearned) setWhatILearned(saved.whatILearned)
-      if (saved.wonder)       setWonder(saved.wonder)
-      if (saved.ownExplain)   setOwnExplain(saved.ownExplain)
-    } catch {}
+    try { localStorage.removeItem(storageKey) } catch {}
   }, [storageKey])
 
   // Sync from server (overwrites localStorage with server truth)
