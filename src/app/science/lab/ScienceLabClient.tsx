@@ -553,6 +553,24 @@ export function ScienceLabClient({
       : 'In your own words — how does changing the SIZE of a gear change how fast it spins? Use the words "gear ratio" or "teeth"!'
     reflectApplyQ      = 'Find ONE machine in your home or school that uses gears or wheels. Describe where it is and what job the gears do!'
     predictionCorrectIsDown = true
+  } else if (lab.title.toLowerCase().includes('insulation') || lab.title.toLowerCase().includes('igloo') || lab.id.includes('insulation')) {
+    labAnimation       = null
+    setupCaption       = 'Watch the teacher put ice in a ceramic mug and a foam cup — then place both near a heater. Which ice melts first?'
+    predictionQ        = isG12
+      ? 'If the teacher puts ice in a ceramic mug and a foam cup near a heater, which cup do you think will melt the ice faster?'
+      : 'The ceramic mug and foam cup both hold ice near a heater. Which melts faster — and what does that tell us about how heat moves through each material?'
+    voteUp             = { emoji: '☕', label: 'Ceramic — melts faster!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = { emoji: '🧊', label: 'Foam — melts faster!' }
+    observePlaceholder = 'What did YOUR EYES see? Which cup had more melted ice — and could you feel a difference on the outside of each cup?'
+    causePlaceholder   = 'Why do you think the ceramic let heat in faster? What is INSIDE the foam that slows heat down?'
+    reflectSurpriseQ   = 'What surprised you the most about the ice experiment? 🏔️'
+    reflectWonderQ     = 'What is ONE question you still have about insulation or heat transfer?'
+    reflectOwnQ        = isG12
+      ? 'In your own words — why does the foam cup keep ice cold longer than the ceramic mug? Try to use the word "insulation"!'
+      : 'In your own words — how does an igloo made of ICE and SNOW actually keep people WARM inside? Use the words "air pockets" and "insulation"!'
+    reflectApplyQ      = 'Find ONE thing at home that uses insulation to keep something warm or cold. Describe what it is and how it works!'
+    predictionCorrectIsDown = false
   } else {
     // magnet / fallback
     labAnimation       = <MagnetAnimation />
