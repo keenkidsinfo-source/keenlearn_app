@@ -271,6 +271,7 @@ export function ScienceLabClient({
   // Load saved state from localStorage
   const [phase, setPhase]               = useState<Phase>('predict')
   const [vote, setVote]                 = useState<'up' | 'side' | 'down' | null>(null)
+  const [predictReason, setPredictReason] = useState('')
   const [observations, setObservations] = useState('')
   const [whatHappened, setWhatHappened] = useState('')
   const [whatILearned, setWhatILearned] = useState('')
@@ -284,8 +285,9 @@ export function ScienceLabClient({
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
-      if (saved.vote)         setVote(saved.vote)
-      if (saved.observations) setObservations(saved.observations)
+      if (saved.vote)          setVote(saved.vote)
+      if (saved.predictReason) setPredictReason(saved.predictReason)
+      if (saved.observations)  setObservations(saved.observations)
       if (saved.whatHappened) setWhatHappened(saved.whatHappened)
       if (saved.whatILearned) setWhatILearned(saved.whatILearned)
       if (saved.wonder)       setWonder(saved.wonder)
@@ -302,8 +304,9 @@ export function ScienceLabClient({
         const data = res?.data?.sessionData
         if (!data) return
         // phase intentionally not restored — always start at predict
-        if (data.vote)         setVote(data.vote)
-        if (data.observations) setObservations(data.observations)
+        if (data.vote)          setVote(data.vote)
+        if (data.predictReason) setPredictReason(data.predictReason)
+        if (data.observations)  setObservations(data.observations)
         if (data.whatHappened) setWhatHappened(data.whatHappened)
         if (data.whatILearned) setWhatILearned(data.whatILearned)
         if (data.wonder)       setWonder(data.wonder)
@@ -340,6 +343,7 @@ export function ScienceLabClient({
   }
 
   function handleVote(v: 'up' | 'side' | 'down') { setVote(v); save({ vote: v }) }
+  function handlePredictReason(val: string)       { setPredictReason(val); save({ predictReason: val }) }
   function handleObservations(val: string) { setObservations(val); save({ observations: val }) }
   function handleWhatHappened(val: string) { setWhatHappened(val); save({ whatHappened: val }) }
   function handleWhatILearned(val: string) { setWhatILearned(val); save({ whatILearned: val }) }
@@ -567,7 +571,7 @@ export function ScienceLabClient({
     reflectSurpriseQ   = 'What surprised you the most about the ice experiment? 🏔️'
     reflectWonderQ     = 'What is ONE question you still have about insulation or heat transfer?'
     reflectOwnQ        = isG12
-      ? 'In your own words — why does the foam cup keep ice cold longer than the ceramic mug? Try to use the word "insulation"!'
+      ? 'In your own words — why did one cup keep the ice colder than the other? What is INSIDE that cup that makes the difference?'
       : 'In your own words — how does an igloo made of ICE and SNOW actually keep people WARM inside? Use the words "air pockets" and "insulation"!'
     reflectApplyQ      = 'Find ONE thing at home that uses insulation to keep something warm or cold. Describe what it is and how it works!'
     predictionCorrectIsDown = false
@@ -610,22 +614,25 @@ export function ScienceLabClient({
         )}
       </header>
 
-      {/* Phase tabs */}
+      {/* Phase tabs — sequentially unlocked */}
       <div className="flex bg-teal-700 px-4 gap-1 shrink-0">
         {([
-          { id: 'predict', label: '🤔 Predict', },
-          { id: 'observe', label: '👀 Observe', },
-          { id: 'reflect', label: '💡 Reflect', },
-        ] as { id: Phase; label: string }[]).map(tab => (
+          { id: 'predict', label: '🤔 Predict', unlocked: true },
+          { id: 'observe', label: '👀 Observe', unlocked: !!(vote && predictReason.trim().length >= 5) },
+          { id: 'reflect', label: '💡 Reflect', unlocked: observations.trim().length >= 10 },
+        ] as { id: Phase; label: string; unlocked: boolean }[]).map(tab => (
           <button
             key={tab.id}
-            onClick={() => goToPhase(tab.id)}
+            onClick={() => tab.unlocked && goToPhase(tab.id)}
             className={`flex-1 py-2.5 text-xs font-black rounded-t-xl transition-all
               ${phase === tab.id
                 ? 'bg-teal-50 text-teal-700'
-                : 'text-teal-300 hover:text-white'}`}
+                : tab.unlocked
+                  ? 'text-teal-300 hover:text-white'
+                  : 'text-teal-800 cursor-not-allowed opacity-40'}`}
           >
             {tab.label}
+            {!tab.unlocked && ' 🔒'}
           </button>
         ))}
       </div>
@@ -663,9 +670,24 @@ export function ScienceLabClient({
                 ))}
               </div>
               {vote && (
-                <p className="mt-3 text-center text-sm text-teal-600 font-semibold">
-                  Great prediction! Remember it for after the demo 🎯
-                </p>
+                <div className="mt-4">
+                  <p className="text-sm font-bold text-gray-700 mb-1">
+                    Why do you think so? <span className="text-gray-400 font-normal">(write at least a few words to unlock the demo)</span>
+                  </p>
+                  <textarea
+                    value={predictReason}
+                    onChange={e => handlePredictReason(e.target.value)}
+                    placeholder={isG12
+                      ? 'Write your reason here — what made you choose that answer?'
+                      : 'Explain your thinking — what do you know about these materials that led to your prediction?'}
+                    rows={3}
+                    className="w-full border-2 border-teal-200 rounded-xl p-3 text-sm resize-none focus:outline-none focus:border-teal-500"
+                  />
+                  {predictReason.trim().length >= 5
+                    ? <p className="mt-1 text-xs text-teal-600 font-semibold">✅ Nice reasoning! Observe tab is now unlocked.</p>
+                    : <p className="mt-1 text-xs text-gray-400">Keep writing — Observe unlocks once you&apos;ve explained your thinking.</p>
+                  }
+                </div>
               )}
             </div>
 
@@ -694,10 +716,14 @@ export function ScienceLabClient({
             </div>
 
             <button
-              onClick={() => goToPhase('observe')}
-              className="bg-teal-600 text-white font-black py-4 rounded-2xl text-lg active:scale-95 transition-all shadow"
+              onClick={() => { if (vote && predictReason.trim().length >= 5) goToPhase('observe') }}
+              disabled={!vote || predictReason.trim().length < 5}
+              className={`text-white font-black py-4 rounded-2xl text-lg transition-all shadow
+                ${vote && predictReason.trim().length >= 5
+                  ? 'bg-teal-600 active:scale-95'
+                  : 'bg-gray-300 cursor-not-allowed'}`}
             >
-              Ready for the demo! 👀
+              {!vote ? 'Make your prediction first ☝️' : predictReason.trim().length < 5 ? 'Explain your thinking to continue ✍️' : 'Ready for the demo! 👀'}
             </button>
           </>
         )}
