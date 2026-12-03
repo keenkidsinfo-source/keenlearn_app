@@ -1643,6 +1643,136 @@ export const scienceLabGeneralTips: string[] = [
   'If a demo fails — do not panic. Ask kids: "What went wrong? How would we fix it?" That is real science.',
 ]
 
+  // ── Week 13 — Insulation & Igloos ─────────────────────────────────────────
+  {
+    id: 'w13-insulation-igloos',
+    date: '2026-12-03',
+    weekNumber: 13,
+    emoji: '🏔️',
+    title: 'Insulation & Igloos',
+    conceptShort: 'Insulation · Heat Transfer · Conductors vs Insulators · Air Pockets',
+    wowFactor: 'Igloos are made of ice but stay warm inside — because snowflakes are 90% air, and air is a terrible conductor of heat!',
+    kidExplanation:
+      'Insulation is like a cozy winter coat for your food, drinks, or house. It works by SLOWING DOWN how heat moves. Heat always tries to move from warm places to cold places — but insulation acts like a wall that slows that movement way down. The secret? TINY AIR POCKETS. Air is really bad at conducting heat, meaning heat can barely pass through it. Foam cups are full of tiny trapped air bubbles — that\'s why your hot chocolate stays warm and your ice cream stays cold! Snowflakes are made of ice but they\'re also about 90% air pockets. So a wall of snow blocks heat the same way a foam cup does. That\'s the igloo secret: body heat from the people inside gets TRAPPED by the snowy walls, and the freezing outside air can\'t get in!',
+    vocab: [
+      { word: 'Insulation', definition: 'A material that slows down how heat moves from one place to another', color: 'blue' },
+      { word: 'Heat Transfer', definition: 'Heat moving from a warm place to a cold place', color: 'orange' },
+      { word: 'Conductor', definition: 'A material that lets heat pass through it easily (like ceramic or metal)', color: 'red' },
+      { word: 'Insulator', definition: 'A material that blocks heat from passing through (like foam or snow)', color: 'green' },
+      { word: 'Air Pockets', definition: 'Tiny bubbles of trapped air — air is a poor conductor, so air pockets slow heat down', color: 'purple' },
+    ],
+    realWorld: [
+      '🏠 House walls — filled with foam or fiberglass insulation to keep heat inside in winter',
+      '☕ Thermos — vacuum + foam layers trap heat so drinks stay hot for hours',
+      '🧥 Puffy jacket — tiny air pockets trapped between the feathers or fibers keep you warm',
+      '🧊 Foam cooler — air pockets block outside heat from reaching the ice',
+      '🏔️ Igloo — packed snow\'s 90% air pockets insulate against -40°C outside temperatures',
+    ],
+    materials: [
+      '1 ceramic mug',
+      '1 foam/Styrofoam cup',
+      'Ice cubes (6 per cup)',
+      'Space heater (low/gentle setting)',
+      'Timer',
+      'Optional: thermometer probe to measure cup exterior temperatures',
+      'Optional: thermos or puffy jacket to show as insulation examples',
+    ],
+    setupNotes: [
+      'Place both cups at equal distance from the heater before class so the demo is ready to go',
+      'Use equal numbers (or equal mass) of ice cubes in each cup for a fair test',
+      'Set the heater to a gentle/low setting — the goal is a noticeable difference after 10 minutes, not instant melting',
+      'Have students touch the outside of each cup after a few minutes — the ceramic will feel warmer, reinforcing the concept',
+      'Optional: probe the exterior of each cup with a thermometer midway through for a concrete data point',
+    ],
+    sessionPlan: [
+      {
+        time: '0–5 min',
+        phase: 'Hook: The Igloo Mystery',
+        instructions: [
+          'Ask: "Igloos are built from blocks of ICE and SNOW — which are freezing cold. So why are igloos actually warm inside?"',
+          'Let students debate. Write their ideas on the board.',
+          'Ask: "Have you worn a puffy coat? Why does it keep you warm? What about a foam cup?"',
+          'Say: "All of these have something in common. Today we\'re going to discover what it is — and then prove it with an experiment."',
+        ],
+      },
+      {
+        time: '5–12 min',
+        phase: 'What is Insulation?',
+        instructions: [
+          'Explain: "Insulation is like a cozy winter coat — it slows down how heat moves."',
+          '"Heat always tries to move from warm to cold. Insulation acts like a wall that slows that movement."',
+          '"The secret ingredient in most good insulators: TINY AIR POCKETS. Air is really bad at conducting heat."',
+          'Examples: puffy jacket (air pockets between fibers), foam cup (95% air bubbles), snowflakes (ice + 90% air pockets).',
+          'Show or squeeze the foam cup — let students feel how spongy/air-filled it is.',
+        ],
+      },
+      {
+        time: '12–15 min',
+        phase: 'Predictions',
+        instructions: [
+          'Show both cups: ceramic mug vs foam cup.',
+          '"Which cup is better insulation? In which cup will the ice melt faster?"',
+          'Take a class vote — tally on the board. Have 2–3 students explain their reasoning.',
+        ],
+      },
+      {
+        time: '15–25 min',
+        phase: 'The Experiment',
+        instructions: [
+          'Place equal ice in both cups. Turn space heater on gentle heat behind both cups at equal distance.',
+          'Set a timer for 10 minutes.',
+          'While waiting: "Touch the outside of each cup — which feels warmer? What does that tell you?"',
+          'After 10 minutes: compare meltwater. Ceramic will show significantly more melting.',
+        ],
+      },
+      {
+        time: '25–35 min',
+        phase: 'Explain the Results',
+        instructions: [
+          'Write on board: CERAMIC = poor insulator → heat passes through → ice melts fast.',
+          'FOAM = great insulator → air pockets block heat → ice stays frozen longer.',
+          '"Ceramic is a solid, dense material — like stone. Heat moves through dense, solid things easily."',
+          '"Foam is full of tiny trapped air bubbles. Heat can\'t travel well through air."',
+          'Back to the igloo: "Snowflakes = ice + 90% air pockets. Same as foam — the air does the insulating."',
+          '"Can you think of things in your life that use insulation?" (thermos, foam lunchbox, house walls, sleeping bag)',
+        ],
+      },
+      {
+        time: '35–40 min',
+        phase: 'Draw & Share',
+        instructions: [
+          'Students draw both cups with arrows showing which lets heat in.',
+          'Draw an igloo — label where the air pockets are, draw people warm inside.',
+          'Fill in: "Insulation works by _____." / "Igloos stay warm because snowflakes are ___% air pockets."',
+          '2–3 students share their igloo drawing and explanation.',
+        ],
+      },
+    ],
+    discussionQuestions: [
+      {
+        question: 'Why does the foam cup keep ice colder than the ceramic cup?',
+        answer: 'Foam is full of tiny trapped air pockets. Air is a poor conductor of heat, so it blocks the warm air from reaching the ice. Ceramic is denser and lets heat pass through more easily.',
+      },
+      {
+        question: 'How can an igloo made of ice keep people warm inside?',
+        answer: 'Snowflakes are made of ice but are about 90% air pockets. Those trapped air pockets act as insulation — they block the cold outside air from entering and trap the body heat of the people inside.',
+      },
+      {
+        question: 'Can you think of things that use insulation to keep something warm or cold?',
+        answer: 'Thermos, foam cooler, puffy jacket, sleeping bag, house walls (foam/fiberglass insulation), oven mitts, foam coffee cup sleeves.',
+      },
+      {
+        question: 'What would happen if you made the igloo walls thicker?',
+        answer: 'The thicker the wall, the more air pockets between inside and outside, so the better the insulation — heat would transfer even more slowly.',
+      },
+    ],
+    scienceBehindIt:
+      'Heat always moves from warmer areas to cooler areas through three mechanisms: conduction (direct contact), convection (fluid movement), and radiation (electromagnetic waves). Insulation primarily reduces conduction. The key property is thermal conductivity — a measure of how easily heat passes through a material. Air has extremely low thermal conductivity (~0.025 W/m·K), which is why trapping air in a material makes it a good insulator. Ceramic has moderate-to-poor insulation: it allows heat to transfer through its dense molecular structure relatively easily, so the ice absorbs heat faster and melts sooner. Foam (Styrofoam) is ~95% air by volume — the polymer matrix just holds the air pockets in place. Snow has a similar structure: snowflakes are ice crystals with ~90% trapped air, giving compressed snow thermal conductivity closer to foam than to solid ice. Inside a real igloo, body heat from occupants (each person radiates ~100W) is trapped by the insulating walls, maintaining interior temperatures well above freezing even when outside temperatures reach -40°C.',
+    safetyNotes:
+      'Space heater: keep at low/gentle setting and supervise at all times. Do not let students touch the heater. Keep a safe distance (at least 60cm) from the cups. No significant hazards — this is an observation experiment.',
+    referenceVideo: '',
+  },
+
 /**
  * Dashboard card: only show a lab during its week or up to 3 days before.
  * Returns null at all other times so the card doesn't appear permanently.
