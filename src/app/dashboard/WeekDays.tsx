@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { SUBJECT_LABEL, DAY_LABELS } from '@/lib/utils'
 import type { Subject } from '@/lib/db/schema'
 import { cn } from '@/lib/utils'
+import { addDays, formatWeekLabel } from '@/lib/school-week'
 import {
   SubjectIcon, ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, CheckIcon, CalendarIcon, ChartIcon,
 } from '@/components/student/icons'
@@ -17,48 +18,20 @@ interface WeekDay {
 
 interface Props {
   weekDays: WeekDay[]
-  weekStart: string   // YYYY-MM-DD Monday passed from server
+  weekStart: string      // YYYY-MM-DD Monday of the week being shown
+  currentMonday: string  // YYYY-MM-DD Monday of this week, in the school's time zone
+  todayDow: number       // 1=Mon … 7=Sun, today in the school's time zone
   hasContent: boolean
   canEnterResults?: boolean  // false for G1-2 — teacher handles their data
 }
 
-function addDays(dateStr: string, days: number): string {
-  const d = new Date(dateStr + 'T12:00:00') // noon to avoid DST edge cases
-  d.setDate(d.getDate() + days)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
-function getCurrentMondayStr(): string {
-  const today = new Date()
-  const day = today.getDay()
-  const diff = day === 0 ? -6 : 1 - day
-  const monday = new Date(today)
-  monday.setDate(today.getDate() + diff)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${monday.getFullYear()}-${pad(monday.getMonth() + 1)}-${pad(monday.getDate())}`
-}
-
-function formatWeekLabel(mondayStr: string): string {
-  const d = new Date(mondayStr + 'T12:00:00')
-  const friday = new Date(d)
-  friday.setDate(d.getDate() + 4)
-  const month = d.toLocaleDateString('en-US', { month: 'short' })
-  const endMonth = friday.toLocaleDateString('en-US', { month: 'short' })
-  if (month === endMonth) {
-    return `${month} ${d.getDate()}–${friday.getDate()}`
-  }
-  return `${month} ${d.getDate()} – ${endMonth} ${friday.getDate()}`
-}
-
 const SHORT_DAY: Record<number, string> = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri' }
 
-export function WeekDays({ weekDays, weekStart, hasContent, canEnterResults = true }: Props) {
-  // Use browser's local clock — avoids Vercel UTC vs user timezone mismatch
-  const localDow    = new Date().getDay()           // 0=Sun … 6=Sat
-  const todayIndex  = localDow === 0 ? 5 : localDow // clamp Sunday → show Friday
+export function WeekDays({ weekDays, weekStart, currentMonday, todayDow, hasContent, canEnterResults = true }: Props) {
+  // Weekends highlight nothing; the server computes the day in school time so
+  // the first render matches on every device.
+  const todayIndex = todayDow
 
-  const currentMonday = getCurrentMondayStr()
   const isCurrentWeek = weekStart === currentMonday
   const prevWeek = addDays(weekStart, -7)
   const nextWeek = addDays(weekStart, 7)
@@ -78,13 +51,21 @@ export function WeekDays({ weekDays, weekStart, hasContent, canEnterResults = tr
           <span className="block text-sm font-bold text-ink-soft">{isCurrentWeek ? 'This week' : 'Week of'}</span>
           <span className="block whitespace-nowrap text-base font-extrabold text-ink">{formatWeekLabel(weekStart)}</span>
         </p>
-        <Link
-          href={`/dashboard?week=${nextWeek}`}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 text-base font-bold text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink sm:px-3"
-        >
-          <span>Next<span className="hidden sm:inline"> week</span></span>
-          <ChevronRightIcon size={20} />
-        </Link>
+        {/* Students never look ahead: next week opens when it starts. */}
+        {isCurrentWeek ? (
+          <span aria-hidden="true" className="invisible inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap px-2 text-base font-bold sm:px-3">
+            <ChevronLeftIcon size={20} />
+            <span>Last<span className="hidden sm:inline"> week</span></span>
+          </span>
+        ) : (
+          <Link
+            href={nextWeek >= currentMonday ? '/dashboard' : `/dashboard?week=${nextWeek}`}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 text-base font-bold text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink sm:px-3"
+          >
+            <span>Next<span className="hidden sm:inline"> week</span></span>
+            <ChevronRightIcon size={20} />
+          </Link>
+        )}
       </nav>
 
       {!hasContent ? (
@@ -159,9 +140,8 @@ export function WeekDays({ weekDays, weekStart, hasContent, canEnterResults = tr
             <ol className="divide-y divide-paper-edge overflow-hidden rounded-2xl border border-paper-edge bg-white/70">
               {weekDays.map(({ dow, subject, dayId, theme }) => {
                 if (!subject) return null
-                const isFutureWeek = weekStart > currentMonday
                 const isToday = isCurrentWeek && dow === todayIndex
-                const isPast  = isCurrentWeek ? (dow < todayIndex) : (isFutureWeek ? false : true)
+                const isPast  = isCurrentWeek ? (dow < todayIndex) : true
                 const isBuild = subject === 'build' && canEnterResults
                 // G1-2 build tile: display-only (teacher records their score)
                 const isG12Build = subject === 'build' && !canEnterResults && !!dayId

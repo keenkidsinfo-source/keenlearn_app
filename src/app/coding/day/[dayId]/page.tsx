@@ -7,6 +7,7 @@ import { curriculum, curriculumDays, curriculumContent, contentItems, codingProj
 import { eq, and, desc } from 'drizzle-orm'
 import { CodingSandbox } from './CodingSandbox'
 import { withCatalogLesson } from '@/lib/coding/games/lesson'
+import { studentCanOpenDay } from '@/lib/classroom-week'
 
 interface Props {
   params: Promise<{ dayId: string }>
@@ -21,6 +22,8 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
 
   const { dayId } = await params
   const { fresh, tutorial } = await searchParams
+  // Students open only weeks that have started (this week or earlier) for their own classroom.
+  if (session.role === 'student' && !(await studentCanOpenDay(session.classroomId, dayId))) redirect('/dashboard')
   // ?tutorial=1 forces the tutorial screen to show — for teacher/admin preview only
   const forceShowTutorial = tutorial === '1'
 

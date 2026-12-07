@@ -7,14 +7,9 @@ import { ScienceLabClient } from './ScienceLabClient'
 import { StudentSidebar } from '@/app/dashboard/StudentSidebar'
 import { getWeekNavFromClassroom } from '@/lib/student-week-nav'
 import { db } from '@/lib/db'
-import { classroomCurriculum, curriculumDays, curriculumContent } from '@/lib/db/schema'
-import { eq, and, lte, desc } from 'drizzle-orm'
-
-function getTodayStr(): string {
-  const d = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
+import { curriculumDays, curriculumContent } from '@/lib/db/schema'
+import { eq, and } from 'drizzle-orm'
+import { getClassroomCalendar, weekFor } from '@/lib/classroom-week'
 
 export default async function ScienceLabPage() {
   const session = await getSession()
@@ -30,24 +25,14 @@ export default async function ScienceLabPage() {
   const lab = getCurrentLab() ?? (nav.weekNumber != null ? getLabByWeek(nav.weekNumber) : null)
   if (!lab) redirect('/dashboard')
 
-  // Content item lookup: use lte+desc same as dashboard — NOT nav.weekNumber which can be stale.
+  // Content item lookup: this calendar week's assignment — NOT nav.weekNumber which can be stale.
   // This ensures saves always go to the classroom's actual current-week content item.
   let contentItemId: string | null = null
   let scienceDayId: string | null = null
   if (session.classroomId) {
     try {
-      const todayStr = getTodayStr()
-
-      // Most recent classroom week whose start ≤ today
-      const [cc] = await db
-        .select({ curriculumId: classroomCurriculum.curriculumId })
-        .from(classroomCurriculum)
-        .where(and(
-          eq(classroomCurriculum.classroomId, session.classroomId),
-          lte(classroomCurriculum.weekStartDate, todayStr),
-        ))
-        .orderBy(desc(classroomCurriculum.weekStartDate))
-        .limit(1)
+      // This calendar week's assignment, same rule as the dashboard.
+      const cc = weekFor(await getClassroomCalendar(session.classroomId))
 
       if (cc) {
         const [day] = await db

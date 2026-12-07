@@ -22,9 +22,13 @@ if (host !== 'localhost' && host !== '127.0.0.1') throw new Error(`seed-local re
 const sql = postgres(url, { ssl: false, max: 1, onnotice: () => {} })
 
 const SCHOOLS = [
-  { name: 'Local Mattos (synthetic)', slug: 'local-mattos', coding: 2 },
-  { name: 'Local Sinnott (synthetic)', slug: 'local-sinnott', coding: 1 },
+  { name: 'Local Mattos (synthetic)', slug: 'local-mattos', coding: 2, surname: 'Mattos' },
+  { name: 'Local Sinnott (synthetic)', slug: 'local-sinnott', coding: 1, surname: 'Sinnott' },
+  // Same weeks, all in the past: students only open weeks that have started,
+  // so the play-through tests for Weeks 15–16 run here.
+  { name: 'Local Archive (synthetic)', slug: 'local-archive', coding: 1, surname: 'Archive', past: true },
 ]
+const PAST_START = (i: number) => new Date(Date.UTC(2026, 9, 5 + 7 * i)).toISOString().slice(0, 10) // Oct 5, 12, …
 const WEEKS = [
   { n: 12, start: '2026-11-16' },
   { n: 13, start: '2026-11-30' },
@@ -66,7 +70,7 @@ async function main() {
         VALUES (${school.id}, ${`${s.name.split(' (')[0]} ${band.toUpperCase()}`}, ${band === 'g1-2' ? '1' : '3'}, ${band}, ${code}) RETURNING id`
       classroomIds[`${s.slug}:${band}`] = cr.id
       for (const first of ['Ada', 'Ben']) {
-        const last = `Synth${s.slug === 'local-mattos' ? 'Mattos' : 'Sinnott'}${band === 'g1-2' ? 'Junior' : 'Senior'}`
+        const last = `Synth${s.surname}${band === 'g1-2' ? 'Junior' : 'Senior'}`
         const p = pin()
         await sql`INSERT INTO users (school_id, classroom_id, name, display_name, role, pin)
           VALUES (${school.id}, ${cr.id}, ${`${first} ${last}`}, ${first}, 'student', ${p})`
@@ -105,8 +109,10 @@ async function main() {
         if (subject === 'coding') codingIds[`${band}:${w.n}`] = cc.id
       }
       for (const s of SCHOOLS) {
+        // Production: Week 14 starts on each cohort's coding day (Mon Dec 7 / Tue Dec 8).
+        const start = s.past ? PAST_START(WEEKS.indexOf(w)) : w.n === 14 ? (s.coding === 2 ? '2026-12-08' : '2026-12-07') : w.start
         await sql`INSERT INTO classroom_curriculum (classroom_id, curriculum_id, week_start_date)
-          VALUES (${classroomIds[`${s.slug}:${band}`]}, ${c.id}, ${w.start})`
+          VALUES (${classroomIds[`${s.slug}:${band}`]}, ${c.id}, ${start})`
       }
     }
   }

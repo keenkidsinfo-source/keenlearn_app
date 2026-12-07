@@ -45,7 +45,7 @@ test.describe('Winter games in the real editor', () => {
   for (const game of GAMES) {
     for (const band of ['g1-2', 'g3-4'] as const) {
       test(`${game.slug} ${band}: lesson opens the starter with its assets and Python`, async ({ page }) => {
-        const who = logins()[`local-sinnott:${band}:Ada`]
+        const who = logins()[`local-archive:${band}:Ada`]
         await apiLogin(page, who)
         const starter = page.waitForResponse(r => r.url().includes(game.starterUrl))
         await page.goto(`/coding/day/${await codingDayId(band, WEEK[game.slug])}`)
@@ -67,7 +67,7 @@ test.describe('Winter games in the real editor', () => {
   }
 
   test('G1-2 sees its simpler steps in large type; G3-4 sees challenges marked optional', async ({ page }) => {
-    await apiLogin(page, logins()['local-sinnott:g1-2:Ada'])
+    await apiLogin(page, logins()['local-archive:g1-2:Ada'])
     await page.goto(`/coding/day/${await codingDayId('g1-2', 14)}`)
     await waitForEditor(page)
     const g12 = GAMES[0].bands['g1-2']
@@ -82,7 +82,7 @@ test.describe('Winter games in the real editor', () => {
     expect(py.height).toBeGreaterThanOrEqual(44)
 
     await page.context().clearCookies()
-    await apiLogin(page, logins()['local-sinnott:g3-4:Ada'])
+    await apiLogin(page, logins()['local-archive:g3-4:Ada'])
     await page.goto(`/coding/day/${await codingDayId('g3-4', 14)}`)
     await waitForEditor(page)
     const g34 = GAMES[0].bands['g3-4']
@@ -97,7 +97,7 @@ test.describe('Winter games in the real editor', () => {
   })
 
   test('lantern-lookout G1-2 solution: each glow scores, the flag resets', async ({ page }) => {
-    await apiLogin(page, logins()['local-sinnott:g1-2:Ben'])
+    await apiLogin(page, logins()['local-archive:g1-2:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g1-2', 14)}`)
     await waitForEditor(page)
     await loadSb3(page, 'tests/fixtures/coding-games/lantern-lookout-g12-solution.sb3')
@@ -116,7 +116,7 @@ test.describe('Winter games in the real editor', () => {
   })
 
   test('parcel-post G1-2 solution: a right bin scores, a wrong bin does not', async ({ page }) => {
-    await apiLogin(page, logins()['local-sinnott:g1-2:Ben'])
+    await apiLogin(page, logins()['local-archive:g1-2:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g1-2', 15)}`)
     await waitForEditor(page)
     await loadSb3(page, 'tests/fixtures/coding-games/parcel-post-g12-solution.sb3')
@@ -140,7 +140,7 @@ test.describe('Winter games in the real editor', () => {
   })
 
   test('moon-signal G1-2 solution: the Console plays the signal, a clicked beacon blinks', async ({ page }) => {
-    await apiLogin(page, logins()['local-sinnott:g1-2:Ben'])
+    await apiLogin(page, logins()['local-archive:g1-2:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g1-2', 16)}`)
     await waitForEditor(page)
     await loadSb3(page, 'tests/fixtures/coding-games/moon-signal-g12-solution.sb3')
@@ -155,7 +155,7 @@ test.describe('Winter games in the real editor', () => {
   })
 
   test('lantern-lookout solution: five lanterns win, a double-click scores once, flag restarts', async ({ page }) => {
-    await apiLogin(page, logins()['local-sinnott:g3-4:Ben'])
+    await apiLogin(page, logins()['local-archive:g3-4:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g3-4', 14)}`)
     await waitForEditor(page)
     await loadSb3(page, 'tests/fixtures/coding-games/lantern-lookout-solution.sb3')
@@ -181,7 +181,7 @@ test.describe('Winter games in the real editor', () => {
   })
 
   test('parcel-post solution: four right deliveries win, a wrong bin does not score, flag restarts', async ({ page }) => {
-    await apiLogin(page, logins()['local-sinnott:g3-4:Ben'])
+    await apiLogin(page, logins()['local-archive:g3-4:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g3-4', 15)}`)
     await waitForEditor(page)
     await loadSb3(page, 'tests/fixtures/coding-games/parcel-post-solution.sb3')
@@ -209,7 +209,7 @@ test.describe('Winter games in the real editor', () => {
   })
 
   test('moon-signal solution: repeating the signal opens the station, a wrong beacon resets, flag restarts', async ({ page }) => {
-    await apiLogin(page, logins()['local-sinnott:g3-4:Ben'])
+    await apiLogin(page, logins()['local-archive:g3-4:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g3-4', 16)}`)
     await waitForEditor(page)
     await loadSb3(page, 'tests/fixtures/coding-games/moon-signal-solution.sb3')

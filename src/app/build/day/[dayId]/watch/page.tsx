@@ -10,6 +10,7 @@ import { eq } from 'drizzle-orm'
 import Link from 'next/link'
 import { StudentSidebar } from '@/app/dashboard/StudentSidebar'
 import { getWeekNav } from '@/lib/student-week-nav'
+import { studentCanOpenDay } from '@/lib/classroom-week'
 
 interface Props { params: Promise<{ dayId: string }> }
 
@@ -25,6 +26,8 @@ export default async function BuildWatchPage({ params }: Props) {
   }
 
   const { dayId } = await params
+  // Students open only weeks that have started (this week or earlier) for their own classroom.
+  if (session.role === 'student' && !(await studentCanOpenDay(session.classroomId, dayId))) redirect('/dashboard')
 
   const [day] = await db.select().from(curriculumDays).where(eq(curriculumDays.id, dayId)).limit(1)
   if (!day || day.subject !== 'build') notFound()
