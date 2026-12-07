@@ -141,7 +141,7 @@ export default async function TeacherCodingDayPage({ params }: Props) {
                   <div className="px-4 py-4 space-y-3">
                     <p className={sectionTitle}>Challenges: unlock per student below</p>
                     {challenges.map((c, i) => (
-                      <div key={c.id} className="border-l-4 border-amber-500 bg-paper-deep/60 rounded-r-lg px-4 py-3">
+                      <div key={c.id} className="border border-amber-300 bg-amber-50/70 rounded-lg px-4 py-3">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="w-6 h-6 rounded-full bg-amber-400 text-ink font-black text-xs flex items-center justify-center shrink-0">
                             C{i + 1}

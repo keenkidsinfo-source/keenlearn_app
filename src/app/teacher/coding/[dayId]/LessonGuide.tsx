@@ -58,12 +58,12 @@ export function LessonGuide({ game }: { game: GameDefinition }) {
           <p>{game.teacher.cue}</p>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
-          <div className="border-l-4 border-amber-500 pl-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink-soft mb-1">Likely mistake</h3>
+          <div className="rounded-lg border border-amber-300 bg-amber-50/70 px-3 py-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1"><span aria-hidden="true">⚠️ </span>Likely mistake</h3>
             <p>{game.teacher.likelyMistake}</p>
           </div>
-          <div className="border-l-4 border-green-700 pl-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-ink-soft mb-1">Fix</h3>
+          <div className="rounded-lg border border-green-300 bg-green-50/70 px-3 py-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-green-900 mb-1"><span aria-hidden="true">✔ </span>Fix</h3>
             <p>{game.teacher.fix}</p>
           </div>
         </div>
