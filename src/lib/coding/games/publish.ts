@@ -307,3 +307,77 @@ export async function runPublisher(sql: postgres.Sql, { apply, action }: Publish
   }
   return summary
 }
+
+// ── Calendar helpers for the one-time production run ─────────────────────────
+
+/** Read-only view of what each classroom sees: schedule, assigned weeks, and the days of the given weeks. */
+export async function inspectCalendar(sql: postgres.Sql, weeks: number[]) {
+  const classrooms = await sql`
+    SELECT cr.id, cr.name, cr.grade_band, s.name AS school,
+      (SELECT json_agg(json_build_object('dow', ss.day_of_week, 'subject', ss.subject) ORDER BY ss.day_of_week)
+         FROM school_schedule ss WHERE ss.school_id = cr.school_id) AS schedule,
+      (SELECT json_agg(json_build_object('week', c.week_number, 'start', cc.week_start_date::text, 'title', c.title, 'band', c.grade_band) ORDER BY cc.week_start_date)
+         FROM classroom_curriculum cc JOIN curriculum c ON c.id = cc.curriculum_id
+         WHERE cc.classroom_id = cr.id AND cc.week_start_date >= '2026-11-01') AS assigned,
+      (SELECT count(*)::int FROM users u WHERE u.classroom_id = cr.id AND u.role = 'student') AS students
+    FROM classrooms cr LEFT JOIN schools s ON s.id = cr.school_id
+    ORDER BY s.name, cr.name`
+  const days = await sql`
+    SELECT c.grade_band, c.week_number, c.title AS week_title, c.is_active, d.day_of_week AS dow, d.subject, d.theme,
+      (SELECT ci.title FROM curriculum_content x JOIN content_items ci ON ci.id = x.content_item_id
+        WHERE x.curriculum_day_id = d.id ORDER BY x.order_index ASC NULLS LAST LIMIT 1) AS first_item,
+      (SELECT ci.metadata IS NOT NULL FROM curriculum_content x JOIN content_items ci ON ci.id = x.content_item_id
+        WHERE x.curriculum_day_id = d.id ORDER BY x.order_index ASC NULLS LAST LIMIT 1) AS has_meta
+    FROM curriculum c JOIN curriculum_days d ON d.curriculum_id = c.id
+    WHERE c.week_number IN ${sql(weeks)}
+    ORDER BY c.grade_band, c.week_number, d.day_of_week, d.subject`
+  return { classrooms, days }
+}
+
+export interface AssignReport {
+  mode: 'apply' | 'dry-run'
+  week: number
+  start: string
+  assigned: { classroom: string; band: string; start: string }[]
+  skipped: { classroom: string; reason: string }[]
+}
+
+/**
+ * Assign a missing teaching week to classrooms, only where the calendar has a
+ * hole for it: the classroom has week+1 assigned, lacks `week`, and `start`
+ * falls strictly after its previous assignment and before week+1's start.
+ * Never moves or removes an existing assignment.
+ */
+export async function assignMissingWeek(sql: postgres.Sql, { week, start, apply }: { week: number; start: string; apply: boolean }): Promise<AssignReport> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new Error('start must be YYYY-MM-DD')
+  const report: AssignReport = { mode: apply ? 'apply' : 'dry-run', week, start, assigned: [], skipped: [] }
+  try {
+    await sql.begin(async tx => {
+      await tx`SELECT pg_advisory_xact_lock(hashtext(${LOCK_KEY}))`
+      const rooms = await tx`
+        SELECT cr.id, cr.name, cr.grade_band FROM classrooms cr
+        WHERE EXISTS (SELECT 1 FROM classroom_curriculum cc JOIN curriculum c ON c.id = cc.curriculum_id
+                      WHERE cc.classroom_id = cr.id AND c.week_number = ${week + 1})`
+      for (const r of rooms) {
+        const has = await tx`SELECT 1 FROM classroom_curriculum cc JOIN curriculum c ON c.id = cc.curriculum_id
+                             WHERE cc.classroom_id = ${r.id} AND c.week_number = ${week}`
+        if (has.length) { report.skipped.push({ classroom: r.name, reason: `already has week ${week}` }); continue }
+        const [next] = await tx`SELECT min(cc.week_start_date)::text AS d FROM classroom_curriculum cc JOIN curriculum c ON c.id = cc.curriculum_id
+                                WHERE cc.classroom_id = ${r.id} AND c.week_number = ${week + 1}`
+        const [prev] = await tx`SELECT max(cc.week_start_date)::text AS d FROM classroom_curriculum cc
+                                WHERE cc.classroom_id = ${r.id} AND cc.week_start_date < ${next.d}`
+        if (!(start < next.d) || (prev?.d && !(start > prev.d))) {
+          report.skipped.push({ classroom: r.name, reason: `start ${start} not between ${prev?.d ?? '—'} and ${next.d}` }); continue
+        }
+        const cur = await tx`SELECT id FROM curriculum WHERE week_number = ${week} AND grade_band = ${r.grade_band} AND is_active = true ORDER BY created_at LIMIT 2`
+        if (cur.length !== 1) { report.skipped.push({ classroom: r.name, reason: `${cur.length} active week ${week} curricula for ${r.grade_band}` }); continue }
+        await tx`INSERT INTO classroom_curriculum (classroom_id, curriculum_id, week_start_date) VALUES (${r.id}, ${cur[0].id}, ${start})`
+        report.assigned.push({ classroom: r.name, band: r.grade_band, start })
+      }
+      if (!apply) throw new DryRunRollback()
+    })
+  } catch (e) {
+    if (!(e instanceof DryRunRollback)) throw e
+  }
+  return report
+}
