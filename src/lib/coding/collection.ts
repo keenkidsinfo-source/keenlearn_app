@@ -140,6 +140,9 @@ export async function getCodingCollection({ studentId, classroomId, gradeBand, t
     ))
     .orderBy(asc(classroomCurriculum.weekStartDate))
 
+  // A classroom with no assigned weeks sees no lessons here either (enrollment visibility).
+  if (assigned.length === 0) return { primary: null, entries: [] }
+
   // 2. Published games for this grade band in weeks not assigned to this classroom yet.
   const assignedDayIds = new Set(assigned.map(r => r.dayId))
   const published = await db
