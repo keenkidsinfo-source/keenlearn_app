@@ -19,6 +19,11 @@ import { TeacherSidebar, type ActivitySubject } from './TeacherSidebar'
 import { WeekOverrideControl } from './WeekOverrideControl'
 import { getMondayStr, addDays, formatWeekLabel, summarizeClassProgress } from '@/lib/teacher-dashboard'
 
+const SUBJECT_MARKER: Record<string, string> = {
+  build: 'bg-build', coding: 'bg-coding', science: 'bg-science',
+  public_speaking: 'bg-arts', free_build: 'bg-reading',
+}
+
 const AVATARS = ['🦊','🐼','🦁','🐸','🦋','🐬','🦄','🐉']
 
 export default async function TeacherDashboardPage({
@@ -212,51 +217,51 @@ export default async function TeacherDashboardPage({
   const buildDay        = weekSubjects.find(ws => ws.subject === 'build')
 
 
+  const weekHref = (w: string) =>
+    `/teacher?week=${w}${qClassroomId ? `&classroomId=${qClassroomId}` : ''}`
+  const iconLink = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-paper-edge bg-paper text-ink-soft hover:bg-paper-deep hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent'
+  const topLink = 'rounded-md px-2 py-1 text-sm font-semibold text-ink-soft hover:text-ink hover:bg-paper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent'
+  const panel = 'rounded-xl border border-paper-edge bg-white/60 p-4 sm:p-5'
+  const panelTitle = 'font-display text-xl font-semibold text-ink'
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-paper text-ink font-sans">
       {/* Header */}
-      <header className="bg-keen-700 text-white px-6 py-4 flex-shrink-0">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-black">
-              {isAdmin ? '🛡️ Admin · Teacher View' : 'KeenKids Teacher'}
-            </h1>
-            <p className="text-keen-200 text-sm mt-0.5">
-              {school?.name ?? ''}{classroom ? ` · ${classroom.name}` : ''}
+      <header className="bg-paper border-b border-paper-edge px-4 sm:px-6 py-3 flex-shrink-0">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-faint truncate">
+              {isAdmin ? 'Admin view' : 'KeenKids Teacher'}{school?.name ? ` · ${school.name}` : ''}
             </p>
+            <h1 className="font-display text-2xl font-semibold leading-tight text-ink truncate">
+              {classroom?.name ?? (isAdmin ? 'Pick a classroom' : 'No classroom yet')}
+            </h1>
           </div>
-          <div className="flex items-center gap-3">
-            {isAdmin && (
-              <Link href="/admin" className="bg-white/20 hover:bg-white/30 text-white font-bold px-4 py-2 rounded-xl text-sm transition-all">
-                ← Admin
-              </Link>
-            )}
-            <Link href="/account/password" className="text-keen-200 hover:text-white text-sm font-semibold">
-              🔑 Password
-            </Link>
+          <div className="flex items-center gap-1 shrink-0">
+            {isAdmin && <Link href="/admin" className={topLink}>← Admin</Link>}
+            <Link href="/account/password" className={topLink}>Password</Link>
             <form action="/api/v1/auth/logout" method="POST">
-              <button type="submit" className="text-keen-200 hover:text-white text-sm font-semibold">Sign out</button>
+              <button type="submit" className={topLink}>Sign out</button>
             </form>
           </div>
         </div>
       </header>
 
-      {/* Teacher grade-band switcher — only shown when teacher has multiple classrooms */}
+      {/* Class switcher: only when the teacher has several classrooms */}
       {!isAdmin && teacherClassrooms.length > 1 && (
-        <div className="bg-keen-50 border-b border-keen-200 px-6 py-3 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <span className="text-keen-700 text-xs font-bold uppercase tracking-wide">Grade:</span>
+        <nav aria-label="Classes" className="bg-paper-deep border-b border-paper-edge px-4 sm:px-6 py-2 flex-shrink-0 overflow-x-auto">
+          <div className="inline-flex gap-1 rounded-lg border border-paper-edge bg-paper p-1">
             {teacherClassrooms.map(c => {
               const gradeLabel = c.gradeBand === 'g1-2' ? 'Gr 1–2' : 'Gr 3–4'
               const label = c.schoolName ? `${c.schoolName} ${gradeLabel}` : gradeLabel
+              const current = classroom?.id === c.id
               return (
                 <Link
                   key={c.id}
                   href={`/teacher?classroomId=${c.id}`}
-                  className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all ${
-                    (classroom?.id === c.id)
-                      ? 'bg-keen-700 text-white'
-                      : 'bg-white border border-keen-200 text-keen-700 hover:border-keen-400'
+                  aria-current={current ? 'page' : undefined}
+                  className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                    current ? 'bg-accent text-white' : 'text-ink-soft hover:bg-paper-deep hover:text-ink'
                   }`}
                 >
                   {label}
@@ -264,28 +269,29 @@ export default async function TeacherDashboardPage({
               )
             })}
           </div>
-        </div>
+        </nav>
       )}
 
-      {/* Admin classroom picker — prominent banner */}
+      {/* Admin classroom picker */}
       {isAdmin && (
-        <div className="bg-yellow-50 border-b-2 border-yellow-200 px-6 py-4 flex-shrink-0">
-          <p className="text-yellow-800 text-xs font-bold uppercase tracking-wide mb-2">🛡️ Admin — Select a classroom to view</p>
-          <form method="GET" action="/teacher" className="flex items-center gap-3">
+        <div className="bg-paper-deep border-b border-paper-edge px-4 sm:px-6 py-3 flex-shrink-0">
+          <form method="GET" action="/teacher" className="flex items-center gap-3 max-w-3xl">
+            <label htmlFor="admin-classroom" className="text-sm font-bold text-ink-soft whitespace-nowrap">Classroom</label>
             <select
+              id="admin-classroom"
               name="classroomId"
               defaultValue={qClassroomId ?? ''}
-              className="flex-1 bg-white border-2 border-yellow-300 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 focus:outline-none focus:border-yellow-500"
+              className="flex-1 min-w-0 bg-paper border border-paper-edge rounded-lg px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <option value="">— Pick a classroom —</option>
+              <option value="">Pick a classroom</option>
               {allClassrooms.map(c => (
                 <option key={c.id} value={c.id}>
                   {c.schoolName ? `${c.schoolName} — ` : ''}{c.name} (Grade {c.gradeLevel})
                 </option>
               ))}
             </select>
-            <button type="submit" className="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-black px-6 py-2.5 rounded-xl text-sm transition-all active:scale-95">
-              Load →
+            <button type="submit" className="bg-accent hover:bg-accent-dark text-white font-bold px-4 py-2 rounded-lg text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              Load
             </button>
           </form>
         </div>
@@ -301,86 +307,82 @@ export default async function TeacherDashboardPage({
           email={session.email}
           scienceWeek={Math.max(1, Math.round((new Date(mondayStr).getTime() - new Date(PROGRAM_START).getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1)}
         />
-        <main className="flex-1 bg-gray-50 px-5 py-5 space-y-5 overflow-y-auto">
+        <main className="flex-1 min-w-0 px-3 sm:px-6 py-5 sm:py-6">
+        <div className="mx-auto max-w-4xl space-y-6">
 
-        {/* ── Access Code ── */}
-        <div className="bg-white rounded-2xl shadow-sm border-2 border-keen-100 p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-keen-600 uppercase tracking-widest mb-1">Class Access Code</p>
-            <p className="text-5xl font-black text-keen-800 tracking-[0.2em]">{classroom?.accessCode ?? '—'}</p>
-            <p className="text-xs text-gray-400 mt-1">Students enter this code on the login screen</p>
+        {/* ── Access code + preview week ── */}
+        <section aria-label="Class access" className="flex flex-wrap items-stretch gap-4">
+          <div className="rounded-xl border border-paper-edge bg-paper-deep px-5 py-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">Class access code</p>
+            <p className="font-display text-4xl font-bold leading-tight tracking-[0.14em] text-ink tabular-nums">
+              {classroom?.accessCode ?? '—'}
+            </p>
+            <p className="text-xs text-ink-faint">Students enter this on the login screen</p>
           </div>
-          <div className="text-5xl">🔑</div>
-        </div>
-
-        {/* ── Week Preview Override ── */}
-        {classroom && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-3 flex items-center justify-between">
-            <WeekOverrideControl
-              classroomId={classroom.id}
-              currentActiveWeek={(classroom as any).activeWeek ?? null}
-              assignedWeeks={assignedWeeks}
-            />
-            <p className="text-xs text-amber-600 hidden sm:block">Set to <strong>Auto</strong> before class starts</p>
-          </div>
-        )}
+          {classroom && (
+            <div className="flex-1 min-w-[16rem] rounded-xl border border-paper-edge px-5 py-3 flex flex-col justify-center gap-1">
+              <WeekOverrideControl
+                classroomId={classroom.id}
+                currentActiveWeek={(classroom as any).activeWeek ?? null}
+                assignedWeeks={assignedWeeks}
+              />
+              <p className="text-xs text-ink-faint">Set to Auto before class starts.</p>
+            </div>
+          )}
+        </section>
 
         {/* ── This Week ── */}
-        <div className="bg-white rounded-2xl shadow-sm p-5">
-          <div className="flex items-center justify-between mb-3">
+        <section className={panel}>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-3">
               {isPrevDisabled ? (
-                <span className="text-gray-200 font-bold text-lg px-1 cursor-not-allowed">←</span>
+                <span aria-hidden="true" className={`${iconLink} opacity-40 cursor-not-allowed`}>←</span>
               ) : (
-                <Link
-                  href={`/teacher?week=${prevWeek}${qClassroomId ? `&classroomId=${qClassroomId}` : ''}`}
-                  className="text-gray-400 hover:text-keen-600 font-bold text-lg px-1"
-                >←</Link>
+                <Link href={weekHref(prevWeek)} aria-label="Previous week" className={iconLink}>←</Link>
               )}
-              <div>
-                <h2 className="text-lg font-bold text-gray-800 leading-none">
-                  {isCurrentWeek ? 'This Week' : 'Week of'}
-                </h2>
-                <p className="text-xs text-gray-400">{formatWeekLabel(mondayStr)}</p>
+              <div className="min-w-[8rem]">
+                <h2 className={`${panelTitle} leading-none`}>{isCurrentWeek ? 'This week' : 'Week of'}</h2>
+                <p className="text-xs text-ink-faint mt-1">{formatWeekLabel(mondayStr)}</p>
               </div>
-              <Link
-                href={`/teacher?week=${nextWeek}${qClassroomId ? `&classroomId=${qClassroomId}` : ''}`}
-                className="text-gray-400 hover:text-keen-600 font-bold text-lg px-1"
-              >→</Link>
+              <Link href={weekHref(nextWeek)} aria-label="Next week" className={iconLink}>→</Link>
             </div>
-            <Link href="/teacher/curriculum" className="bg-keen-600 hover:bg-keen-500 text-white font-bold px-4 py-1.5 rounded-xl text-sm transition-all">
-              📚 {thisWeek ? 'Change Curriculum' : 'Assign Curriculum'}
+            <Link href="/teacher/curriculum" className="rounded-lg border border-accent px-3 py-1.5 text-sm font-bold text-accent-dark hover:bg-accent-tint transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              {thisWeek ? 'Change curriculum' : 'Assign curriculum'}
             </Link>
           </div>
           {isBeforeStart ? (
-            <div className="text-center py-6 text-gray-400">
-              <p className="text-2xl mb-2">📅</p>
-              <p className="font-semibold text-gray-500">Program starts Aug 31</p>
+            <div className="py-6 text-center text-ink-soft">
+              <p className="font-semibold">Program starts Aug 31</p>
               <p className="text-sm mt-1">No activities before the first week.</p>
             </div>
           ) : thisWeek ? (
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">{thisWeek.weekTitle}</p>
-              {weekSubjects.filter(ws => ws.subject !== 'math').map(ws => {
-                const emoji = SUBJECT_EMOJI[ws.subject as Subject]
-                const label = SUBJECT_LABEL[ws.subject as Subject]
-                let href = '/teacher'
-                if (ws.subject === 'build') href = `/build/day/${ws.dayId}`
-                else if (ws.subject === 'coding') href = `/teacher/coding/${ws.dayId}`
-                else if (ws.subject === 'public_speaking' && speakingDay) href = `/teacher/speaking/${speakingDay.dayId}${isAdmin && qClassroomId ? `?classroomId=${qClassroomId}` : ''}`
-                else if (ws.subject === 'science') href = '/teacher/science'
-                return (
-                  <Link key={ws.contentItemId} href={href}
-                    className="flex items-center gap-3 bg-keen-50 hover:bg-keen-100 border border-keen-100 rounded-xl px-4 py-3 transition-all group">
-                    <span className="text-2xl">{emoji}</span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[11px] font-bold text-keen-500 uppercase tracking-wide">{label}</p>
-                      <p className="font-black text-gray-800 text-sm truncate">{ws.title}</p>
-                    </div>
-                    <span className="text-keen-400 group-hover:text-keen-600 font-bold text-lg">→</span>
-                  </Link>
-                )
-              })}
+            <div>
+              <p className="text-sm font-bold text-ink-soft mb-2">{thisWeek.weekTitle}</p>
+              <ul className="divide-y divide-paper-edge border-y border-paper-edge">
+                {weekSubjects.filter(ws => ws.subject !== 'math').map(ws => {
+                  const emoji = SUBJECT_EMOJI[ws.subject as Subject]
+                  const label = SUBJECT_LABEL[ws.subject as Subject]
+                  let href = '/teacher'
+                  if (ws.subject === 'build') href = `/build/day/${ws.dayId}`
+                  else if (ws.subject === 'coding') href = `/teacher/coding/${ws.dayId}`
+                  else if (ws.subject === 'public_speaking' && speakingDay) href = `/teacher/speaking/${speakingDay.dayId}${isAdmin && qClassroomId ? `?classroomId=${qClassroomId}` : ''}`
+                  else if (ws.subject === 'science') href = '/teacher/science'
+                  return (
+                    <li key={ws.contentItemId}>
+                      <Link href={href}
+                        className="group flex items-center gap-3 py-3 pr-2 hover:bg-paper-deep/60 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+                        <span aria-hidden="true" className={`self-stretch w-1 rounded-full ${SUBJECT_MARKER[ws.subject] ?? 'bg-paper-edge'}`} />
+                        <span aria-hidden="true" className="text-lg w-6 text-center">{emoji}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">{label}</p>
+                          <p className="font-bold text-ink truncate">{ws.title}</p>
+                        </div>
+                        <span aria-hidden="true" className="text-ink-faint group-hover:text-accent font-bold">→</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
               <SendReportButton
                 weekStartDate={mondayStr}
                 weekTitle={thisWeek.weekTitle}
@@ -389,29 +391,28 @@ export default async function TeacherDashboardPage({
               />
             </div>
           ) : (
-            <div className="text-center py-6 text-gray-400">
+            <div className="py-6 text-center text-ink-soft">
               <p className="mb-2">No curriculum assigned for this week yet.</p>
-              <Link href="/teacher/curriculum" className="text-keen-600 font-bold hover:underline">Assign now →</Link>
+              <Link href="/teacher/curriculum" className="text-accent-dark font-bold underline underline-offset-2">Assign now →</Link>
             </div>
           )}
-        </div>
+        </section>
 
         {/* ── Student Progress ── */}
-        <div className="bg-white rounded-2xl shadow-sm p-5">
-          <h2 className="text-lg font-bold text-gray-800 mb-4">
-            This Week&apos;s Progress
+        <section className={panel}>
+          <h2 className={`${panelTitle} mb-4`}>
+            This week&apos;s progress
             {totalThisWeek > 0 && (
-              <span className="ml-2 text-sm font-normal text-gray-400">({totalThisWeek} {totalThisWeek === 1 ? 'activity' : 'activities'})</span>
+              <span className="ml-2 text-sm font-sans font-semibold text-ink-faint">{totalThisWeek} {totalThisWeek === 1 ? 'activity' : 'activities'}</span>
             )}
           </h2>
 
           {students.length === 0 ? (
-            <p className="text-gray-400 text-center py-4 text-sm">No students yet.</p>
+            <p className="text-ink-soft py-4 text-sm">No students yet.</p>
           ) : !thisWeek ? (
-            <p className="text-gray-400 text-center py-4 text-sm">Assign a curriculum week to see progress.</p>
+            <p className="text-ink-soft py-4 text-sm">Assign a curriculum week to see progress.</p>
           ) : (
             <>
-              {/* Class summary strip */}
               {totalThisWeek > 0 && (() => {
                 const { allDone, inProgress, notStarted, classPct } = summarizeClassProgress(
                   students.map(s => {
@@ -423,138 +424,119 @@ export default async function TeacherDashboardPage({
                 )
 
                 return (
-                  <div className="bg-gray-50 rounded-xl p-3 mb-4 flex items-center gap-4 flex-wrap">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">Class completion</span>
-                        <span className="text-sm font-black text-keen-700">{classPct}%</span>
-                      </div>
-                      <div className="h-2.5 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-2.5 bg-keen-500 rounded-full transition-all"
-                          style={{ width: `${classPct}%` }}
-                        />
-                      </div>
+                  <div className="mb-4">
+                    <div className="flex items-baseline justify-between mb-1.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Class completion</span>
+                      <span className="font-display text-2xl font-bold text-ink tabular-nums">{classPct}%</span>
                     </div>
-                    <div className="flex gap-3 text-xs shrink-0">
-                      <span className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-green-500 inline-block" />
-                        <span className="font-bold text-green-700">{allDone}</span>
-                        <span className="text-gray-400">done</span>
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-yellow-400 inline-block" />
-                        <span className="font-bold text-yellow-700">{inProgress}</span>
-                        <span className="text-gray-400">going</span>
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-gray-300 inline-block" />
-                        <span className="font-bold text-gray-500">{notStarted}</span>
-                        <span className="text-gray-400">not yet</span>
-                      </span>
+                    <div className="h-2 bg-paper-edge rounded-full overflow-hidden" role="progressbar" aria-valuenow={classPct} aria-valuemin={0} aria-valuemax={100} aria-label="Class completion">
+                      <div className="h-2 bg-accent rounded-full transition-all" style={{ width: `${classPct}%` }} />
                     </div>
+                    <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                      <div className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-green-700" /><dd className="font-bold text-ink tabular-nums">{allDone}</dd><dt className="text-ink-soft">done</dt></div>
+                      <div className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-amber-500" /><dd className="font-bold text-ink tabular-nums">{inProgress}</dd><dt className="text-ink-soft">in progress</dt></div>
+                      <div className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-full border-2 border-ink-faint" /><dd className="font-bold text-ink tabular-nums">{notStarted}</dd><dt className="text-ink-soft">not yet</dt></div>
+                    </dl>
                   </div>
                 )
               })()}
 
-              {/* Subject header row — exclude math and coding */}
-              {weekSubjects.length > 0 && (
-                <div className="flex items-center gap-2 mb-2 pl-[52px]">
-                  {weekSubjects.filter(ws => ws.subject !== 'math').map(ws => (
-                    <div key={ws.contentItemId} className="w-9 text-center" title={SUBJECT_LABEL[ws.subject as Subject]}>
-                      <span className="text-xl">{SUBJECT_EMOJI[ws.subject as Subject]}</span>
-                    </div>
-                  ))}
-                  <div className="ml-auto text-xs text-gray-400 font-semibold pr-1">Done</div>
-                </div>
-              )}
-
-              <div className="flex flex-col gap-2">
-                {students.map(student => {
-                  const completedIds   = sessionMap.get(student.id) ?? new Set<string>()
-                  const inProgressIds  = inProgressMap.get(student.id) ?? new Set<string>()
-                  const doneCount      = completedIds.size
-                  const pct            = totalThisWeek > 0 ? Math.round((doneCount / totalThisWeek) * 100) : 0
-                  const neverLoggedIn  = !student.lastActiveAt
-                  const isAllDone      = doneCount >= totalThisWeek && totalThisWeek > 0
-
-                  const daysAgo = student.lastActiveAt
-                    ? Math.floor((Date.now() - new Date(student.lastActiveAt).getTime()) / 86400000)
-                    : null
-
-                  return (
-                    <div
-                      key={student.id}
-                      className={`flex items-center gap-3 p-3 rounded-xl transition-colors
-                        ${isAllDone ? 'bg-green-50 border border-green-100' :
-                          neverLoggedIn ? 'bg-red-50 border border-red-100' :
-                          'bg-gray-50'}`}
-                    >
-                      {/* Avatar */}
-                      <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xl flex-shrink-0
-                        ${isAllDone ? 'bg-green-100' : neverLoggedIn ? 'bg-red-100' : 'bg-keen-100'}`}>
-                        {AVATARS[((student.avatarId ?? 1) - 1) % 8]}
+              <div className="border-t border-paper-edge">
+                {weekSubjects.length > 0 && (
+                  <div className="flex items-center gap-2 py-2 pl-[3.25rem] text-ink-soft">
+                    {weekSubjects.filter(ws => ws.subject !== 'math').map(ws => (
+                      <div key={ws.contentItemId} className="w-9 text-center" title={SUBJECT_LABEL[ws.subject as Subject]}>
+                        <span aria-hidden="true" className="text-base">{SUBJECT_EMOJI[ws.subject as Subject]}</span>
+                        <span className="sr-only">{SUBJECT_LABEL[ws.subject as Subject]}</span>
                       </div>
+                    ))}
+                    <div className="ml-auto text-xs font-bold uppercase tracking-wider pr-1">Done</div>
+                  </div>
+                )}
 
-                      {/* Name + activity dots */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <p className="font-bold text-gray-800 text-sm truncate">{student.displayName ?? student.name}</p>
-                          {isAllDone      && <span className="text-xs text-green-600 font-bold shrink-0">🌟 All done!</span>}
-                          {!isAllDone && daysAgo === 0 && <span className="text-xs text-keen-600 font-bold shrink-0">Active today</span>}
-                          {!isAllDone && daysAgo === 1 && <span className="text-xs text-gray-400 shrink-0">Yesterday</span>}
-                          {!isAllDone && daysAgo !== null && daysAgo > 1 && <span className="text-xs text-orange-500 font-bold shrink-0">{daysAgo}d ago</span>}
-                          {neverLoggedIn  && <span className="text-xs text-red-500 font-bold shrink-0">⚠ Never logged in</span>}
+                <ul className="divide-y divide-paper-edge border-t border-paper-edge">
+                  {students.map(student => {
+                    const completedIds   = sessionMap.get(student.id) ?? new Set<string>()
+                    const inProgressIds  = inProgressMap.get(student.id) ?? new Set<string>()
+                    const doneCount      = completedIds.size
+                    const pct            = totalThisWeek > 0 ? Math.round((doneCount / totalThisWeek) * 100) : 0
+                    const neverLoggedIn  = !student.lastActiveAt
+                    const isAllDone      = doneCount >= totalThisWeek && totalThisWeek > 0
+
+                    const daysAgo = student.lastActiveAt
+                      ? Math.floor((Date.now() - new Date(student.lastActiveAt).getTime()) / 86400000)
+                      : null
+
+                    return (
+                      <li key={student.id} className="flex items-center gap-3 py-2.5">
+                        <div aria-hidden="true" className="w-9 h-9 rounded-full flex items-center justify-center text-xl flex-shrink-0 bg-paper-deep">
+                          {AVATARS[((student.avatarId ?? 1) - 1) % 8]}
                         </div>
-                        {weekSubjects.length > 0 ? (
-                          <div className="flex items-center gap-2">
-                            {weekSubjects.filter(ws => ws.subject !== 'math').map(ws => {
-                              const done  = completedIds.has(ws.contentItemId)
-                              const going = inProgressIds.has(ws.contentItemId)
-                              return (
-                                <div
-                                  key={ws.contentItemId}
-                                  className="w-9 h-6 rounded-lg flex items-center justify-center text-sm"
-                                  title={`${SUBJECT_LABEL[ws.subject as Subject]}: ${done ? 'Done' : going ? 'In Progress' : 'Not started'}`}
-                                >
-                                  {done ? '✅' : going ? '🟡' : '⬜'}
-                                </div>
-                              )
-                            })}
-                          </div>
-                        ) : (
-                          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                            <div className="h-2 bg-keen-500 rounded-full" style={{ width: `${pct}%` }} />
-                          </div>
-                        )}
-                      </div>
 
-                      {/* Count */}
-                      <div className="text-right flex-shrink-0 w-10">
-                        <span className={`text-sm font-black ${isAllDone ? 'text-green-600' : 'text-gray-500'}`}>
-                          {doneCount}/{totalThisWeek || '?'}
-                        </span>
-                      </div>
-                    </div>
-                  )
-                })}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-x-2 mb-1">
+                            <p className="font-bold text-ink text-sm truncate">{student.displayName ?? student.name}</p>
+                            {isAllDone      && <span className="text-xs text-green-800 font-bold shrink-0">All done</span>}
+                            {!isAllDone && daysAgo === 0 && <span className="text-xs text-accent-dark font-bold shrink-0">Active today</span>}
+                            {!isAllDone && daysAgo === 1 && <span className="text-xs text-ink-soft shrink-0">Yesterday</span>}
+                            {!isAllDone && daysAgo !== null && daysAgo > 1 && <span className="text-xs text-orange-800 font-bold shrink-0">{daysAgo}d ago</span>}
+                            {neverLoggedIn  && <span className="text-xs text-red-800 font-bold shrink-0">Never logged in</span>}
+                          </div>
+                          {weekSubjects.length > 0 ? (
+                            <div className="flex items-center gap-2">
+                              {weekSubjects.filter(ws => ws.subject !== 'math').map(ws => {
+                                const done  = completedIds.has(ws.contentItemId)
+                                const going = inProgressIds.has(ws.contentItemId)
+                                const status = done ? 'Done' : going ? 'In progress' : 'Not started'
+                                return (
+                                  <div key={ws.contentItemId} className="w-9 flex items-center justify-center" title={`${SUBJECT_LABEL[ws.subject as Subject]}: ${status}`}>
+                                    <span
+                                      aria-hidden="true"
+                                      className={`h-5 w-5 rounded-full flex items-center justify-center text-[11px] font-black leading-none ${
+                                        done ? 'bg-green-700 text-white'
+                                        : going ? 'bg-amber-400 text-ink'
+                                        : 'border-2 border-ink-faint text-transparent'
+                                      }`}
+                                    >
+                                      {done ? '✓' : going ? '…' : '·'}
+                                    </span>
+                                    <span className="sr-only">{`${SUBJECT_LABEL[ws.subject as Subject]}: ${status}`}</span>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          ) : (
+                            <div className="h-2 bg-paper-edge rounded-full overflow-hidden">
+                              <div className="h-2 bg-accent rounded-full" style={{ width: `${pct}%` }} />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="text-right flex-shrink-0 w-10">
+                          <span className={`text-sm font-black tabular-nums ${isAllDone ? 'text-green-800' : 'text-ink-soft'}`}>
+                            {doneCount}/{totalThisWeek || '?'}
+                          </span>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
               </div>
 
-              {/* Legend */}
-              <div className="flex gap-4 mt-3 text-xs text-gray-400">
-                <span>✅ Completed</span>
-                <span>🟡 In progress</span>
-                <span>⬜ Not started</span>
-              </div>
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3.5 w-3.5 rounded-full bg-green-700 text-white text-[9px] font-black flex items-center justify-center">✓</span>Completed</span>
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3.5 w-3.5 rounded-full bg-amber-400" />In progress</span>
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border-2 border-ink-faint" />Not started</span>
+              </p>
             </>
           )}
-        </div>
+        </section>
 
         {/* ── Manage Students ── */}
-        <div id="students" className="bg-white rounded-2xl shadow-sm p-5">
-          <h2 className="text-lg font-bold text-gray-800 mb-4">
+        <section id="students" className={`${panel} scroll-mt-4`}>
+          <h2 className={`${panelTitle} mb-4`}>
             Students
-            <span className="ml-2 text-sm font-normal text-gray-400">({students.length})</span>
+            <span className="ml-2 text-sm font-sans font-semibold text-ink-faint">{students.length}</span>
           </h2>
           <StudentManager
             key={classroom?.id}
@@ -571,8 +553,9 @@ export default async function TeacherDashboardPage({
             }))}
           />
           <CoTeacherPanel />
-        </div>
+        </section>
 
+        </div>
         </main>
       </div>
     </div>

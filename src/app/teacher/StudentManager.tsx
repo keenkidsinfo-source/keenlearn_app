@@ -234,32 +234,32 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
       {/* Student list */}
       <div className="flex flex-col gap-2">
         {students.length === 0 && (
-          <p className="text-gray-400 text-center py-4 text-sm">No students yet. Add one below!</p>
+          <p className="text-ink-faint text-center py-4 text-sm">No students yet. Add one below!</p>
         )}
         {students.map(student => (
-          <div key={student.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+          <div key={student.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 p-3 bg-paper-deep rounded-xl">
             <span className="text-2xl w-9 text-center flex-shrink-0">
               {AVATARS[((student.avatarId ?? 1) - 1) % 8]}
             </span>
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-gray-800 truncate">{student.displayName ?? student.name}</p>
+            <div className="flex-1 min-w-[9rem]">
+              <p className="font-bold text-ink truncate">{student.displayName ?? student.name}</p>
               <div className="flex items-center gap-2 flex-wrap">
                 {student.pin
-                  ? <p className="text-xs text-gray-500 font-mono">PIN: {student.pin}</p>
-                  : <p className="text-xs text-orange-400">No PIN set</p>}
+                  ? <p className="text-xs text-ink-soft font-mono">PIN: {student.pin}</p>
+                  : <p className="text-xs text-orange-800">No PIN set</p>}
                 {student.parentEmail
-                  ? <p className="text-xs text-green-600 truncate">📧 {student.parentEmail}</p>
-                  : <p className="text-xs text-orange-400">No parent email</p>}
+                  ? <p className="text-xs text-green-800 truncate">📧 {student.parentEmail}</p>
+                  : <p className="text-xs text-orange-800">No parent email</p>}
               </div>
             </div>
-            <div className="flex gap-2 flex-shrink-0">
+            <div className="flex gap-2 flex-shrink-0 ml-auto">
               <button
                 onClick={() => {
                   setEditName(student.displayName ?? student.name)
                   setModal({ type: 'edit-name', student })
                   setError('')
                 }}
-                className="text-xs font-bold text-gray-600 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 px-2 py-1.5 rounded-lg transition-all"
+                className="text-xs font-bold text-ink-soft hover:text-ink bg-paper hover:bg-paper-edge px-2 py-1.5 rounded-lg transition-colors"
                 title="Edit name"
               >
                 ✏️
@@ -272,14 +272,14 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
                   setModal({ type: 'edit-parent', student })
                   setError('')
                 }}
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-1.5 rounded-lg transition-all"
+                className="text-xs font-bold text-accent-dark hover:text-accent-dark bg-accent-tint hover:bg-accent-tint px-2 py-1.5 rounded-lg transition-all"
                 title="Edit parent info"
               >
                 👪
               </button>
               <button
                 onClick={() => { setModal({ type: 'edit-pin', student }); setError('') }}
-                className="text-xs font-bold text-keen-600 hover:text-keen-800 bg-keen-50 hover:bg-keen-100 px-2 py-1.5 rounded-lg transition-all"
+                className="text-xs font-bold text-accent-dark hover:text-accent-dark bg-accent-tint hover:bg-accent-tint px-2 py-1.5 rounded-lg transition-all"
                 title="Change PIN"
               >
                 🔑
@@ -300,7 +300,7 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
       <div className="mt-4 flex gap-2 flex-wrap">
         <button
           onClick={() => setModal({ type: 'add' })}
-          className="flex-1 border-2 border-dashed border-keen-300 text-keen-600 font-bold py-3 rounded-xl hover:border-keen-500 hover:bg-keen-50 transition-all text-sm"
+          className="flex-1 border-2 border-dashed border-accent text-accent-dark font-bold py-3 rounded-xl hover:border-accent hover:bg-accent-tint transition-all text-sm"
           title="Create a new student account with name, PIN, and optional parent contact"
         >
           + Add New Student
@@ -315,7 +315,7 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
         {students.length > 0 && (
           <button
             onClick={() => setModal({ type: 'bulk-parents' })}
-            className="flex-1 border-2 border-dashed border-indigo-300 text-indigo-600 font-bold py-3 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all text-sm"
+            className="flex-1 border-2 border-dashed border-accent text-accent-dark font-bold py-3 rounded-xl hover:border-accent hover:bg-accent-tint transition-all text-sm"
             title="Update parent contact info for existing students via spreadsheet upload"
           >
             📊 Bulk Update Contacts
@@ -331,23 +331,23 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
             {/* BULK STUDENT IMPORT */}
             {modal.type === 'bulk-students' && (
               <>
-                <h3 className="text-xl font-black text-gray-800 mb-1">Bulk Import Students</h3>
-                <p className="text-gray-500 text-sm mb-3">
+                <h3 className="text-xl font-black text-ink mb-1">Bulk Import Students</h3>
+                <p className="text-ink-soft text-sm mb-3">
                   Paste a list — one student per line:<br/>
-                  <code className="bg-gray-100 px-1 rounded text-xs">Name, PIN</code> or&nbsp;
-                  <code className="bg-gray-100 px-1 rounded text-xs">Name, PIN, Parent Name, Parent Email, Parent Phone</code>
+                  <code className="bg-paper-deep px-1 rounded text-xs">Name, PIN</code> or&nbsp;
+                  <code className="bg-paper-deep px-1 rounded text-xs">Name, PIN, Parent Name, Parent Email, Parent Phone</code>
                 </p>
                 <textarea
                   value={csvText}
                   onChange={e => { setCsvText(e.target.value); setCsvResult(null) }}
                   placeholder={"Alice Smith, 1234\nBob Jones, 5678, Jane Jones, jane@gmail.com\n..."}
                   rows={8}
-                  className="w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:border-green-400 focus:outline-none resize-none"
+                  className="w-full border-2 border-paper-edge rounded-xl px-3 py-2.5 text-sm font-mono focus:border-green-400 focus:outline-none resize-none"
                 />
                 {csvText.trim() && (() => {
                   const rows = parseCsv(csvText)
                   return (
-                    <p className="text-sm text-gray-600 mt-1">
+                    <p className="text-sm text-ink-soft mt-1">
                       {rows.length > 0
                         ? <span className="text-green-700 font-semibold">✓ {rows.length} valid student{rows.length !== 1 ? 's' : ''} ready to import</span>
                         : <span className="text-red-500 font-semibold">No valid rows found — check format</span>}
@@ -362,7 +362,7 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
                 )}
                 {error && <p className="text-red-500 text-sm font-semibold mt-2">{error}</p>}
                 <div className="flex gap-3 mt-4">
-                  <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-bold hover:bg-gray-50">
+                  <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-paper-edge text-ink-soft font-bold hover:bg-paper-deep">
                     {csvResult ? 'Done' : 'Cancel'}
                   </button>
                   {!csvResult && (
@@ -390,33 +390,33 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
             {/* ADD STUDENT */}
             {modal.type === 'add' && (
               <>
-                <h3 className="text-xl font-black text-gray-800 mb-4">Add Student</h3>
+                <h3 className="text-xl font-black text-ink mb-4">Add Student</h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-1 block">Student Name</label>
+                    <label className="text-sm font-bold text-ink-soft mb-1 block">Student Name</label>
                     <input
                       type="text"
                       value={newName}
                       onChange={e => setNewName(e.target.value)}
                       placeholder="e.g. Alice Smith"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-lg font-bold focus:border-keen-400 focus:outline-none"
+                      className="w-full border-2 border-paper-edge rounded-xl px-4 py-3 text-lg font-bold focus:border-accent focus:outline-none"
                       autoFocus
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-1 block">4-digit PIN</label>
+                    <label className="text-sm font-bold text-ink-soft mb-1 block">4-digit PIN</label>
                     <input
                       type="number"
                       value={newPin}
                       onChange={e => setNewPin(e.target.value.slice(0, 4))}
                       placeholder="e.g. 1234"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-2xl font-black tracking-widest focus:border-keen-400 focus:outline-none"
+                      className="w-full border-2 border-paper-edge rounded-xl px-4 py-3 text-2xl font-black tracking-widest focus:border-accent focus:outline-none"
                       inputMode="numeric"
                       maxLength={4}
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-2 block">Avatar</label>
+                    <label className="text-sm font-bold text-ink-soft mb-2 block">Avatar</label>
                     <div className="grid grid-cols-4 gap-2">
                       {AVATARS.map((emoji, i) => (
                         <button
@@ -424,8 +424,8 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
                           onClick={() => setNewAvatar(i + 1)}
                           className={`text-3xl py-2 rounded-xl transition-all ${
                             newAvatar === i + 1
-                              ? 'bg-keen-100 ring-2 ring-keen-500 scale-110'
-                              : 'bg-gray-50 hover:bg-gray-100'
+                              ? 'bg-accent-tint ring-2 ring-accent scale-110'
+                              : 'bg-paper-deep hover:bg-paper-deep'
                           }`}
                         >
                           {emoji}
@@ -434,37 +434,37 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
                     </div>
                   </div>
 
-                  <div className="border-t border-gray-100 pt-4">
-                    <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">Parent Info (optional)</p>
+                  <div className="border-t border-paper-edge pt-4">
+                    <p className="text-xs font-bold text-ink-soft uppercase tracking-wide mb-3">Parent Info (optional)</p>
                     <div className="space-y-3">
                       <div>
-                        <label className="text-sm font-bold text-gray-600 mb-1 block">Parent Name</label>
+                        <label className="text-sm font-bold text-ink-soft mb-1 block">Parent Name</label>
                         <input
                           type="text"
                           value={newParentName}
                           onChange={e => setNewParentName(e.target.value)}
                           placeholder="e.g. Jane Smith"
-                          className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
+                          className="w-full border-2 border-paper-edge rounded-xl px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-bold text-gray-600 mb-1 block">Parent Email</label>
+                        <label className="text-sm font-bold text-ink-soft mb-1 block">Parent Email</label>
                         <input
                           type="email"
                           value={newParentEmail}
                           onChange={e => setNewParentEmail(e.target.value)}
                           placeholder="e.g. jane@example.com"
-                          className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
+                          className="w-full border-2 border-paper-edge rounded-xl px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="text-sm font-bold text-gray-600 mb-1 block">Parent Phone</label>
+                        <label className="text-sm font-bold text-ink-soft mb-1 block">Parent Phone</label>
                         <input
                           type="tel"
                           value={newParentPhone}
                           onChange={e => setNewParentPhone(e.target.value)}
                           placeholder="e.g. (415) 555-0123"
-                          className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:border-indigo-400 focus:outline-none"
+                          className="w-full border-2 border-paper-edge rounded-xl px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
                         />
                       </div>
                     </div>
@@ -472,13 +472,13 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
 
                   {error && <p className="text-red-500 text-sm font-semibold">{error}</p>}
                   <div className="flex gap-3 pt-2">
-                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-bold hover:bg-gray-50">
+                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-paper-edge text-ink-soft font-bold hover:bg-paper-deep">
                       Cancel
                     </button>
                     <button
                       onClick={addStudent}
                       disabled={loading}
-                      className="flex-1 py-3 rounded-xl bg-keen-600 text-white font-bold hover:bg-keen-500 disabled:opacity-60"
+                      className="flex-1 py-3 rounded-xl bg-accent text-white font-bold hover:bg-accent disabled:opacity-60"
                     >
                       {loading ? 'Adding…' : 'Add Student'}
                     </button>
@@ -490,31 +490,31 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
             {/* EDIT NAME */}
             {modal.type === 'edit-name' && (
               <>
-                <h3 className="text-xl font-black text-gray-800 mb-1">Rename Student</h3>
-                <p className="text-gray-500 text-sm mb-4">
+                <h3 className="text-xl font-black text-ink mb-1">Rename Student</h3>
+                <p className="text-ink-soft text-sm mb-4">
                   {AVATARS[((modal.student.avatarId ?? 1) - 1) % 8]} currently: <strong>{modal.student.displayName ?? modal.student.name}</strong>
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-1 block">New Name</label>
+                    <label className="text-sm font-bold text-ink-soft mb-1 block">New Name</label>
                     <input
                       type="text"
                       value={editName}
                       onChange={e => setEditName(e.target.value)}
                       placeholder="e.g. Alice Smith"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-lg font-bold focus:border-keen-400 focus:outline-none"
+                      className="w-full border-2 border-paper-edge rounded-xl px-4 py-3 text-lg font-bold focus:border-accent focus:outline-none"
                       autoFocus
                     />
                   </div>
                   {error && <p className="text-red-500 text-sm font-semibold">{error}</p>}
                   <div className="flex gap-3 pt-2">
-                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-bold hover:bg-gray-50">
+                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-paper-edge text-ink-soft font-bold hover:bg-paper-deep">
                       Cancel
                     </button>
                     <button
                       onClick={() => saveName(modal.student.id)}
                       disabled={loading}
-                      className="flex-1 py-3 rounded-xl bg-keen-600 text-white font-bold hover:bg-keen-500 disabled:opacity-60"
+                      className="flex-1 py-3 rounded-xl bg-accent text-white font-bold hover:bg-accent disabled:opacity-60"
                     >
                       {loading ? 'Saving…' : 'Save Name'}
                     </button>
@@ -526,51 +526,51 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
             {/* EDIT PARENT */}
             {modal.type === 'edit-parent' && (
               <>
-                <h3 className="text-xl font-black text-gray-800 mb-1">Parent Info</h3>
-                <p className="text-gray-500 text-sm mb-4">
+                <h3 className="text-xl font-black text-ink mb-1">Parent Info</h3>
+                <p className="text-ink-soft text-sm mb-4">
                   {AVATARS[((modal.student.avatarId ?? 1) - 1) % 8]} {modal.student.displayName ?? modal.student.name}
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-1 block">Parent Name</label>
+                    <label className="text-sm font-bold text-ink-soft mb-1 block">Parent Name</label>
                     <input
                       type="text"
                       value={editParentName}
                       onChange={e => setEditParentName(e.target.value)}
                       placeholder="e.g. Jane Smith"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none"
+                      className="w-full border-2 border-paper-edge rounded-xl px-4 py-3 text-sm focus:border-accent focus:outline-none"
                       autoFocus
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-1 block">Parent Email</label>
+                    <label className="text-sm font-bold text-ink-soft mb-1 block">Parent Email</label>
                     <input
                       type="email"
                       value={editParentEmail}
                       onChange={e => setEditParentEmail(e.target.value)}
                       placeholder="e.g. jane@example.com"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none"
+                      className="w-full border-2 border-paper-edge rounded-xl px-4 py-3 text-sm focus:border-accent focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-1 block">Parent Phone</label>
+                    <label className="text-sm font-bold text-ink-soft mb-1 block">Parent Phone</label>
                     <input
                       type="tel"
                       value={editParentPhone}
                       onChange={e => setEditParentPhone(e.target.value)}
                       placeholder="e.g. (415) 555-0123"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none"
+                      className="w-full border-2 border-paper-edge rounded-xl px-4 py-3 text-sm focus:border-accent focus:outline-none"
                     />
                   </div>
                   {error && <p className="text-red-500 text-sm font-semibold">{error}</p>}
                   <div className="flex gap-3 pt-2">
-                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-bold hover:bg-gray-50">
+                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-paper-edge text-ink-soft font-bold hover:bg-paper-deep">
                       Cancel
                     </button>
                     <button
                       onClick={() => saveParent(modal.student.id)}
                       disabled={loading}
-                      className="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 disabled:opacity-60"
+                      className="flex-1 py-3 rounded-xl bg-accent text-white font-bold hover:bg-accent disabled:opacity-60"
                     >
                       {loading ? 'Saving…' : 'Save'}
                     </button>
@@ -582,19 +582,19 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
             {/* EDIT PIN */}
             {modal.type === 'edit-pin' && (
               <>
-                <h3 className="text-xl font-black text-gray-800 mb-1">Change PIN</h3>
-                <p className="text-gray-500 text-sm mb-4">
+                <h3 className="text-xl font-black text-ink mb-1">Change PIN</h3>
+                <p className="text-ink-soft text-sm mb-4">
                   {AVATARS[((modal.student.avatarId ?? 1) - 1) % 8]} {modal.student.displayName ?? modal.student.name}
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-bold text-gray-600 mb-1 block">New 4-digit PIN</label>
+                    <label className="text-sm font-bold text-ink-soft mb-1 block">New 4-digit PIN</label>
                     <input
                       type="number"
                       value={newPinEdit}
                       onChange={e => setNewPinEdit(e.target.value.slice(0, 4))}
                       placeholder="e.g. 5678"
-                      className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-2xl font-black tracking-widest focus:border-keen-400 focus:outline-none"
+                      className="w-full border-2 border-paper-edge rounded-xl px-4 py-3 text-2xl font-black tracking-widest focus:border-accent focus:outline-none"
                       inputMode="numeric"
                       maxLength={4}
                       autoFocus
@@ -602,13 +602,13 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
                   </div>
                   {error && <p className="text-red-500 text-sm font-semibold">{error}</p>}
                   <div className="flex gap-3 pt-2">
-                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-bold hover:bg-gray-50">
+                    <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-paper-edge text-ink-soft font-bold hover:bg-paper-deep">
                       Cancel
                     </button>
                     <button
                       onClick={() => resetPin(modal.student.id)}
                       disabled={loading}
-                      className="flex-1 py-3 rounded-xl bg-keen-600 text-white font-bold hover:bg-keen-500 disabled:opacity-60"
+                      className="flex-1 py-3 rounded-xl bg-accent text-white font-bold hover:bg-accent disabled:opacity-60"
                     >
                       {loading ? 'Saving…' : 'Save PIN'}
                     </button>
@@ -622,12 +622,12 @@ export function StudentManager({ initialStudents, classroomId }: Props) {
               <>
                 <div className="text-center mb-4">
                   <div className="text-5xl mb-2">{AVATARS[((modal.student.avatarId ?? 1) - 1) % 8]}</div>
-                  <h3 className="text-xl font-black text-gray-800">Remove {modal.student.displayName ?? modal.student.name}?</h3>
-                  <p className="text-gray-500 text-sm mt-1">Their progress will be kept but they won&apos;t be able to log in.</p>
+                  <h3 className="text-xl font-black text-ink">Remove {modal.student.displayName ?? modal.student.name}?</h3>
+                  <p className="text-ink-soft text-sm mt-1">Their progress will be kept but they won&apos;t be able to log in.</p>
                 </div>
                 {error && <p className="text-red-500 text-sm font-semibold text-center mb-3">{error}</p>}
                 <div className="flex gap-3">
-                  <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-gray-200 text-gray-600 font-bold hover:bg-gray-50">
+                  <button onClick={closeModal} className="flex-1 py-3 rounded-xl border-2 border-paper-edge text-ink-soft font-bold hover:bg-paper-deep">
                     Cancel
                   </button>
                   <button

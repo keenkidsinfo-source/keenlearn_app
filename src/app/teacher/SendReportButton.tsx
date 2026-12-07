@@ -142,9 +142,9 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
     return (
       <button
         onClick={loadPreview}
-        className="mt-2 flex items-center justify-center gap-2 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-sm transition-all active:scale-95"
+        className="mt-4 inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-dark text-white font-bold px-4 py-2 rounded-lg text-sm transition-colors active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        📤 Send Weekly Report to Parents
+        Send weekly report to parents
       </button>
     )
   }
@@ -152,8 +152,8 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
   // ── Loading preview ────────────────────────────────────────────────────────
   if (state === 'previewing') {
     return (
-      <div className="mt-2 bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-center">
-        <p className="text-indigo-600 text-sm animate-pulse">Loading student emails…</p>
+      <div className="mt-2 bg-accent-tint border border-paper-edge rounded-xl p-4 text-center">
+        <p className="text-accent-dark text-sm animate-pulse">Loading student emails…</p>
       </div>
     )
   }
@@ -165,19 +165,19 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
     const allChecked = matched.length > 0 && matched.every(r => selected.has(r.parentEmail!))
     const sendCount  = selected.size
     return (
-      <div className="mt-2 bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-        <p className="font-bold text-indigo-800 text-sm mb-1">📤 Ready to send — {weekTitle}</p>
-        <p className="text-indigo-600 text-xs mb-3">
+      <div className="mt-2 bg-accent-tint border border-paper-edge rounded-xl p-4">
+        <p className="font-bold text-accent-dark text-sm mb-1">📤 Ready to send — {weekTitle}</p>
+        <p className="text-accent-dark text-xs mb-3">
           {matched.length} of {preview.length} students have a parent email on file.
         </p>
 
         {/* Student list with checkboxes */}
         {matched.length > 0 && (
           <div className="mb-1 flex items-center justify-between px-1">
-            <span className="text-xs text-gray-500">{sendCount} selected</span>
+            <span className="text-xs text-ink-faint">{sendCount} selected</span>
             <button
               onClick={() => toggleAll(matched)}
-              className="text-xs text-indigo-600 font-semibold hover:underline"
+              className="text-xs text-accent-dark font-semibold hover:underline"
             >
               {allChecked ? 'Deselect all' : 'Select all'}
             </button>
@@ -189,7 +189,7 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
               key={i}
               onClick={() => row.matched && row.parentEmail && toggleStudent(row.parentEmail)}
               className={`flex items-center gap-2 text-xs bg-white rounded-lg px-3 py-2 border transition-colors
-                ${row.matched ? 'border-indigo-100 cursor-pointer hover:border-indigo-300' : 'border-gray-100 opacity-60'}`}
+                ${row.matched ? 'border-paper-edge cursor-pointer hover:border-indigo-300' : 'border-gray-100 opacity-60'}`}
             >
               {row.matched && row.parentEmail ? (
                 <input
@@ -197,23 +197,23 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
                   checked={selected.has(row.parentEmail)}
                   onChange={() => toggleStudent(row.parentEmail!)}
                   onClick={e => e.stopPropagation()}
-                  className="accent-indigo-600 shrink-0"
+                  className="accent-accent shrink-0"
                 />
               ) : (
                 <span className="w-4 shrink-0" />
               )}
-              <span className="font-semibold text-gray-800 flex-1">{row.studentName}</span>
+              <span className="font-semibold text-ink flex-1">{row.studentName}</span>
               {row.matched
-                ? <span className="text-green-600 font-medium truncate max-w-[140px]">{row.parentEmail}</span>
-                : <span className="text-orange-500">No email on file</span>}
+                ? <span className="text-green-700 font-medium truncate max-w-[140px]">{row.parentEmail}</span>
+                : <span className="text-orange-700">No email on file</span>}
             </div>
           ))}
         </div>
 
         {/* Photo upload */}
-        <div className="bg-white border border-indigo-100 rounded-xl p-3 mb-4">
-          <p className="text-xs font-bold text-gray-700 mb-2">
-            📸 Add class photos <span className="font-normal text-gray-400">(optional, up to 6)</span>
+        <div className="bg-white border border-paper-edge rounded-xl p-3 mb-4">
+          <p className="text-xs font-bold text-ink mb-2">
+            📸 Add class photos <span className="font-normal text-ink-faint">(optional, up to 6)</span>
           </p>
 
           {photos.length > 0 && (
@@ -238,7 +238,7 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={photoLoading}
-              className="w-full border-2 border-dashed border-indigo-200 rounded-lg py-2 text-xs text-indigo-500 hover:border-indigo-400 hover:text-indigo-700 transition-colors disabled:opacity-50"
+              className="w-full border-2 border-dashed border-paper-edge rounded-lg py-2 text-xs text-accent-dark hover:border-accent hover:text-accent-dark transition-colors disabled:opacity-50"
             >
               {photoLoading ? 'Compressing…' : `+ Add photo${photos.length > 0 ? ` (${6 - photos.length} left)` : 's'}`}
             </button>
@@ -270,13 +270,13 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
           <button
             onClick={send}
             disabled={sendCount === 0}
-            className="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold py-2 rounded-xl text-sm active:scale-95 transition-all"
+            className="flex-1 bg-accent hover:bg-accent-dark disabled:opacity-40 text-white font-bold py-2 rounded-xl text-sm active:scale-95 transition-all"
           >
             Send to {sendCount} {sendCount === 1 ? 'parent' : 'parents'} →
           </button>
           <button
             onClick={() => setState('idle')}
-            className="flex-1 border border-indigo-200 text-indigo-600 font-semibold py-2 rounded-xl text-sm hover:bg-white transition-all"
+            className="flex-1 border border-paper-edge text-accent-dark font-semibold py-2 rounded-xl text-sm hover:bg-white transition-all"
           >
             Cancel
           </button>
@@ -288,8 +288,8 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
   // ── Sending ───────────────────────────────────────────────────────────────
   if (state === 'sending') {
     return (
-      <div className="mt-2 bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-center">
-        <p className="text-indigo-700 text-sm font-semibold animate-pulse">📤 Sending emails…</p>
+      <div className="mt-2 bg-accent-tint border border-paper-edge rounded-xl p-4 text-center">
+        <p className="text-accent-dark text-sm font-semibold animate-pulse">📤 Sending emails…</p>
       </div>
     )
   }
@@ -320,9 +320,9 @@ export function SendReportButton({ weekStartDate, weekTitle, studentCount, class
           {result.results.map((r, i) => (
             <div key={i} className="flex items-center gap-2 text-xs">
               <span>{r.status === 'sent' ? '✅' : r.status === 'no_email' ? '📧' : '⚠️'}</span>
-              <span className="font-semibold text-gray-700">{r.student}</span>
-              {r.status === 'sent'     && <span className="text-green-600">sent to {r.parentEmail}</span>}
-              {r.status === 'no_email' && <span className="text-orange-500">skipped — no email</span>}
+              <span className="font-semibold text-ink">{r.student}</span>
+              {r.status === 'sent'     && <span className="text-green-700">sent to {r.parentEmail}</span>}
+              {r.status === 'no_email' && <span className="text-orange-700">skipped — no email</span>}
               {r.status === 'error'    && <span className="text-red-500">failed{r.errorMsg ? ` — ${r.errorMsg}` : ''}</span>}
             </div>
           ))}
