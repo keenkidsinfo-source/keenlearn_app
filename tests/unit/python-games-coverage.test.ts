@@ -37,3 +37,17 @@ describe('Python coverage of real class projects', () => {
     }
   })
 })
+
+describe('teacher notes use the Python the panel actually shows', () => {
+  for (const g of GAMES) {
+    it(`${g.slug}: every def name and helper in pythonMapping appears in the solution's translation`, () => {
+      const p = JSON.parse(readFileSync(`${dir}/${g.slug}-solution.project.json`, 'utf8'))
+      const all = listTargets(p).map(t => translateTarget(p, t.name, { isStage: t.isStage }).pythonText).join('\n')
+      for (const m of g.teacher.pythonMapping) {
+        const pySide = m.split('→')[1] ?? ''
+        const names = pySide.match(/def \w+\(\)|sprite\.\w+|\b(?:wait|wait_a_frame|broadcast|random_int|key_pressed)\b|\bwhile (?:not )?\w+/g) ?? []
+        for (const n of names) expect(all, `${g.slug}: "${n}" from "${m}"`).toContain(n)
+      }
+    })
+  }
+})

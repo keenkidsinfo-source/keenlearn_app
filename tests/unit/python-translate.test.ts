@@ -210,6 +210,19 @@ describe('control flow', () => {
     parses(t)
   })
 
+  it('reads "wait until not key pressed" as while key_pressed, not while not not', () => {
+    const wu = id('wu'), nt = id('nt'), key = id('key')
+    const blocks: Record<string, B> = {
+      ...script(flag, [[wu, { opcode: 'control_wait_until', inputs: { CONDITION: [2, nt] } }]]),
+      [nt]: { opcode: 'operator_not', parent: wu, next: null, topLevel: false, shadow: false, fields: {}, inputs: { OPERAND: [2, key] } },
+      [key]: { opcode: 'sensing_keypressed', parent: nt, next: null, topLevel: false, shadow: false, fields: {}, inputs: { KEY_OPTION: [1, [10, 'left arrow']] } },
+    }
+    const t = py(project(stage(), sprite('S', blocks)), 'S').pythonText
+    expect(t).toContain('    while key_pressed("left arrow"):\n        wait_a_frame()')
+    expect(t).not.toContain('not not')
+    parses(t)
+  })
+
   it('names nested repeat counters distinctly', () => {
     const r1 = id('r1'), r2 = id('r2'), mv = id('mv')
     const blocks: Record<string, B> = {

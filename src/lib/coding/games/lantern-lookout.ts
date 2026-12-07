@@ -207,8 +207,8 @@ export const lanternLookout: GameDefinition = {
     likelyMistake: 'The two costume blocks are snapped together with no wait between them, so the lantern goes lit and dark too fast to see.',
     fix: 'Put "wait (0.5) seconds" between "switch costume to (lit)" and "switch costume to (dark)".',
     pythonMapping: [
-      'when green flag clicked → # When the green flag is clicked / def on_green_flag():',
-      'when this sprite clicked → def on_click():',
+      'when green flag clicked → # When the green flag is clicked / def when_green_flag_clicked():',
+      'when this sprite clicked → def when_this_sprite_clicked():',
       'switch costume to (lit) → sprite.switch_costume("lit")',
       'wait (0.5) seconds → wait(0.5)',
       'set [Score] to (0) → score = 0',
