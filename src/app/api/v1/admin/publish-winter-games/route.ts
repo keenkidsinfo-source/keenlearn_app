@@ -7,6 +7,8 @@
  * POST /api/v1/admin/publish-winter-games            → dry run (rolled back), exact report
  * POST /api/v1/admin/publish-winter-games?apply=1    → publish
  * POST …?action=rollback&apply=1                     → rollback (never removes a link with saves)
+ * POST …?action=inspect                              → read-only calendar view (weeks 13–16)
+ * POST …?action=assign-week&week=14&start=YYYY-MM-DD[&apply=1] → fill a missing week (see publish.ts)
  *
  * Needs a signed-in session (middleware) AND the one-time token as
  * `Authorization: Bearer <token>`. Only the token's SHA-256 is in the repo.
@@ -17,7 +19,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createHash, timingSafeEqual } from 'node:crypto'
 import postgres from 'postgres'
 import { getSession } from '@/lib/auth/jwt'
-import { runPublisher } from '@/lib/coding/games/publish'
+import { assignMissingWeek, inspectCalendar, runPublisher } from '@/lib/coding/games/publish'
 
 const TOKEN_SHA256 = '4c82603f09986436df5c6cf836f08ebc42ac22772d503f7260515ae7cd59de77'
 
@@ -35,11 +37,17 @@ export async function POST(req: NextRequest) {
 
   const url = new URL(req.url)
   const apply = url.searchParams.get('apply') === '1'
-  const action = url.searchParams.get('action') === 'rollback' ? 'rollback' : 'publish'
+  const param = url.searchParams.get('action')
 
   const sql = postgres(process.env.DATABASE_URL!, { prepare: false, max: 1, onnotice: () => {} })
   try {
-    const summary = await runPublisher(sql, { apply, action })
+    if (param === 'inspect') return NextResponse.json(await inspectCalendar(sql, [13, 14, 15, 16]))
+    if (param === 'assign-week') {
+      const week = Number(url.searchParams.get('week'))
+      if (![14, 15, 16].includes(week)) return NextResponse.json({ error: 'week must be 14, 15 or 16' }, { status: 400 })
+      return NextResponse.json(await assignMissingWeek(sql, { week, start: url.searchParams.get('start') ?? '', apply }))
+    }
+    const summary = await runPublisher(sql, { apply, action: param === 'rollback' ? 'rollback' : 'publish' })
     return NextResponse.json(summary)
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : 'Publish failed' }, { status: 500 })
