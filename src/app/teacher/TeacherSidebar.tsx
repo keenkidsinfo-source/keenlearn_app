@@ -53,12 +53,13 @@ export function TeacherSidebar({ activePage, speakingHref, buildDayId, subjectOr
   ]
 
   const linkClass = (active: boolean) => [
-    'flex items-center gap-2 px-3 py-[9px] text-[10.5px] font-bold border-l-[3px] transition-colors',
-    active ? 'bg-[#0284c7] text-white border-[#38bdf8]' : 'text-[#7dd3fc] border-transparent hover:bg-white/10',
+    'flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-2.5 text-xs md:text-sm font-bold border-l-[3px] transition-colors',
+    'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+    active ? 'bg-accent-tint text-accent-dark border-accent' : 'text-ink-soft border-transparent hover:bg-paper-edge/50 hover:text-ink',
   ].join(' ')
 
   return (
-    <nav className="w-[112px] bg-[#023e6b] flex flex-col flex-shrink-0 self-stretch">
+    <nav aria-label="Teacher" className="w-24 md:w-48 bg-paper-deep border-r border-paper-edge flex flex-col flex-shrink-0 self-stretch py-2">
 
       {/* Dashboard */}
       <Link href={TOP_ITEM.staticHref} className={linkClass(activePage === 'dashboard')}>
@@ -87,7 +88,7 @@ export function TeacherSidebar({ activePage, speakingHref, buildDayId, subjectOr
 
               {/* Sub-nav always visible when buildDayId is set */}
               {buildDayId && (
-                <div className="bg-[#012d4e]">
+                <div className="bg-paper/60">
                   {BUILD_SUB.map(sub => {
                     const href = sub.getHref(buildDayId)
                     const isActive = sub.pathMatch
@@ -95,8 +96,9 @@ export function TeacherSidebar({ activePage, speakingHref, buildDayId, subjectOr
                       : pathname.includes('/build/day/') && !pathname.includes('/teacher/build/chart/')
                     return (
                       <Link key={sub.label} href={href} className={[
-                        'flex items-center gap-1.5 pl-5 pr-2 py-[7px] text-[9.5px] font-bold border-l-[3px] transition-colors',
-                        isActive ? 'bg-[#0369a1] text-white border-[#38bdf8]' : 'text-[#7dd3fc] border-transparent hover:bg-white/10',
+                        'flex items-center gap-1.5 pl-6 pr-2 py-2 text-xs font-semibold border-l-[3px] transition-colors',
+                        'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+                        isActive ? 'bg-accent-tint text-accent-dark border-accent' : 'text-ink-soft border-transparent hover:bg-paper-edge/50 hover:text-ink',
                       ].join(' ')}>
                         <span className="text-xs leading-none" aria-hidden="true">{sub.emoji}</span>
                         {sub.label}
@@ -130,12 +132,12 @@ export function TeacherSidebar({ activePage, speakingHref, buildDayId, subjectOr
       ))}
 
       {/* Email + sign out */}
-      <div className="mt-auto border-t border-white/10 px-3 py-3 flex flex-col gap-1">
+      <div className="mt-auto border-t border-paper-edge px-3 py-3 flex flex-col gap-1">
         {email && (
-          <p className="text-[9px] text-[#7dd3fc] font-semibold truncate" title={email}>{email}</p>
+          <p className="text-[11px] text-ink-faint font-semibold truncate" title={email}>{email}</p>
         )}
         <form action="/api/v1/auth/logout" method="POST">
-          <button type="submit" className="flex items-center gap-1.5 text-[10px] font-bold text-[#7dd3fc] hover:text-white transition-colors">
+          <button type="submit" className="flex items-center gap-1.5 text-xs font-bold text-ink-soft hover:text-ink transition-colors rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
             <span aria-hidden="true">🚪</span> Sign out
           </button>
         </form>

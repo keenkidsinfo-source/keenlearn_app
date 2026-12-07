@@ -59,7 +59,7 @@ export function CoTeacherPanel() {
     <div className="border-t border-gray-100 pt-4 mt-4">
       <button
         onClick={() => setOpen(v => !v)}
-        className="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-gray-700 transition-colors"
+        className="flex items-center gap-2 text-sm font-semibold text-ink-faint hover:text-ink transition-colors"
       >
         <span>👥 Co-Teachers</span>
         <span className="text-xs">{open ? '▲' : '▼'}</span>
@@ -68,20 +68,20 @@ export function CoTeacherPanel() {
       {open && (
         <div className="mt-3 space-y-3">
           {fetching ? (
-            <p className="text-xs text-gray-400 animate-pulse">Loading…</p>
+            <p className="text-xs text-ink-faint animate-pulse">Loading…</p>
           ) : (
             <>
               {coTeachers.length === 0 ? (
-                <p className="text-xs text-gray-400">No co-teachers assigned yet.</p>
+                <p className="text-xs text-ink-faint">No co-teachers assigned yet.</p>
               ) : (
                 <div className="flex flex-col gap-1.5">
                   {coTeachers.map(t => (
                     <div key={t.id} className="flex items-center gap-2 text-xs bg-gray-50 rounded-lg px-3 py-2">
-                      <span className="flex-1 font-semibold text-gray-700">{t.name}</span>
-                      <span className="text-gray-400">{t.email}</span>
+                      <span className="flex-1 font-semibold text-ink">{t.name}</span>
+                      <span className="text-ink-faint">{t.email}</span>
                       {t.isPrimary
-                        ? <span className="text-indigo-500 font-semibold">Primary</span>
-                        : <button onClick={() => remove(t.id)} className="text-red-400 hover:text-red-600 font-semibold">Remove</button>
+                        ? <span className="text-accent-dark font-semibold">Primary</span>
+                        : <button onClick={() => remove(t.id)} className="text-red-700 hover:text-red-800 font-semibold">Remove</button>
                       }
                     </div>
                   ))}
@@ -95,19 +95,19 @@ export function CoTeacherPanel() {
                   onChange={e => setEmail(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && add()}
                   placeholder="Co-teacher email address"
-                  className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-indigo-400"
+                  className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
                 <button
                   onClick={add}
                   disabled={loading || !email.trim()}
-                  className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all"
+                  className="bg-accent hover:bg-accent-dark disabled:opacity-40 text-white font-bold px-3 py-2 rounded-lg text-xs transition-all"
                 >
                   {loading ? '…' : 'Add'}
                 </button>
               </div>
 
               {error   && <p className="text-red-500 text-xs">{error}</p>}
-              {success && <p className="text-green-600 text-xs">{success}</p>}
+              {success && <p className="text-green-700 text-xs">{success}</p>}
             </>
           )}
         </div>

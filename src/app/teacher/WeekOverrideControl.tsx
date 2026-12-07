@@ -30,13 +30,14 @@ export function WeekOverrideControl({ classroomId, currentActiveWeek, assignedWe
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-sm text-gray-500 whitespace-nowrap">Preview week:</span>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <label htmlFor="week-override" className="text-sm font-bold text-ink-soft whitespace-nowrap">Preview week</label>
       <select
+        id="week-override"
         disabled={saving}
         value={active ?? ''}
         onChange={e => setWeek(e.target.value === '' ? null : Number(e.target.value))}
-        className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-keen-400 disabled:opacity-50"
+        className="text-sm font-semibold text-ink border border-paper-edge rounded-lg px-3 py-1.5 bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
       >
         <option value="">Auto (by date)</option>
         {assignedWeeks.map(w => (
@@ -44,8 +45,8 @@ export function WeekOverrideControl({ classroomId, currentActiveWeek, assignedWe
         ))}
       </select>
       {active != null && (
-        <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium">
-          👁 Teacher preview — students see their current week
+        <span className="text-xs bg-amber-100 text-amber-900 px-2 py-1 rounded-full font-semibold">
+          Teacher preview: students see their current week
         </span>
       )}
     </div>
