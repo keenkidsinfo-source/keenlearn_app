@@ -1540,7 +1540,52 @@ const fidgetSpinnerG34Deck: TheoryDeck = {
   ],
 }
 
-export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck]
+// ── W14 Paper Igloo ───────────────────────────────────────────────────────────
+const paperIglooG12Deck: TheoryDeck = {
+  gradeBand: 'g1-2',
+  weekNumber: 14,
+  title: 'Paper Igloo!',
+  subject: 'Structures · Dome Shape · Engineering Design',
+  slides: [
+    {
+      emoji: '🏔️',
+      title: 'Your Challenge',
+      headline: 'Build a paper igloo dome that can hold the most weight!',
+      bullets: [
+        'Cut small paper rectangles — these are your "snow blocks"',
+        'Glue them in a ring for the base, then add layers on top',
+        'Each new layer tilts slightly INWARD — that is how the dome curves!',
+        'Close the top opening, let it dry, then test: how much weight can it hold? 🏆',
+      ],
+      color: 'blue',
+      challenge: 'Make sure each layer curves inward a little more than the one below. The dome shape is what makes igloos strong — not just tall walls!',
+    },
+  ],
+}
+
+const paperIglooG34Deck: TheoryDeck = {
+  gradeBand: 'g3-4',
+  weekNumber: 14,
+  title: 'Paper Igloo!',
+  subject: 'Compression · Dome Geometry · Structural Engineering · Load Distribution',
+  slides: [
+    {
+      emoji: '🏔️',
+      title: 'The Engineering',
+      headline: 'A dome transfers load into compression along curved walls — the strongest shape in construction.',
+      bullets: [
+        'Each layer of blocks shifts inward — the overlapping joints distribute force sideways and downward, not straight down',
+        'The dome shape converts vertical load (weight pushing down) into compressive force along the curved surface',
+        'This is why the Romans built domed roofs 2,000 years ago — and why igloo walls hold the weight of snow',
+        'Your challenge: build tight overlapping joints, consistent inward tilt, and close the top precisely',
+      ],
+      color: 'blue',
+      challenge: 'Variable to test: uniform inward tilt on every layer vs. rushing layers near the top. Record objects held in attempt 1, adjust your technique, then try again. What changed — and why?',
+    },
+  ],
+}
+
+export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck, paperIglooG12Deck, paperIglooG34Deck]
 
 // Returns null if no deck exists for that week — caller should hide the Theory button
 export function getTheoryDeck(gradeBand: string, weekNumber: number): TheoryDeck | null {
