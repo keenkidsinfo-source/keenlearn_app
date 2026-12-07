@@ -66,6 +66,94 @@ test.describe('Winter games in the real editor', () => {
     }
   }
 
+  test('G1-2 sees its simpler steps in large type; G3-4 sees challenges marked optional', async ({ page }) => {
+    await apiLogin(page, logins()['local-sinnott:g1-2:Ada'])
+    await page.goto(`/coding/day/${await codingDayId('g1-2', 14)}`)
+    await waitForEditor(page)
+    const g12 = GAMES[0].bands['g1-2']
+    const panel12 = page.getByRole('region', { name: 'Instructions' })
+    await expect(panel12).toContainText(`Step 1 of ${g12.stretchFrom! - 1}`)
+    await expect(panel12.getByRole('heading', { level: 2 })).toContainText('Meet the lantern')
+    // Readable size: the step text is at least 18 px.
+    const size = await panel12.locator('p.leading-relaxed').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))
+    expect(size).toBeGreaterThanOrEqual(18)
+    // The Python button is a large target.
+    const py = (await page.getByRole('button', { name: /Show Python/ }).boundingBox())!
+    expect(py.height).toBeGreaterThanOrEqual(44)
+
+    await page.context().clearCookies()
+    await apiLogin(page, logins()['local-sinnott:g3-4:Ada'])
+    await page.goto(`/coding/day/${await codingDayId('g3-4', 14)}`)
+    await waitForEditor(page)
+    const g34 = GAMES[0].bands['g3-4']
+    const core = g34.stretchFrom! - 1
+    const panel34 = page.getByRole('region', { name: 'Instructions' })
+    for (let i = 1; i < core; i++) await page.getByRole('button', { name: '✅ Next →' }).click()
+    await expect(panel34).toContainText(`Step ${core} of ${core}`)
+    await page.getByRole('button', { name: '✅ Next →' }).click()
+    await expect(panel34).toContainText(`Challenge 1 of ${g34.steps.length - core} · optional`)
+    await expect(panel34).toContainText('You finished the game!')
+    await expect(panel34.getByRole('heading', { level: 2 })).toContainText('A brighter glow')
+  })
+
+  test('lantern-lookout G1-2 solution: each glow scores, the flag resets', async ({ page }) => {
+    await apiLogin(page, logins()['local-sinnott:g1-2:Ben'])
+    await page.goto(`/coding/day/${await codingDayId('g1-2', 14)}`)
+    await waitForEditor(page)
+    await loadSb3(page, 'tests/fixtures/coding-games/lantern-lookout-g12-solution.sb3')
+    await greenFlag(page)
+    expect(await variable(page, 'Score')).toBe(0)
+    for (let n = 1; n <= 3; n++) {
+      await clickSprite(page, 'Lantern')
+      await expect.poll(() => variable(page, 'Score'), { timeout: 5000 }).toBe(n)
+      await expect.poll(() => costume(page, 'Lantern')).toBe('dark')
+    }
+    await greenFlag(page)
+    expect(await variable(page, 'Score')).toBe(0)
+    await openPython(page)
+    await expect(panel(page)).toContainText('def when_this_sprite_clicked():')
+    await expect(panel(page)).not.toContainText('Not in Python yet')
+  })
+
+  test('parcel-post G1-2 solution: a right bin scores, a wrong bin does not', async ({ page }) => {
+    await apiLogin(page, logins()['local-sinnott:g1-2:Ben'])
+    await page.goto(`/coding/day/${await codingDayId('g1-2', 15)}`)
+    await waitForEditor(page)
+    await loadSb3(page, 'tests/fixtures/coding-games/parcel-post-g12-solution.sb3')
+    await greenFlag(page)
+    await editor(page).locator('[class*="stage_stage_"] canvas').first().click() // keyboard focus on the stage
+    expect(await variable(page, 'Delivered')).toBe(0)
+    const idle = () => expect.poll(() => run(page, `${vmExpr}.runtime.threads.filter(t => t.status !== 4).length`), { timeout: 8000 }).toBe(0)
+    const keyFor = (c: string) => (c.startsWith('snowflake') ? 'ArrowLeft' : c.startsWith('star') ? 'ArrowRight' : 'ArrowDown')
+    const wrongFor = (c: string) => (c.startsWith('snowflake') ? 'ArrowRight' : 'ArrowLeft')
+    await idle()
+    await page.keyboard.press(keyFor(await costume(page, 'Parcel')))
+    await expect.poll(() => bubble(page, 'Parcel'), { timeout: 4000 }).toBe('Delivered!')
+    await expect.poll(() => variable(page, 'Delivered')).toBe(1)
+    await idle()
+    await page.keyboard.press(wrongFor(await costume(page, 'Parcel')))
+    await page.waitForTimeout(1500)
+    await idle()
+    expect(await variable(page, 'Delivered')).toBe(1)
+    await greenFlag(page)
+    await expect.poll(() => variable(page, 'Delivered')).toBe(0)
+  })
+
+  test('moon-signal G1-2 solution: the Console plays the signal, a clicked beacon blinks', async ({ page }) => {
+    await apiLogin(page, logins()['local-sinnott:g1-2:Ben'])
+    await page.goto(`/coding/day/${await codingDayId('g1-2', 16)}`)
+    await waitForEditor(page)
+    await loadSb3(page, 'tests/fixtures/coding-games/moon-signal-g12-solution.sb3')
+    await greenFlag(page)
+    await clickSprite(page, 'Console')
+    await expect.poll(() => bubble(page, 'Console'), { timeout: 3000 }).toBe('Watch the signal.')
+    await expect.poll(() => costume(page, 'Red Beacon'), { timeout: 3000 }).toBe('on')
+    await expect.poll(() => bubble(page, 'Console'), { timeout: 8000 }).toBe('Your turn!')
+    await clickSprite(page, 'Blue Beacon')
+    await expect.poll(() => costume(page, 'Blue Beacon'), { timeout: 2000, intervals: [50] }).toBe('on')
+    await expect.poll(() => costume(page, 'Blue Beacon'), { timeout: 2000 }).toBe('off')
+  })
+
   test('lantern-lookout solution: five lanterns win, a double-click scores once, flag restarts', async ({ page }) => {
     await apiLogin(page, logins()['local-sinnott:g3-4:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g3-4', 14)}`)

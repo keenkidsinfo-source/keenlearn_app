@@ -1201,7 +1201,10 @@ function StepPanel({
   const coreCount  = stretchFrom != null && stretchFrom >= 2 && stretchFrom <= total ? stretchFrom - 1 : total
   const isOptional = currentStep >= coreCount
   const optionalWord = gradeBand === 'g1-2' ? 'Bonus' : 'Challenge'
-  const stepTitle = isOptional ? rawTitle.replace(/^((?:\S+\s)?)(?:Bonus|Challenge|Stretch):\s*/, '$1') : rawTitle
+  // The label already says Bonus/Challenge: drop the prefix from the title.
+  const stepTitle = isOptional
+    ? rawTitle.replace(/^((?:\S+\s)?)(?:Bonus|Challenge|Stretch):\s*(\S)/, (_m, lead: string, first: string) => lead + first.toUpperCase())
+    : rawTitle
   const isLastCore = coreCount < total && currentStep === coreCount - 1
   // Legacy lessons: G3-4 challenge banner after the G1-2 finish line
   const isChallenge = !isOptional && g12StopAfter != null && currentStep >= g12StopAfter

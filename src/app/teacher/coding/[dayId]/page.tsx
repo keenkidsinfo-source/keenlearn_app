@@ -14,6 +14,7 @@ import { CodingClassClient } from './CodingClassClient'
 import { getTeacherClassroom } from '@/lib/teacher-classroom'
 import { GAMES } from '@/lib/coding/games/catalog'
 import { LessonGuide } from './LessonGuide'
+import { withCatalogLesson } from '@/lib/coding/games/lesson'
 
 interface Props {
   params: Promise<{ dayId: string }>
@@ -44,7 +45,8 @@ export default async function TeacherCodingDayPage({ params }: Props) {
 
   if (items.length === 0) notFound()
   const { contentItem: item } = items[0]
-  const meta = item.metadata as any
+  // Winter games read their steps from the catalog in code, as the student page does.
+  const meta = withCatalogLesson(item.metadata, item.gradeBand) as any
 
   // Load classroom
   const classroom = session.role === 'admin'

@@ -8,6 +8,8 @@ export function LessonGuide({ game }: { game: GameDefinition }) {
   const stretchFrom = g34.stretchFrom
   const coreCount = stretchFrom ? Math.min(stretchFrom - 1, g34.steps.length) : g34.steps.length
   const optionalCount = g34.steps.length - coreCount
+  const g12Core = g12.stretchFrom ? Math.min(g12.stretchFrom - 1, g12.steps.length) : g12.steps.length
+  const g12Bonus = g12.steps.length - g12Core
 
   return (
     <section aria-labelledby="lesson-guide-title" className="rounded-xl border border-paper-edge bg-white/60">
@@ -21,8 +23,15 @@ export function LessonGuide({ game }: { game: GameDefinition }) {
         <div className="px-5 py-3">
           <dt className="text-xs font-bold uppercase tracking-wider text-ink-soft">Grades 1–2</dt>
           <dd className="mt-0.5 text-sm text-ink">
-            <span className="font-display text-2xl font-bold tabular-nums">{g12.steps.length}</span> steps
-            <span className="block text-xs text-ink-faint">Simpler version, about 50 minutes</span>
+            <span className="font-display text-2xl font-bold tabular-nums">{g12Core}</span> steps
+            {g12Bonus > 0 && (
+              <>
+                {' '}+ <span className="font-display text-2xl font-bold tabular-nums">{g12Bonus}</span> bonus
+              </>
+            )}
+            <span className="block text-xs text-ink-faint">
+              Simpler game{g12.minutes ? `, about ${g12.minutes} minutes` : ''}. Kids see big-text steps with read-aloud.
+            </span>
           </dd>
         </div>
         <div className="px-5 py-3">
