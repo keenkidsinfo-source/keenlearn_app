@@ -1,8 +1,12 @@
 import { defineConfig } from 'vitest/config'
-import tsconfigPaths from 'vite-tsconfig-paths'
+import { fileURLToPath } from 'node:url'
 
+// The `@/` alias is resolved explicitly: vite-tsconfig-paths stopped resolving
+// it under Vitest 4, which left every unit test importing `@/…` failing.
 export default defineConfig({
-  plugins: [tsconfigPaths()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   test: {
     environment: 'node',
     include: ['tests/unit/**/*.test.ts'],

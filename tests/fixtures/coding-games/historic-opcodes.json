@@ -1,0 +1,194 @@
+{
+  "note": "Opcode inventory of teacher reference projects (shadow/menu opcodes included). Thanksgiving Feast: no solved project found; only the zero-block starter exists.",
+  "lessons": {
+    "soccer-striker": {
+      "source": "~/Downloads/KeenKids_Soccer_Striker_Claude_Code_Kit/KeenKids_Soccer_Striker_Teacher_Reference.sb3",
+      "blockCount": 84,
+      "opcodes": {
+        "control_forever": 3,
+        "control_if": 9,
+        "control_repeat": 1,
+        "control_repeat_until": 1,
+        "control_stop": 2,
+        "control_wait": 2,
+        "data_changevariableby": 2,
+        "data_setvariableto": 2,
+        "event_broadcast": 1,
+        "event_whenbroadcastreceived": 1,
+        "event_whenflagclicked": 5,
+        "event_whenkeypressed": 1,
+        "looks_sayforsecs": 4,
+        "looks_setsizeto": 2,
+        "looks_show": 2,
+        "motion_glidesecstoxy": 2,
+        "motion_gotoxy": 6,
+        "motion_ifonedgebounce": 1,
+        "motion_movesteps": 7,
+        "motion_pointindirection": 7,
+        "motion_pointtowards": 1,
+        "motion_pointtowards_menu": 1,
+        "motion_setrotationstyle": 1,
+        "operator_equals": 1,
+        "operator_lt": 1,
+        "sensing_keyoptions": 4,
+        "sensing_keypressed": 4,
+        "sensing_of": 1,
+        "sensing_of_object_menu": 1,
+        "sensing_touchingobject": 4,
+        "sensing_touchingobjectmenu": 4
+      }
+    },
+    "ski-adventure": {
+      "source": "~/Downloads/Week 13 Coding - Ski Adventure/Ski Adventure - Completed Game.sb3",
+      "blockCount": 43,
+      "opcodes": {
+        "control_forever": 2,
+        "control_if": 4,
+        "control_stop": 1,
+        "control_wait_until": 1,
+        "data_changevariableby": 2,
+        "data_setvariableto": 1,
+        "event_whenflagclicked": 3,
+        "event_whenkeypressed": 2,
+        "looks_sayforsecs": 1,
+        "motion_changexby": 2,
+        "motion_changeyby": 2,
+        "motion_gotoxy": 7,
+        "motion_xposition": 2,
+        "operator_equals": 1,
+        "operator_lt": 2,
+        "operator_random": 6,
+        "sensing_touchingobject": 2,
+        "sensing_touchingobjectmenu": 2
+      }
+    },
+    "thanksgiving-feast": {
+      "source": "~/Downloads/KeenKids_Thanksgiving_Feast_Claude_Kit/Thanksgiving_Feast! (1).sb3 (starter only, 0 blocks)",
+      "blockCount": 0,
+      "opcodes": {}
+    }
+  },
+  "combined": {
+    "control_forever": {
+      "ski-adventure": 2,
+      "soccer-striker": 3
+    },
+    "control_if": {
+      "ski-adventure": 4,
+      "soccer-striker": 9
+    },
+    "control_repeat": {
+      "soccer-striker": 1
+    },
+    "control_repeat_until": {
+      "soccer-striker": 1
+    },
+    "control_stop": {
+      "ski-adventure": 1,
+      "soccer-striker": 2
+    },
+    "control_wait": {
+      "soccer-striker": 2
+    },
+    "control_wait_until": {
+      "ski-adventure": 1
+    },
+    "data_changevariableby": {
+      "ski-adventure": 2,
+      "soccer-striker": 2
+    },
+    "data_setvariableto": {
+      "ski-adventure": 1,
+      "soccer-striker": 2
+    },
+    "event_broadcast": {
+      "soccer-striker": 1
+    },
+    "event_whenbroadcastreceived": {
+      "soccer-striker": 1
+    },
+    "event_whenflagclicked": {
+      "ski-adventure": 3,
+      "soccer-striker": 5
+    },
+    "event_whenkeypressed": {
+      "ski-adventure": 2,
+      "soccer-striker": 1
+    },
+    "looks_sayforsecs": {
+      "ski-adventure": 1,
+      "soccer-striker": 4
+    },
+    "looks_setsizeto": {
+      "soccer-striker": 2
+    },
+    "looks_show": {
+      "soccer-striker": 2
+    },
+    "motion_changexby": {
+      "ski-adventure": 2
+    },
+    "motion_changeyby": {
+      "ski-adventure": 2
+    },
+    "motion_glidesecstoxy": {
+      "soccer-striker": 2
+    },
+    "motion_gotoxy": {
+      "ski-adventure": 7,
+      "soccer-striker": 6
+    },
+    "motion_ifonedgebounce": {
+      "soccer-striker": 1
+    },
+    "motion_movesteps": {
+      "soccer-striker": 7
+    },
+    "motion_pointindirection": {
+      "soccer-striker": 7
+    },
+    "motion_pointtowards": {
+      "soccer-striker": 1
+    },
+    "motion_pointtowards_menu": {
+      "soccer-striker": 1
+    },
+    "motion_setrotationstyle": {
+      "soccer-striker": 1
+    },
+    "motion_xposition": {
+      "ski-adventure": 2
+    },
+    "operator_equals": {
+      "ski-adventure": 1,
+      "soccer-striker": 1
+    },
+    "operator_lt": {
+      "ski-adventure": 2,
+      "soccer-striker": 1
+    },
+    "operator_random": {
+      "ski-adventure": 6
+    },
+    "sensing_keyoptions": {
+      "soccer-striker": 4
+    },
+    "sensing_keypressed": {
+      "soccer-striker": 4
+    },
+    "sensing_of": {
+      "soccer-striker": 1
+    },
+    "sensing_of_object_menu": {
+      "soccer-striker": 1
+    },
+    "sensing_touchingobject": {
+      "ski-adventure": 2,
+      "soccer-striker": 4
+    },
+    "sensing_touchingobjectmenu": {
+      "ski-adventure": 2,
+      "soccer-striker": 4
+    }
+  }
+}

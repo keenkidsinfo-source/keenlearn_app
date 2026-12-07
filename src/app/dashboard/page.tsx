@@ -9,10 +9,10 @@ import {
   curriculumDays, curriculumContent, schoolSchedule, schools, users,
 } from '@/lib/db/schema'
 import { eq, and, desc, lte } from 'drizzle-orm'
-import Link from 'next/link'
 import type { Subject } from '@/lib/db/schema'
-import { WeekDays } from './WeekDays'
-import { StudentSidebar } from './StudentSidebar'
+import { getCodingCollection } from '@/lib/coding/collection'
+import { CodingCollection } from '@/components/student/CodingCollection'
+import { DashboardView } from './DashboardView'
 
 import type { WeekNav } from '@/lib/student-week-nav'
 
@@ -134,47 +134,30 @@ export default async function DashboardPage({
     weekNumber:      null,
   }
 
+  const codingCollection = await getCodingCollection({
+    studentId:   session.sub,
+    classroomId: session.classroomId!,
+    gradeBand:   (classroom?.gradeBand ?? null),
+    today:       todayStr,
+  }).catch(() => null)
+
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
-      <StudentSidebar nav={nav} gradeBand={(classroom?.gradeBand as 'g1-2' | 'g3-4') ?? null} name={session.name} />
-
-      <div className="flex-1 overflow-y-auto">
-        {/* Header */}
-        <header className="bg-keen-600 text-white px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-lg font-black">
-                {school?.name ?? 'KeenKids'}
-              </h1>
-              <p className="text-keen-200 text-sm mt-0.5">
-                {assigned?.weekTitle ?? 'This week'}
-              </p>
-            </div>
-            <Link href="/achievements" className="text-3xl" aria-label="My achievements">🏆</Link>
-          </div>
-        </header>
-
-      <main className="max-w-2xl mx-auto px-4 py-6 flex flex-col gap-6">
-        <WeekDays weekDays={weekDays} weekStart={assigned?.weekStartDate ?? todayStr} hasContent={!!assigned || !!nearestBuildDayId} canEnterResults={canEnterResults} />
-
-        {/* Build Day card — only shown when the build day isn't already visible as a tile in the current week */}
-        {nearestBuildDayId && !weekDays.some(d => d.subject === 'build' && d.dayId) && (
-          <Link
-            href={`/build/day/${nearestBuildDayId}/results`}
-            className="flex items-center gap-4 bg-teal-600 hover:bg-teal-500 text-white rounded-3xl p-5 shadow-md hover:shadow-lg transition-all active:scale-95"
-          >
-            <span className="text-5xl">📊</span>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-teal-200 uppercase tracking-wide mb-0.5">🏗️ Build Day</p>
-              <h3 className="text-lg font-black">Enter My Results</h3>
-              <p className="text-teal-200 text-sm">Submit your numbers to the class chart</p>
-            </div>
-            <span className="text-2xl shrink-0">→</span>
-          </Link>
-        )}
-
-      </main>
-      </div>
-    </div>
+    <DashboardView
+      schoolName={school?.name ?? null}
+      weekTitle={assigned?.weekTitle ?? null}
+      studentName={session.name}
+      nav={nav}
+      gradeBand={(classroom?.gradeBand as 'g1-2' | 'g3-4') ?? null}
+      week={{
+        weekDays,
+        weekStart:  assigned?.weekStartDate ?? todayStr,
+        hasContent: !!assigned || !!nearestBuildDayId,
+        canEnterResults,
+      }}
+      buildResultsDayId={
+        nearestBuildDayId && !weekDays.some(d => d.subject === 'build' && d.dayId) ? nearestBuildDayId : null
+      }
+      coding={codingCollection ? <CodingCollection collection={codingCollection} /> : null}
+    />
   )
 }

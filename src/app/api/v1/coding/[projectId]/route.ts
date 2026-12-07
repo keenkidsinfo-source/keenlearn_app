@@ -53,10 +53,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ proj
       console.warn('[PUT /api/v1/coding/:id] storage upload failed (inline save still succeeds):', storageErr?.message)
     }
 
-    await db
+    const updated = await db
       .update(codingProjects)
       .set(updates as any)
       .where(and(eq(codingProjects.id, projectId), eq(codingProjects.studentId, studentId)))
+      .returning({ id: codingProjects.id })
+
+    // Never report a save that didn't happen (wrong owner or deleted project).
+    if (updated.length === 0) return apiError('Project not found', 'NOT_FOUND', 404)
 
     return apiOk({ saved: true, lastSavedAt: new Date().toISOString() })
   } catch (err: any) {
