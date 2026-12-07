@@ -22,7 +22,7 @@ export interface CodingCollectionEntry {
   /** One short read-aloud prompt, e.g. "Click the lantern. Does it glow?" */
   prompt: string | null
   weekNumber: number | null
-  /** YYYY-MM-DD Monday of the assigned week, or null when the date is pending */
+  /** YYYY-MM-DD start of the assigned week (not always a Monday), or null when the date is pending */
   weekStartDate: string | null
   /** Day of week (1=Mon…5=Fri) this cohort codes, from the school schedule */
   codingDow: number | null
@@ -35,4 +35,19 @@ export interface CodingCollection {
   /** The single primary action for the dashboard ("Continue your project" / "Open this week's game") */
   primary: CodingCollectionEntry | null
   entries: CodingCollectionEntry[]
+}
+
+/**
+ * The cohort's coding date for a week: the first scheduled coding weekday on
+ * or after the week's start date (week starts are not always Mondays: Week 14
+ * starts Wed Dec 2, so a Monday cohort codes Mon Dec 7). YYYY-MM-DD or null.
+ */
+export function codingDateFor(weekStartDate: string | null, codingDow: number | null): string | null {
+  if (!weekStartDate || !/^\d{4}-\d{2}-\d{2}$/.test(weekStartDate)) return null
+  const d = new Date(`${weekStartDate}T12:00:00Z`)
+  if (codingDow && codingDow >= 1 && codingDow <= 7) {
+    const iso = d.getUTCDay() === 0 ? 7 : d.getUTCDay()
+    d.setUTCDate(d.getUTCDate() + ((codingDow - iso + 7) % 7))
+  }
+  return d.toISOString().slice(0, 10)
 }

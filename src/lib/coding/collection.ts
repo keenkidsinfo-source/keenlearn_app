@@ -15,7 +15,7 @@ import {
   classrooms, classroomCurriculum, codingProjects, contentItems, curriculum,
   curriculumContent, curriculumDays, schoolSchedule,
 } from '@/lib/db/schema'
-import type { CodingCollection, CodingCollectionEntry, CodingEntryStatus } from './collection-types'
+import { codingDateFor, type CodingCollection, type CodingCollectionEntry, type CodingEntryStatus } from './collection-types'
 
 interface Args {
   studentId: string
@@ -34,17 +34,6 @@ interface LessonMeta {
 }
 
 const PLACEHOLDER_TITLE = /^Week \d+ Coding$/
-
-function isoDow(dateStr: string): number {
-  const d = new Date(`${dateStr}T12:00:00Z`).getUTCDay()
-  return d === 0 ? 7 : d
-}
-
-function addDays(dateStr: string, days: number): string {
-  const d = new Date(`${dateStr}T12:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
-}
 
 export interface LessonRow {
   dayId: string
@@ -85,9 +74,7 @@ export function buildCollection(
     let status: CodingEntryStatus
     if (!r.weekStartDate) status = 'available'
     else if (r.weekStartDate === currentStart) {
-      // First coding weekday on or after the start date (week starts are not always Mondays).
-      const codingDate = codingDow ? addDays(r.weekStartDate, (codingDow - isoDow(r.weekStartDate) + 7) % 7) : null
-      status = codingDate === today ? 'today' : 'this-week'
+      status = codingDow && codingDateFor(r.weekStartDate, codingDow) === today ? 'today' : 'this-week'
     } else if (r.weekStartDate > today) status = 'upcoming'
     else status = 'past'
 

@@ -46,3 +46,15 @@ describe('buildCollection', () => {
     expect(c).toEqual({ primary: null, entries: [] })
   })
 })
+
+describe('codingDateFor', () => {
+  it('first coding weekday on or after a mid-week start', async () => {
+    const { codingDateFor } = await import('@/lib/coding/collection-types')
+    expect(codingDateFor('2026-12-02', 1)).toBe('2026-12-07') // Sinnott Mon
+    expect(codingDateFor('2026-12-02', 2)).toBe('2026-12-08') // Mattos Tue
+    expect(codingDateFor('2026-11-30', 2)).toBe('2026-12-01') // Monday start
+    expect(codingDateFor('2026-12-09', 1)).toBe('2026-12-14')
+    expect(codingDateFor('2026-12-09', null)).toBe('2026-12-09')
+    expect(codingDateFor(null, 1)).toBeNull()
+  })
+})
