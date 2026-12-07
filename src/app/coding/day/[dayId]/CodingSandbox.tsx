@@ -753,14 +753,14 @@ export function CodingSandbox({
 
   if (language === 'scratch') {
     return (
-      <div className="flex flex-col h-screen overflow-hidden bg-purple-50">
-        <header className="bg-purple-600 text-white px-4 py-3 flex items-center gap-3 shrink-0">
+      <main className="flex flex-col h-screen overflow-hidden bg-purple-50">
+        <header className="bg-purple-700 text-white px-4 py-3 flex items-center gap-3 shrink-0">
           <button onClick={async () => { await saveScratch(); router.back() }} className="text-purple-200 text-2xl">←</button>
           <div className="flex-1 min-w-0">
             <h1 className="font-black text-lg truncate">💻 {title}</h1>
             <p className="text-purple-200 text-xs flex items-center gap-2">
               {theme && <span>{theme}</span>}
-              {gradeBand && <span className="bg-purple-500 text-purple-100 font-bold px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide">{gradeBand}</span>}
+              {gradeBand && <span className="bg-purple-900/60 text-white font-bold px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide">{gradeBand}</span>}
             </p>
           </div>
           {headerStatus}
@@ -780,7 +780,7 @@ export function CodingSandbox({
             <button
               onClick={() => setChallengeOpen(v => !v)}
               className={`font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all shrink-0
-                ${challengeOpen ? 'bg-yellow-400 text-yellow-900' : 'bg-yellow-400/30 hover:bg-yellow-400/60 text-yellow-100'}`}
+                ${challengeOpen ? 'bg-yellow-300 text-yellow-950' : 'bg-purple-900/50 hover:bg-purple-900 text-yellow-100'}`}
             >
               🎯 Challenges ({unlockedChallenges.length}/{challenges!.length})
             </button>
@@ -789,7 +789,7 @@ export function CodingSandbox({
           {tutorialSteps && tutorialSteps.length > 0 && (
             <button
               onClick={() => { window.location.href = window.location.pathname + '?tutorial=1' }}
-              className="text-purple-300 hover:text-white text-xs font-semibold shrink-0"
+              className="text-purple-100 hover:text-white text-xs font-semibold shrink-0"
               title="Replay the tutorial"
             >📚 Tutorial</button>
           )}
@@ -803,7 +803,7 @@ export function CodingSandbox({
                 localStorage.removeItem('kk_project')
                 window.location.href = window.location.pathname + '?fresh=1'
               }}
-              className="text-purple-300 hover:text-white text-xs font-semibold shrink-0"
+              className="text-purple-100 hover:text-white text-xs font-semibold shrink-0"
               title="Clear saved project and start fresh"
             >Start fresh</button>
           )}
@@ -827,7 +827,7 @@ export function CodingSandbox({
               a.download = `${title.replace(/\s+/g, '_')}.sb3`
               a.click()
             }}
-            className="font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all shrink-0 bg-green-500 hover:bg-green-400 text-white"
+            className="font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all shrink-0 bg-green-700 hover:bg-green-600 text-white"
             title="Download your project as a file"
           >⬇ Download</button>
           {/* Load .sb3 from disk — lets students restore a downloaded backup */}
@@ -854,7 +854,7 @@ export function CodingSandbox({
           />
           <button
             onClick={() => sb3UploadRef.current?.click()}
-            className="text-purple-300 hover:text-white text-xs font-semibold shrink-0"
+            className="text-purple-100 hover:text-white text-xs font-semibold shrink-0"
             title="Load a saved .sb3 file"
           >📂 Load</button>
           {/* Reload iframe — saves first then reloads TurboWarp; fixes stuck/missing blocks */}
@@ -875,7 +875,7 @@ export function CodingSandbox({
               setIframeSrc(EDITOR_URL)
               setEditorKey(k => k + 1) // remount: same URL would not reload
             }}
-            className="text-purple-300 hover:text-white text-xs font-semibold shrink-0"
+            className="text-purple-100 hover:text-white text-xs font-semibold shrink-0"
             title="Reload coding editor (fixes missing blocks)"
           >🔄 Reload</button>
           <button
@@ -892,8 +892,8 @@ export function CodingSandbox({
             onClick={saveScratch}
             className={`font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all shrink-0
               ${!hasProject
-                ? 'bg-yellow-400 hover:bg-yellow-300 text-yellow-900 animate-pulse'
-                : 'bg-purple-500 hover:bg-purple-400 text-white'}`}
+                ? 'bg-yellow-300 hover:bg-yellow-200 text-yellow-950 ring-2 ring-yellow-100'
+                : 'bg-purple-900 hover:bg-purple-800 text-white'}`}
           >{!hasProject ? '💾 Save first!' : 'Save'}</button>
           <button
             onClick={async () => {
@@ -907,7 +907,7 @@ export function CodingSandbox({
               document.body.appendChild(form)
               form.submit()
             }}
-            className="text-purple-300 hover:text-white text-xs font-semibold ml-1 shrink-0"
+            className="text-purple-100 hover:text-white text-xs font-semibold ml-1 shrink-0"
           >Sign out</button>
         </header>
 
@@ -993,9 +993,9 @@ export function CodingSandbox({
             )}
             {/* First-visit hint — no saved project yet */}
             {!hasProject && (
-              <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-                <div className="bg-orange-400 text-white text-xs font-bold px-4 py-2 rounded-full shadow-md animate-pulse">
-                  ⚠️ Not saved yet — saving automatically in a few seconds…
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
+                <div role="status" className="rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-950 shadow-md">
+                  Not saved yet. Saving by itself in a few seconds…
                 </div>
               </div>
             )}
@@ -1031,28 +1031,28 @@ export function CodingSandbox({
             chatEndRef={chatEndRef}
           />
         </div>
-      </div>
+      </main>
     )
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-purple-50">
-      <header className="bg-purple-600 text-white px-4 py-3 flex items-center gap-3 shrink-0">
+    <main className="flex flex-col h-screen overflow-hidden bg-purple-50">
+      <header className="bg-purple-700 text-white px-4 py-3 flex items-center gap-3 shrink-0">
         <button onClick={async () => { await savePython(); router.back() }} className="text-purple-200 text-2xl">←</button>
         <div className="flex-1 min-w-0">
           <h1 className="font-black text-lg truncate">💻 {title}</h1>
           <p className="text-purple-200 text-xs flex items-center gap-2">
             {theme && <span>{theme}</span>}
-            {gradeBand && <span className="bg-purple-500 text-purple-100 font-bold px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide">{gradeBand}</span>}
+            {gradeBand && <span className="bg-purple-900/60 text-white font-bold px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide">{gradeBand}</span>}
           </p>
         </div>
         {headerStatus}
         <button onClick={savePython}
-          className="bg-purple-500 hover:bg-purple-400 text-white font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all">
+          className="bg-purple-900 hover:bg-purple-800 text-white font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all">
           Save
         </button>
         <form action="/api/v1/auth/logout" method="POST">
-          <button type="submit" className="text-purple-300 hover:text-white text-xs font-semibold ml-1">Sign out</button>
+          <button type="submit" className="text-purple-100 hover:text-white text-xs font-semibold ml-1">Sign out</button>
         </form>
       </header>
 
@@ -1085,7 +1085,7 @@ export function CodingSandbox({
           chatEndRef={chatEndRef}
         />
       </div>
-    </div>
+    </main>
   )
 }
 
@@ -1255,8 +1255,8 @@ function StepPanel({
           onMouseDown={e => e.preventDefault()}
           className={`font-black text-sm px-3 py-2 rounded-xl shrink-0 flex items-center gap-1.5 active:scale-95 transition-all
             ${isLast
-              ? 'bg-green-500 hover:bg-green-400 text-white'
-              : 'bg-yellow-400 hover:bg-yellow-500 text-white'}`}
+              ? 'bg-green-700 hover:bg-green-600 text-white'
+              : 'bg-yellow-400 hover:bg-yellow-300 text-yellow-950'}`}
         >
           {isLast ? '🎉 Done!' : '✅ Next →'}
         </button>

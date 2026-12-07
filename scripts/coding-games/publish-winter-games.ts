@@ -41,6 +41,7 @@ export const GAME_WEEKS: Record<GameSlug, number> = {
 }
 const BANDS: Band[] = ['g1-2', 'g3-4']
 const LOCK_KEY = 'kk-publish-winter-games'
+const PLACEHOLDER_THEME = /^Week \d+ Coding$/
 const CREATED_MARK = 'kk-winter-games'
 const DEMOTED_ORDER = 1000
 
@@ -51,9 +52,11 @@ interface Summary {
   action: 'publish' | 'rollback'
   items: { inserted: number; updated: number; unchanged: number }
   links: { inserted: number; existing: number; skippedOccupied: string[] }
+  /** Coding days whose placeholder theme ("Week N Coding") now names the game. */
+  themesSet: number
   weeksCreated: string[]
   daysCreated: string[]
-  rollback?: { linksDeleted: number; linksDemoted: number; itemsDeleted: number; weeksDeleted: number }
+  rollback?: { linksDeleted: number; linksDemoted: number; itemsDeleted: number; weeksDeleted: number; themesRestored: number }
   calendar: CalendarRow[]
   warnings: string[]
 }
@@ -161,11 +164,11 @@ async function publish(tx: Tx, s: Summary) {
       }
 
       for (const w of weeks) {
-        let days = await tx`SELECT id FROM curriculum_days WHERE curriculum_id = ${w.id} AND subject = 'coding' ORDER BY id`
+        let days = await tx`SELECT id, theme FROM curriculum_days WHERE curriculum_id = ${w.id} AND subject = 'coding' ORDER BY id`
         if (days.length === 0) {
           days = await tx`
             INSERT INTO curriculum_days (curriculum_id, day_of_week, subject, theme)
-            VALUES (${w.id}, 2, 'coding', ${game.title}) RETURNING id`
+            VALUES (${w.id}, 2, 'coding', ${game.title}) RETURNING id, theme`
           s.daysCreated.push(`${band} W${week}`)
         }
         for (const day of days) {
@@ -176,7 +179,14 @@ async function publish(tx: Tx, s: Summary) {
             ORDER BY cc.order_index ASC NULLS LAST, cc.id ASC`
           const mine = links.find(l => l.item_id === itemId)
           const first = links[0]
-          if (mine && first && first.id === mine.id) { s.links.existing++; continue }
+          // The day's subtitle on the dashboard and lesson page: only a placeholder theme is replaced.
+          const nameDay = async () => {
+            if (day.theme === null || PLACEHOLDER_THEME.test(day.theme)) {
+              await tx`UPDATE curriculum_days SET theme = ${game.title} WHERE id = ${day.id}`
+              s.themesSet++
+            }
+          }
+          if (mine && first && first.id === mine.id) { s.links.existing++; await nameDay(); continue }
           if (first && !mine && !isPlaceholder(first.title, first.metadata)) {
             s.links.skippedOccupied.push(`${band} W${week}: "${first.title}" kept (not a placeholder)`)
             continue
@@ -190,6 +200,7 @@ async function publish(tx: Tx, s: Summary) {
                      VALUES (${day.id}, ${itemId}, ${Math.min(0, minOrder - 1)})`
             s.links.inserted++
           }
+          await nameDay()
         }
       }
     }
@@ -197,10 +208,18 @@ async function publish(tx: Tx, s: Summary) {
 }
 
 async function rollback(tx: Tx, s: Summary) {
-  const r = { linksDeleted: 0, linksDemoted: 0, itemsDeleted: 0, weeksDeleted: 0 }
+  const r = { linksDeleted: 0, linksDemoted: 0, itemsDeleted: 0, weeksDeleted: 0, themesRestored: 0 }
   const slugs = GAMES.map(g => g.slug)
-  const items = await tx`SELECT id FROM content_items WHERE subject = 'coding' AND metadata->>'slug' IN ${tx(slugs)}`
+  const items = await tx`SELECT id, title FROM content_items WHERE subject = 'coding' AND metadata->>'slug' IN ${tx(slugs)}`
   for (const it of items) {
+    // Give the day back its placeholder name if it still carries the game's.
+    const named = await tx`
+      UPDATE curriculum_days d SET theme = 'Week ' || c.week_number || ' Coding'
+      FROM curriculum c
+      WHERE c.id = d.curriculum_id AND d.theme = ${it.title} AND c.theme IS DISTINCT FROM ${CREATED_MARK}
+        AND d.id IN (SELECT curriculum_day_id FROM curriculum_content WHERE content_item_id = ${it.id})
+      RETURNING d.id`
+    r.themesRestored += named.length
     const links = await tx`SELECT id FROM curriculum_content WHERE content_item_id = ${it.id}`
     for (const l of links) {
       const [{ n }] = await tx`SELECT count(*)::int AS n FROM coding_projects WHERE curriculum_content_id = ${l.id}`
@@ -275,6 +294,7 @@ export async function run(argv: string[], url = process.env.DATABASE_URL): Promi
     mode: apply ? 'apply' : 'dry-run', action,
     items: { inserted: 0, updated: 0, unchanged: 0 },
     links: { inserted: 0, existing: 0, skippedOccupied: [] },
+    themesSet: 0,
     weeksCreated: [], daysCreated: [], calendar: [], warnings: [],
   }
   try {
