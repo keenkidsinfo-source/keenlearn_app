@@ -85,7 +85,8 @@ export function buildCollection(
     let status: CodingEntryStatus
     if (!r.weekStartDate) status = 'available'
     else if (r.weekStartDate === currentStart) {
-      const codingDate = codingDow ? addDays(r.weekStartDate, codingDow - isoDow(r.weekStartDate)) : null
+      // First coding weekday on or after the start date (week starts are not always Mondays).
+      const codingDate = codingDow ? addDays(r.weekStartDate, (codingDow - isoDow(r.weekStartDate) + 7) % 7) : null
       status = codingDate === today ? 'today' : 'this-week'
     } else if (r.weekStartDate > today) status = 'upcoming'
     else status = 'past'
