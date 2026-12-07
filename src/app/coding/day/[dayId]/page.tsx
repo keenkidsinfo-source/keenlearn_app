@@ -4,7 +4,7 @@ import { redirect, notFound } from 'next/navigation'
 import { getSession } from '@/lib/auth/jwt'
 import { db } from '@/lib/db'
 import { curriculum, curriculumDays, curriculumContent, contentItems, codingProjects, studentSessions } from '@/lib/db/schema'
-import { eq, and } from 'drizzle-orm'
+import { eq, and, desc } from 'drizzle-orm'
 import { CodingSandbox } from './CodingSandbox'
 
 interface Props {
@@ -43,6 +43,8 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
       eq(codingProjects.studentId, session.sub),
       eq(codingProjects.curriculumContentId, curriculumContentId),
     ))
+    // Deterministic: if duplicates ever exist, the newest save wins.
+    .orderBy(desc(codingProjects.lastSavedAt))
     .limit(1)
 
   // Load saved step position (same mechanism as build page)
@@ -75,7 +77,10 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
   // Treat a tiny W7 save (≤5 KB, no R2 key) as if there's no project — it's the blank
   // default Scratch cat, not the student's actual work. This lets the starter/prev-week
   // fallback kick in and load the correct starting file instead of the empty canvas.
-  const projectIsTiny = project && !project.r2Key && (project.projectData?.length ?? 0) <= 5000
+  // Lessons published with a stable slug (the winter games onward) never use
+  // this heuristic: any existing save wins over the starter, even an
+  // intentionally empty one.
+  const projectIsTiny = !meta?.slug && project && !project.r2Key && (project.projectData?.length ?? 0) <= 5000
   const effectiveProject = (fresh || projectIsTiny) ? null : project
 
   const projectUrl = (language === 'scratch' && effectiveProject && (effectiveProject.projectData || effectiveProject.r2Key))
@@ -92,7 +97,7 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
   // Skip when the student clicked "Start fresh" or metadata opts out.
   let starterUrl: string | null = null
   if ((!project || projectIsTiny) && language === 'scratch' && !fresh) {
-    if (!meta?.noStarterFallback) {
+    if (!meta?.noStarterFallback && !meta?.slug) {
       // 1. Try prev-week project first — students continue their own work
       try {
         const [thisCurriculum] = await db
@@ -155,6 +160,10 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
 
   return (
     <CodingSandbox
+      // Remount per lesson so client-side navigation never carries one
+      // lesson's editor, saves or Python view into another.
+      key={curriculumContentId}
+      studentId={session.sub}
       contentItemId={curriculumContentId}
       sessionContentItemId={item.id}
       title={item.title}

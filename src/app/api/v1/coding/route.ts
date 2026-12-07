@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { codingProjects, curriculumContent, studentSessions } from '@/lib/db/schema'
-import { eq, sql } from 'drizzle-orm'
+import { and, desc, eq, sql } from 'drizzle-orm'
 import { apiOk, apiError } from '@/lib/utils'
 
 async function upsertCodingSession(studentId: string, curriculumContentId: string) {
@@ -62,6 +62,28 @@ export async function POST(req: NextRequest) {
     }
 
     const { title, language, curriculumContentId, projectJson } = parsed.data
+
+    // Idempotent per student + lesson: a second create (the 8 s first-save
+    // racing a manual Save, two tabs, an emergency-backup upload) updates the
+    // existing project instead of creating a duplicate.
+    if (curriculumContentId) {
+      const [existing] = await db
+        .select({ id: codingProjects.id })
+        .from(codingProjects)
+        .where(and(eq(codingProjects.studentId, studentId), eq(codingProjects.curriculumContentId, curriculumContentId)))
+        .orderBy(desc(codingProjects.lastSavedAt))
+        .limit(1)
+      if (existing) {
+        const [project] = await db
+          .update(codingProjects)
+          // An empty create never blanks an existing save.
+          .set(projectJson ? { projectData: projectJson, lastSavedAt: new Date() } : { lastSavedAt: new Date() })
+          .where(and(eq(codingProjects.id, existing.id), eq(codingProjects.studentId, studentId)))
+          .returning()
+        await upsertCodingSession(studentId, curriculumContentId)
+        return apiOk(project, 200)
+      }
+    }
 
     const [project] = await db
       .insert(codingProjects)

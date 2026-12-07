@@ -49601,15 +49601,15 @@ class Interface extends react__WEBPACK_IMPORTED_MODULE_2___default.a.Component {
                     }
                   } catch(e) { console.warn('[KK] toolbox refresh failed:', e); }
                   window.__kkProjectLoaded = true;
-                  window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*');
+                  window.parent.postMessage({type:'KK_PROJECT_LOADED'}, window.location.origin);
                 }, 500);
               })
-              .catch(function(e) { console.warn('[KK] loadProject failed:',e); window.__kkProjectLoaded = true; window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*'); });
+              .catch(function(e) { console.warn('[KK] loadProject failed:',e); window.__kkProjectLoaded = false; window.parent.postMessage({type:'KK_PROJECT_LOAD_FAILED'}, window.location.origin); });
           }
         } else {
-          window.__kkProjectLoaded = true; window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*');
+          window.__kkProjectLoaded = true; window.parent.postMessage({type:'KK_PROJECT_LOADED'}, window.location.origin);
         }
-      } catch(e) { console.warn('[KK] ls load failed',e); window.__kkProjectLoaded = true; window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*'); }
+      } catch(e) { console.warn('[KK] ls load failed',e); window.__kkProjectLoaded = false; window.parent.postMessage({type:'KK_PROJECT_LOAD_FAILED'}, window.location.origin); }
     }
   }
   handleUpdateProjectTitle(title, isDefault) {
@@ -49625,6 +49625,8 @@ class Interface extends react__WEBPACK_IMPORTED_MODULE_2___default.a.Component {
     // directly into an already-running VM without needing a second iframe load.
     window.addEventListener('message', function(ev) {
       if (!ev.data || ev.data.type !== 'KK_LOAD_PROJECT') return;
+      // KeenKids: only the same-origin parent page may load a project.
+      if (ev.origin !== window.location.origin || ev.source !== window.parent) return;
       var data = ev.data.data;
       if (!data || !window.vm) return;
       try {
@@ -49647,16 +49649,16 @@ class Interface extends react__WEBPACK_IMPORTED_MODULE_2___default.a.Component {
               }
             } catch(e2) { console.warn('[KK] toolbox refresh after KK_LOAD_PROJECT failed:', e2); }
             window.__kkProjectLoaded = true;
-            window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*');
+            window.parent.postMessage({type:'KK_PROJECT_LOADED'}, window.location.origin);
           })
           .catch(function(err) {
             console.warn('[KK] KK_LOAD_PROJECT loadProject failed:', err);
-            window.__kkProjectLoaded = true;
-            window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*');
+            window.__kkProjectLoaded = false;
+            window.parent.postMessage({type:'KK_PROJECT_LOAD_FAILED'}, window.location.origin);
           });
       } catch(err) {
         console.warn('[KK] KK_LOAD_PROJECT error:', err);
-        window.parent.postMessage({type:'KK_PROJECT_LOADED'}, '*');
+        window.parent.postMessage({type:'KK_PROJECT_LOAD_FAILED'}, window.location.origin);
       }
     });
   }

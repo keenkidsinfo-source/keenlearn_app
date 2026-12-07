@@ -2,10 +2,55 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import type { GradeBand } from '@/lib/db/schema'
 import { TutorialScreen, type TutorialStep } from './TutorialScreen'
 import { evaluateLevel, badgeDisplay } from '@/lib/coding/levelChecks'
 import type { LevelDef } from '@/lib/coding/levelChecks'
+
+// The Python companion (translator + panel) loads only when a child opens it.
+const PythonPanel = dynamic(() => import('./python/PythonPanel'), {
+  ssr: false,
+  loading: () => <div className="p-5 text-sm text-[#6b5a45]">Opening Python…</div>,
+})
+
+// Versioned so a returning browser never pairs this page with a stale cached
+// editor: /scratch/* is served with a one-year immutable cache (vercel.json).
+// Bump together with js/editor.js?v= in public/scratch/editor.html.
+const EDITOR_URL = '/scratch/editor.html?v=16'
+
+// TurboWarp's GUI has a fixed 1024px minimum width. Side by side only when
+// the editor keeps that width and the code still gets ~320px (a 1366px
+// Chromebook qualifies); otherwise Python opens as a sheet over the editor.
+const EDITOR_MIN_WIDTH = 1026
+const PANEL_MIN_WIDTH = 320
+const SIDE_BY_SIDE_QUERY = `(min-width: ${EDITOR_MIN_WIDTH + PANEL_MIN_WIDTH}px)`
+const maxPanelWidth = () => Math.max(PANEL_MIN_WIDTH, Math.min(560, window.innerWidth - EDITOR_MIN_WIDTH))
+
+/** Small stage while Python sits beside the editor; the GUI action TurboWarp's own stage-size buttons use. */
+function setEditorStageSize(iframe: HTMLIFrameElement | null, size: 'small' | 'large') {
+  try {
+    const store = (iframe?.contentWindow as any)?.ReduxStore
+    store?.dispatch({ type: 'scratch-gui/StageSize/SET_STAGE_SIZE', stageSize: size })
+  } catch { /* editor not ready — harmless */ }
+}
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const update = () => setMatches(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [query])
+  return matches
+}
+
+/** Emergency backups are per student so a shared Chromebook never hands one child's work to another. */
+function pendingSaveKey(studentId: string) {
+  return `kk_pending_save:${studentId}`
+}
 
 interface Challenge {
   id: string
@@ -16,6 +61,7 @@ interface Challenge {
 }
 
 interface Props {
+  studentId: string
   contentItemId: string
   sessionContentItemId: string   // content_items.id — used for step progress persistence
   title: string
@@ -92,7 +138,7 @@ function speak(text: string, baseRate = 0.6) {
 }
 
 export function CodingSandbox({
-  contentItemId, sessionContentItemId, title, theme, language, projectId, projectUrl,
+  studentId, contentItemId, sessionContentItemId, title, theme, language, projectId, projectUrl,
   starterUrl, savedCode, gradeBand, challenge, tagline, steps, initialStep = 0, g12StopAfter, levels,
   teacherOnly, challenges, unlockedChallenges = [],
   tutorialSteps, tutorialSeen = false, sessionDataRaw = {},
@@ -273,6 +319,38 @@ export function CodingSandbox({
   }, [language, levels, steps, handleStepChange, awardBadge, showCelebration])
 
   const [hasProject, setHasProject]   = useState(!!projectId)
+  // 'fetch' = the saved project didn't download; 'open' = the editor couldn't open it
+  const [loadError, setLoadError] = useState<null | 'fetch' | 'open'>(null)
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [pythonOpen, setPythonOpen] = useState(false)
+  const [pythonMounted, setPythonMounted] = useState(false)
+  const [panelWidth, setPanelWidth] = useState(PANEL_MIN_WIDTH)
+  const sideBySide = useMediaQuery(SIDE_BY_SIDE_QUERY)
+  const pythonButtonRef = useRef<HTMLButtonElement>(null)
+  const togglePython = useCallback(() => {
+    setPythonMounted(true)
+    setPythonOpen(v => {
+      if (v) {
+        // Back to the blocks: hand focus to the editor, not the page.
+        requestAnimationFrame(() => iframeRef.current?.focus())
+      } else {
+        setPanelWidth(w => Math.min(Math.max(w, PANEL_MIN_WIDTH), maxPanelWidth()))
+        setChatOpen(false) // only one side panel fits beside the editor
+      }
+      return !v
+    })
+  }, [])
+  const toggleKeeBot = useCallback(() => {
+    setChatOpen(v => {
+      if (!v) setPythonOpen(false)
+      return !v
+    })
+  }, [])
+  // Beside the editor: small stage so the blocks keep their room; restore on close.
+  useEffect(() => {
+    if (!sideBySide) return
+    setEditorStageSize(iframeRef.current, pythonOpen ? 'small' : 'large')
+  }, [pythonOpen, sideBySide])
   // iframeSrc starts null on both server and client to avoid hydration mismatches.
   // The iframe URL is set in useEffect after mount:
   //   • saved projects: existing useEffect loads from projectUrl → sets iframeSrc
@@ -445,6 +523,16 @@ export function CodingSandbox({
   // so by the time KK_PROJECT_LOADED fires, the project is already loaded. Just gate saves.
   useEffect(() => {
     const handler = (e: MessageEvent) => {
+      // Only our own same-origin editor iframe may signal readiness.
+      if (e.origin !== window.location.origin) return
+      if (!iframeRef.current || e.source !== iframeRef.current.contentWindow) return
+      if (e.data?.type === 'KK_PROJECT_LOAD_FAILED') {
+        // The saved project could not be opened. Never autosave the blank
+        // editor over it — show a retry instead.
+        projectReadyRef.current = false
+        setLoadError('open')
+        return
+      }
       if (e.data?.type !== 'KK_PROJECT_LOADED') return
       projectReadyRef.current = true
       // Trigger an immediate save 8 s after project loads so brand-new projects
@@ -498,7 +586,8 @@ export function CodingSandbox({
 
       // 1. Emergency backup to localStorage (always works, no size limit)
       try {
-        localStorage.setItem('kk_pending_save', JSON.stringify({
+        localStorage.setItem(pendingSaveKey(studentId), JSON.stringify({
+          studentId,
           projectId:        currentProjectId.current,
           contentItemId,
           title,
@@ -524,26 +613,33 @@ export function CodingSandbox({
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [language, contentItemId, title])
+  }, [language, contentItemId, title, studentId])
 
   // ── On mount: recover any pending save from a previous session ───────────
   // If the page was closed/refreshed before the keepalive save could complete,
   // the emergency localStorage backup gets uploaded to DB here, automatically.
   useEffect(() => {
     if (language !== 'scratch') return
-    const raw = localStorage.getItem('kk_pending_save')
+    // Legacy unkeyed backups can't be tied to a student: a shared Chromebook
+    // could upload one child's work into another child's account. Only an
+    // existing project id (ownership-checked by the server) is still recovered.
+    const legacy = localStorage.getItem('kk_pending_save')
+    const key = legacy ? 'kk_pending_save' : pendingSaveKey(studentId)
+    const raw = legacy ?? localStorage.getItem(key)
     if (!raw) return
     try {
       const pending = JSON.parse(raw)
+      if (legacy && !pending.projectId) { localStorage.removeItem('kk_pending_save'); return }
+      if (!legacy && pending.studentId !== studentId) return
       // Only recover if it's for the same content item (same coding session)
       if (pending.contentItemId !== contentItemId) return
       // Don't recover if it's older than 2 hours (stale — something went wrong)
       if (Date.now() - pending.savedAt > 2 * 60 * 60 * 1000) {
-        localStorage.removeItem('kk_pending_save')
+        localStorage.removeItem(key)
         return
       }
       // Remove immediately so a crash during upload doesn't loop
-      localStorage.removeItem('kk_pending_save')
+      localStorage.removeItem(key)
       // Upload — this runs BEFORE the saved project loads from projectUrl,
       // so it brings the DB up to date before TurboWarp reads it.
       console.log('[KK] Recovering emergency save from localStorage…')
@@ -566,7 +662,7 @@ export function CodingSandbox({
           console.log('[KK] Emergency save recovered successfully')
         }
       }).catch(e => console.warn('[KK] Emergency save recovery failed:', e))
-    } catch { localStorage.removeItem('kk_pending_save') }
+    } catch { localStorage.removeItem(key) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // intentionally runs only once on mount
 
@@ -576,24 +672,29 @@ export function CodingSandbox({
     localStorage.removeItem('kk_project')
     // For blank new projects: set iframeSrc here (not in useState) so the
     // iframe mounts only on the client, avoiding a hydration mismatch.
-    setIframeSrc('/scratch/editor.html')
+    setIframeSrc(EDITOR_URL)
   }, [language, projectUrl, starterUrl])
 
   // ── Fetch saved project → localStorage → TurboWarp (single load) ────────────
   useEffect(() => {
     if (!projectUrl) return
     let cancelled = false
-    fetch(projectUrl)
-      .then(r => r.ok ? r.text() : null)
+    setLoadError(null)
+    fetch(projectUrl, { cache: 'no-store' })
+      .then(r => r.ok ? r.text() : Promise.reject(new Error(`status ${r.status}`)))
       .then(data => {
-        if (!cancelled && data) {
-          localStorage.setItem('kk_project', data)
-          setIframeSrc('/scratch/editor.html')
-        }
+        if (cancelled) return
+        if (!data) throw new Error('empty project')
+        localStorage.setItem('kk_project', data)
+        setIframeSrc(EDITOR_URL)
       })
-      .catch(e => console.warn('[KK] project fetch failed', e))
+      .catch(e => {
+        // Never fall back to a blank editor here: autosave would overwrite the saved project.
+        console.warn('[KK] project fetch failed', e)
+        if (!cancelled) setLoadError('fetch')
+      })
     return () => { cancelled = true }
-  }, [projectUrl])
+  }, [projectUrl, loadAttempt])
 
   // ── Pre-fetch starter → localStorage → TurboWarp (single load, no reload) ───
   // For brand-new projects: fetch the starter .sb3 BEFORE the iframe opens so
@@ -624,7 +725,7 @@ export function CodingSandbox({
       } catch (err) {
         console.warn('[KK] starter fetch failed, starting blank', err)
       }
-      if (!cancelled) setIframeSrc('/scratch/editor.html')
+      if (!cancelled) setIframeSrc(EDITOR_URL)
     }
     loadStarter()
     return () => { cancelled = true }
@@ -747,7 +848,7 @@ export function CodingSandbox({
               // Write to localStorage then reload — single-load approach
               localStorage.setItem('kk_project', base64)
               projectReadyRef.current = false
-              setIframeSrc('/scratch/editor.html')
+              setIframeSrc(EDITOR_URL)
               setEditorKey(k => k + 1) // remount so the new project loads
             }}
           />
@@ -771,12 +872,22 @@ export function CodingSandbox({
               }
               if (lastSb3) localStorage.setItem('kk_project', lastSb3)
               projectReadyRef.current = false
-              setIframeSrc('/scratch/editor.html')
+              setIframeSrc(EDITOR_URL)
               setEditorKey(k => k + 1) // remount: same URL would not reload
             }}
             className="text-purple-300 hover:text-white text-xs font-semibold shrink-0"
             title="Reload coding editor (fixes missing blocks)"
           >🔄 Reload</button>
+          <button
+            ref={pythonButtonRef}
+            type="button"
+            onClick={togglePython}
+            aria-pressed={pythonOpen}
+            aria-controls="python-panel"
+            className={`font-bold px-3 py-1 rounded-xl text-sm transition-colors shrink-0 border-2 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white
+              ${pythonOpen ? 'bg-[#fbf6ea] text-[#2b2118] border-[#fbf6ea]' : 'bg-transparent text-white border-white/70 hover:bg-white/10'}`}
+            title="See your blocks as Python"
+          >{pythonOpen ? 'Hide Python' : 'Show Python'}</button>
           <button
             onClick={saveScratch}
             className={`font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all shrink-0
@@ -824,7 +935,7 @@ export function CodingSandbox({
             onComplete={handleStepComplete}
             onDone={() => router.push('/dashboard')}
             onSpeak={(text) => speak(text, ttsRate)}
-            onKeeBotToggle={() => setChatOpen(v => !v)}
+            onKeeBotToggle={toggleKeeBot}
             keeBotOpen={chatOpen}
             gradeBand={gradeBand ?? undefined}
             open={stepsOpen}
@@ -834,19 +945,50 @@ export function CodingSandbox({
 
         {/* Main area: iframe + optional KeeBot side panel, side by side */}
         <div className="flex-1 flex flex-row overflow-hidden min-h-0">
-          <div className="relative flex-1 flex flex-col min-h-0">
-            {iframeSrc ? (
+          <div className="relative flex-1 flex flex-col min-h-0 min-w-0">
+            {loadError ? (
+              <div role="alert" className="flex-1 flex items-center justify-center bg-[#fbf6ea] p-6">
+                <div className="max-w-md text-center text-[#2b2118]">
+                  <p className="text-lg font-black">We couldn&apos;t open your saved project.</p>
+                  <p className="mt-2 text-[15px] leading-relaxed">Your saved work is still safe. Nothing was changed.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoadError(null)
+                      projectReadyRef.current = false
+                      setIframeSrc(null)
+                      setLoadAttempt(a => a + 1)
+                      setEditorKey(k => k + 1)
+                    }}
+                    className="mt-4 min-h-[44px] rounded-xl bg-purple-600 px-5 font-bold text-white hover:bg-purple-500 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#2b2118]"
+                  >Try again</button>
+                </div>
+              </div>
+            ) : iframeSrc ? (
               <iframe
                 key={editorKey}
                 ref={iframeRef}
                 src={iframeSrc}
-                className="flex-1 w-full border-0 min-h-0"
+                className="flex-1 w-full border-0 min-h-0 [pointer-events:var(--kk-iframe-pe,auto)]"
                 allow="microphone; camera"
                 title="Scratch Editor"
               />
             ) : (
               <div className="flex-1 flex items-center justify-center bg-white">
                 <p className="text-purple-400 text-sm animate-pulse">Loading your project…</p>
+              </div>
+            )}
+            {/* Narrow screens: Python covers the editor as a sheet. The iframe
+                stays mounted underneath, so blocks and scroll position survive. */}
+            {pythonMounted && !sideBySide && (
+              <div className={`absolute inset-0 z-20 ${pythonOpen ? '' : 'hidden'}`}>
+                <PythonPanel
+                  iframeRef={iframeRef}
+                  open={pythonOpen}
+                  generation={`${contentItemId}:${editorKey}`}
+                  onClose={togglePython}
+                  variant="sheet"
+                />
               </div>
             )}
             {/* First-visit hint — no saved project yet */}
@@ -859,10 +1001,27 @@ export function CodingSandbox({
             )}
           </div>
 
+          {/* Wide screens: Python beside the editor, width adjustable */}
+          {pythonMounted && sideBySide && (
+            <div
+              className={`relative shrink-0 border-l-2 border-[#2b2118] transition-[width] duration-[180ms] ease-out motion-reduce:transition-none ${pythonOpen ? '' : 'hidden'}`}
+              style={{ width: panelWidth }}
+            >
+              <PanelResizer width={panelWidth} onChange={setPanelWidth} />
+              <PythonPanel
+                iframeRef={iframeRef}
+                open={pythonOpen}
+                generation={`${contentItemId}:${editorKey}`}
+                onClose={togglePython}
+                variant="side"
+              />
+            </div>
+          )}
+
           {/* KeeBot side panel — sits beside the iframe on lg+; overlay on small screens */}
           <KeeBotPanel
             open={chatOpen}
-            onToggle={() => setChatOpen(v => !v)}
+            onToggle={toggleKeeBot}
             messages={messages}
             input={chatInput}
             onInputChange={setChatInput}
@@ -927,6 +1086,43 @@ export function CodingSandbox({
         />
       </div>
     </div>
+  )
+}
+
+// ── Python panel resize handle — pointer drag or arrow keys ─────────────────
+function PanelResizer({ width, onChange }: { width: number; onChange: (w: number) => void }) {
+  const clamp = (w: number) => Math.round(Math.min(Math.max(w, PANEL_MIN_WIDTH), maxPanelWidth()))
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the Python panel"
+      aria-valuenow={width}
+      aria-valuemin={PANEL_MIN_WIDTH}
+      aria-valuemax={560}
+      tabIndex={0}
+      onKeyDown={e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); onChange(clamp(width + 32)) }
+        if (e.key === 'ArrowRight') { e.preventDefault(); onChange(clamp(width - 32)) }
+      }}
+      onPointerDown={e => {
+        const startX = e.clientX
+        const startW = width
+        const el = e.currentTarget
+        el.setPointerCapture(e.pointerId)
+        // The iframe would swallow pointer events mid-drag; pause it.
+        document.body.style.setProperty('--kk-iframe-pe', 'none')
+        const move = (ev: PointerEvent) => onChange(clamp(startW + (startX - ev.clientX)))
+        const up = () => {
+          el.removeEventListener('pointermove', move)
+          el.removeEventListener('pointerup', up)
+          document.body.style.removeProperty('--kk-iframe-pe')
+        }
+        el.addEventListener('pointermove', move)
+        el.addEventListener('pointerup', up)
+      }}
+      className="absolute -left-[7px] top-0 z-10 h-full w-3 cursor-col-resize touch-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#6d28d9]"
+    />
   )
 }
 

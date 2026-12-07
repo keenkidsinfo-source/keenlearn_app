@@ -59,7 +59,7 @@ Do this as a real student in the deployed app, not localhost.
 If you modify `public/scratch/js/editor.js`, bump the version in `public/scratch/editor.html`:
 
 ```html
-<script src="js/editor.js?v=15"></script>
+<script src="js/editor.js?v=16"></script>
 ```
 
 Increment by 1 each time. Without this, students' browsers serve the old cached file.
