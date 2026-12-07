@@ -73,16 +73,15 @@ export async function openCategory(page: Page, name: string) {
  */
 export async function dragFromPalette(page: Page, text: RegExp, to: { x: number; y: number } | { under: RegExp } | { into: RegExp }) {
   const f = editor(page)
-  const block = f.locator('.blocklyFlyout .blocklyBlockCanvas > g.blocklyDraggable').filter({ hasText: text }).first()
-  await block.scrollIntoViewIfNeeded().catch(() => {})
+  const block = f.locator('.blocklyFlyout .blocklyBlockCanvas > g.blocklyDraggable').filter({ hasText: text, visible: true }).first()
   const b = (await block.boundingBox())!
   let dest: { x: number; y: number }
   if ('into' in to) {
     // Inside a C block's mouth (repeat, forever, if).
-    const c = (await f.locator('.blocklyWorkspace > .blocklyBlockCanvas g.blocklyDraggable').filter({ hasText: to.into }).last().boundingBox())!
+    const c = (await f.locator('.blocklyWorkspace > .blocklyBlockCanvas g.blocklyDraggable').filter({ hasText: to.into, visible: true }).last().boundingBox())!
     dest = { x: c.x + 24, y: c.y + 46 }
   } else if ('under' in to) {
-    const anchor = (await f.locator('.blocklyWorkspace > .blocklyBlockCanvas g.blocklyDraggable').filter({ hasText: to.under }).last().boundingBox())!
+    const anchor = (await f.locator('.blocklyWorkspace > .blocklyBlockCanvas g.blocklyDraggable').filter({ hasText: to.under, visible: true }).last().boundingBox())!
     dest = { x: anchor.x + 6, y: anchor.y + anchor.height + 10 }
   } else {
     const ws = (await f.locator('.blocklyWorkspace > .blocklyBlockCanvas').first().boundingBox())!

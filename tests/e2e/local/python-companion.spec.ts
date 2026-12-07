@@ -28,7 +28,7 @@ test.describe('Python companion in the real editor', () => {
 
     // Drag a real block under the say block → live Python.
     await openCategory(page, 'Motion')
-    await dragFromPalette(page, /^10movesteps$/, { under: /Ready to ski/ })
+    await dragFromPalette(page, /^10movesteps$/, { under: /Ready.to.ski/ })
     await expect(panel(page)).toContainText('sprite.move(10)')
 
     // Change 10 → 25.
@@ -41,23 +41,24 @@ test.describe('Python companion in the real editor', () => {
 
     // Nest: a repeat block wraps the stack below where it is dropped.
     await openCategory(page, 'Control')
-    await dragFromPalette(page, /^repeat10$/, { under: /25steps|steps25/ })
+    await dragFromPalette(page, /^10repeat$/, { under: /^25movesteps$/ })
     await expect(panel(page)).toContainText('for count in range(10):')
     await openCategory(page, 'Motion')
-    await dragFromPalette(page, /^turn15degrees$/, { into: /^repeat/ })
+    await dragFromPalette(page, /^15turndegrees$/, { into: /^10repeat$/ })
     await expect(panel(page)).toContainText(/for count in range\(10\):\s+sprite\.turn_right\(15\)/)
+
+    // Undo the nested turn (workspace undo, Ctrl+Z on the code area). Scratch
+    // clears the undo history on a sprite switch, so undo comes first.
+    await editor(page).locator('.blocklyMainBackground').first().click({ position: { x: 500, y: 400 } })
+    await page.keyboard.press('Control+z')
+    await expect(panel(page)).not.toContainText('sprite.turn_right(15)')
+    await expect(panel(page)).toContainText('sprite.move(25)')
 
     // Switch sprite → the panel follows; the Tree has no blocks yet.
     await selectSprite(page, 'Tree')
     await expect(panel(page)).toContainText('Python · Tree')
     await expect(panel(page)).toContainText('Tree has no blocks yet. Add a green flag block to see it here.')
     await selectSprite(page, 'Skier')
-    await expect(panel(page)).toContainText('sprite.move(25)')
-
-    // Undo the repeat (workspace undo, Ctrl+Z on the code area).
-    await editor(page).locator('.blocklyMainBackground').first().click({ position: { x: 500, y: 400 } })
-    await page.keyboard.press('Control+z')
-    await expect(panel(page)).not.toContainText('sprite.turn_right(15)')
     await expect(panel(page)).toContainText('sprite.move(25)')
 
     // Close and reopen: fresh snapshot, iframe never remounted.
@@ -89,13 +90,14 @@ test.describe('Python companion in the real editor', () => {
     // Give Ben a save to protect.
     const dayId = await codingDayId('g3-4', 13)
     const contentId = await db(async sql => (await sql`SELECT id FROM curriculum_content WHERE curriculum_day_id = ${dayId} ORDER BY order_index LIMIT 1`)[0].id)
-    const created = await page.request.post('/api/v1/coding', { data: { curriculumContentId: contentId, title: 'Mine', language: 'scratch', projectJson: '{"targets":[],"meta":{}}' } })
+    // Over 5 KB so the legacy tiny-save rule treats it as a real save.
+    const created = await page.request.post('/api/v1/coding', { data: { curriculumContentId: contentId, title: 'Mine', language: 'scratch', projectJson: 'data:application/zip;base64,' + 'A'.repeat(6000) } })
     expect(created.ok()).toBe(true)
     const writes: string[] = []
     page.on('request', r => { if (/\/api\/v1\/coding(\/[^/]+)?$/.test(new URL(r.url()).pathname) && ['PUT', 'POST'].includes(r.method())) writes.push(r.url()) })
     await page.route('**/api/v1/coding/*/data', route => route.fulfill({ status: 500, body: 'boom' }))
     await page.goto(`/coding/day/${dayId}`)
-    await expect(page.getByRole('alert')).toContainText("We couldn't open your saved project.")
+    await expect(page.getByText("We couldn't open your saved project.")).toBeVisible()
     await page.waitForTimeout(10_000) // past the 8 s first-save timer
     expect(writes).toEqual([])
     // Retry works once the server recovers.
