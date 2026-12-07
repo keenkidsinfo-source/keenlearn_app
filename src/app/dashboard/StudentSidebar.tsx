@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import type { WeekNav } from '@/lib/student-week-nav'
+import { HomeIcon, BuildIcon, SpeakingIcon, ScienceIcon, CodingIcon, SignOutIcon } from '@/components/student/icons'
 
 interface Props {
   nav: WeekNav
@@ -12,11 +13,11 @@ interface Props {
 }
 
 const ITEMS = [
-  { key: 'home',            label: 'Home',     emoji: '🏠' },
-  { key: 'build',           label: 'Build Day', emoji: '🔧' },
-  { key: 'public_speaking', label: 'Speaking',  emoji: '🎤' },
-  { key: 'science',         label: 'Science',   emoji: '🔬' },
-  { key: 'coding',          label: 'Coding',    emoji: '💻' },
+  { key: 'home',            label: 'Home',      Icon: HomeIcon },
+  { key: 'build',           label: 'Build Day', Icon: BuildIcon },
+  { key: 'public_speaking', label: 'Speaking',  Icon: SpeakingIcon },
+  { key: 'science',         label: 'Science',   Icon: ScienceIcon },
+  { key: 'coding',          label: 'Coding',    Icon: CodingIcon },
 ] as const
 
 function getHref(key: string, nav: WeekNav, gradeBand: 'g1-2' | 'g3-4' | null): string | null {
@@ -47,45 +48,34 @@ export function StudentSidebar({ nav, gradeBand, name }: Props) {
   const firstName = name?.split(' ')[0] ?? null
 
   return (
-    <aside className="w-20 md:w-48 flex-shrink-0 bg-white border-r border-gray-100 flex flex-col h-screen sticky top-0">
-      {/* Logo + name + sign out */}
-      <div className="px-3 py-3 border-b border-gray-100 flex flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xl font-black text-keen-600 shrink-0">KK</span>
-          <span className="hidden md:block text-xs font-black text-gray-400 uppercase tracking-widest">Learn</span>
-        </div>
+    <aside className="storybook sticky top-0 flex h-screen w-20 flex-shrink-0 flex-col border-r border-paper-edge bg-paper-deep md:w-48">
+      {/* Wordmark + name */}
+      <div className="flex flex-col gap-1 px-3 pb-3 pt-4 md:px-4">
+        <p className="font-display text-2xl font-semibold leading-none text-ink">
+          <span className="md:hidden" aria-hidden="true">KK</span>
+          <span className="sr-only md:not-sr-only">KeenKids</span>
+        </p>
         {firstName && (
-          <p className="hidden md:block text-base font-bold text-gray-800 truncate">Hi, {firstName}! 👋</p>
+          <p className="hidden truncate text-lg font-bold text-ink-soft md:block">Hi, {firstName}!</p>
         )}
-        <form action="/api/v1/auth/logout" method="POST">
-          <button
-            type="submit"
-            className="hidden md:flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-500 transition-all"
-          >
-            <span>🚪</span>
-            <span>Sign out</span>
-          </button>
-          {/* Icon-only on small sidebar */}
-          <button
-            type="submit"
-            className="md:hidden text-base text-gray-400 hover:text-red-500 transition-all"
-          >
-            🚪
-          </button>
-        </form>
       </div>
 
-      <nav className="flex-1 py-3 flex flex-col gap-1 px-2">
-        {ITEMS.map(({ key, label, emoji }) => {
+      <nav aria-label="Student" className="flex flex-1 flex-col gap-1 px-2 py-2 md:px-3">
+        {ITEMS.map(({ key, label, Icon }) => {
           const href = getHref(key, nav, gradeBand)
           const active = isActive(key, pathname)
           const disabled = !href
 
           if (disabled) {
             return (
-              <div key={key} className="flex items-center gap-3 px-3 py-2.5 rounded-xl opacity-30 cursor-not-allowed">
-                <span className="text-xl w-6 text-center">{emoji}</span>
-                <span className="hidden md:block text-xs font-semibold text-gray-400">{label}</span>
+              <div
+                key={key}
+                aria-disabled="true"
+                title={`${label} is not open yet`}
+                className="flex min-h-[48px] cursor-not-allowed items-center justify-center gap-3 rounded-xl px-3 text-ink-faint opacity-50 md:justify-start"
+              >
+                <Icon size={24} className="shrink-0" />
+                <span className="sr-only md:not-sr-only md:text-base md:font-semibold">{label}</span>
               </div>
             )
           }
@@ -94,20 +84,30 @@ export function StudentSidebar({ nav, gradeBand, name }: Props) {
             <Link
               key={key}
               href={href}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all',
+                'flex min-h-[48px] items-center justify-center gap-3 rounded-xl px-3 transition-colors duration-150 md:justify-start',
                 active
-                  ? 'bg-keen-100 text-keen-700 font-black'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-semibold'
+                  ? 'bg-white text-ink font-extrabold'
+                  : 'text-ink-soft font-semibold hover:bg-white/60 hover:text-ink',
               )}
             >
-              <span className="text-xl w-6 text-center">{emoji}</span>
-              <span className="hidden md:block text-xs">{label}</span>
+              <Icon size={24} className={cn('shrink-0', active && 'text-accent')} />
+              <span className="sr-only md:not-sr-only md:text-base">{label}</span>
             </Link>
           )
         })}
       </nav>
 
+      <form action="/api/v1/auth/logout" method="POST" className="border-t border-paper-edge px-2 py-3 md:px-3">
+        <button
+          type="submit"
+          className="flex min-h-[48px] w-full items-center justify-center gap-3 rounded-xl px-3 text-base font-semibold text-ink-soft transition-colors duration-150 hover:bg-white/60 hover:text-ink md:justify-start"
+        >
+          <SignOutIcon size={22} className="shrink-0" />
+          <span className="sr-only md:not-sr-only">Sign out</span>
+        </button>
+      </form>
     </aside>
   )
 }

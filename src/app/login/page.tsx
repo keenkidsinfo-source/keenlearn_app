@@ -3,6 +3,11 @@
 import { useState, Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { AlertIcon, ArrowRightIcon, ChevronLeftIcon, ClockIcon } from '@/components/student/icons'
+import { LoginArt } from './LoginArt'
+
+/** Shared text-field look for the login steps. */
+const FIELD = 'w-full rounded-2xl border-2 border-paper-edge bg-paper px-4 py-3 text-ink placeholder:text-ink-faint transition-colors duration-150 focus:border-accent focus:bg-white focus:outline-none'
 
 type LoginStep = 'select-type' | 'enter-name' | 'disambiguate' | 'enter-pin' | 'teacher-form'
 
@@ -126,145 +131,166 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-keen-100 to-white flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-1 bg-keen-600 text-white text-sm font-black px-3 py-1 rounded-xl mb-3 tracking-wide">KK·LEARN</div>
-          <h1 className="text-4xl font-black text-keen-700">KeenKids</h1>
-          <p className="text-gray-500 mt-1">Learn something awesome today!</p>
+    <main className="storybook min-h-screen">
+      <div className="mx-auto grid min-h-screen max-w-5xl content-center items-center gap-6 px-5 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] md:gap-14 md:px-10">
+        {/* Title page */}
+        <div className="flex flex-col gap-2 md:gap-3">
+          <h1 className="font-display text-[2.5rem] font-semibold leading-none text-ink md:text-[3.75rem]">
+            KeenKids Learn
+          </h1>
+          <p className="text-lg text-ink-soft md:text-xl">Learn something awesome today!</p>
+          <LoginArt className="mt-6 hidden w-full max-w-sm md:block" />
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 mb-4 text-center font-semibold">
-            {error}
-          </div>
-        )}
+        {/* Step panel */}
+        <div className="rounded-[1.5rem] border border-paper-edge bg-white p-6 sm:p-8">
+          {error && (
+            <div role="alert" className="mb-5 flex items-start gap-2 rounded-xl border border-[#E7B7BD] bg-[#FCEBED] px-4 py-3 text-base font-bold text-[#8E1B2B]">
+              <AlertIcon size={22} className="mt-px shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
-        {/* ── Step: select type ── */}
-        {step === 'select-type' && (
-          <div className="flex flex-col gap-4">
-            <button onClick={() => setStep('enter-name')}
-              className="subject-card bg-keen-50 border-2 border-keen-200 hover:border-keen-400">
-              <span className="text-4xl">👦👧</span>
-              <span className="text-xl font-bold text-keen-700">I&apos;m a Student</span>
-            </button>
-            <button onClick={() => setStep('teacher-form')}
-              className="subject-card bg-gray-50 border-2 border-gray-200 hover:border-gray-400">
-              <span className="text-4xl">👩‍🏫</span>
-              <span className="text-xl font-bold text-gray-700">I&apos;m a Teacher</span>
-            </button>
-          </div>
-        )}
-
-        {/* ── Step: enter last name ── */}
-        {step === 'enter-name' && (
-          <div className="bg-white rounded-3xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-center mb-2">What&apos;s your last name?</h2>
-            <p className="text-center text-gray-400 text-sm mb-6">Type it exactly as your teacher wrote it</p>
-            <input
-              type="text"
-              value={lastName}
-              onChange={e => setLastName(e.target.value)}
-              placeholder="e.g. Smith"
-              className="w-full text-center text-3xl font-bold border-4 border-keen-200 rounded-2xl p-4 focus:outline-none focus:border-keen-500"
-              autoCapitalize="words"
-              autoComplete="off"
-              autoFocus
-              onKeyDown={e => e.key === 'Enter' && handleNameSubmit()}
-            />
-            <button
-              onClick={handleNameSubmit}
-              disabled={!lastName.trim() || loading}
-              className="btn-primary w-full mt-6 disabled:opacity-50"
-            >
-              {loading ? 'Checking...' : 'Next →'}
-            </button>
-            <button onClick={() => { setStep('select-type'); setLastName('') }} className="w-full mt-3 text-gray-400 text-sm">← Back</button>
-          </div>
-        )}
-
-        {/* ── Step: disambiguate ── */}
-        {step === 'disambiguate' && (
-          <div className="bg-white rounded-3xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-center mb-2">Which one are you?</h2>
-            <p className="text-center text-gray-400 text-sm mb-6">Tap your first name</p>
+          {/* ── Step: select type ── */}
+          {step === 'select-type' && (
             <div className="flex flex-col gap-3">
-              {options.map(opt => (
-                <button
-                  key={opt.id}
-                  onClick={() => handleDisambiguate(opt.id)}
-                  disabled={loading}
-                  className="w-full py-5 text-2xl font-black text-keen-700 bg-keen-50 border-2 border-keen-200 hover:border-keen-500 hover:bg-keen-100 rounded-2xl transition-all active:scale-95 disabled:opacity-50"
-                >
-                  {opt.firstName}
-                </button>
-              ))}
+              <h2 className="mb-2 font-display text-[1.75rem] font-semibold leading-tight">Log in</h2>
+              <button onClick={() => setStep('enter-name')} className="btn-accent min-h-[64px] w-full text-xl">
+                I&apos;m a student
+                <ArrowRightIcon size={24} />
+              </button>
+              <button onClick={() => setStep('teacher-form')} className="btn-ink w-full">
+                I&apos;m a teacher
+              </button>
             </div>
-            <button onClick={() => { setStep('enter-name'); setOptions([]); setLastName('') }} className="w-full mt-4 text-gray-400 text-sm">← Back</button>
-          </div>
-        )}
+          )}
 
-        {/* ── Step: enter PIN ── */}
-        {step === 'enter-pin' && (
-          <div className="bg-white rounded-3xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-center mb-1">Hi, {pendingFirstName}! 👋</h2>
-            <p className="text-center text-gray-400 text-sm mb-6">Enter your PIN</p>
-            <input
-              type="password"
-              value={pin}
-              onChange={e => { setPin(e.target.value); setError('') }}
-              placeholder="PIN"
-              className="w-full text-center text-4xl font-black tracking-[0.5em] border-4 border-keen-200 rounded-2xl p-4 focus:outline-none focus:border-keen-500"
-              autoFocus
-              onKeyDown={e => e.key === 'Enter' && pin.length >= 2 && handlePinSubmit()}
-            />
-            <button
-              onClick={handlePinSubmit}
-              disabled={pin.length < 2 || loading}
-              className="btn-primary w-full mt-6 disabled:opacity-50"
-            >
-              {loading ? 'Checking...' : 'Go! →'}
-            </button>
-            <button onClick={() => { setStep('enter-name'); setPin(''); setError('') }} className="w-full mt-3 text-gray-400 text-sm">← Back</button>
-          </div>
-        )}
+          {/* ── Step: enter last name ── */}
+          {step === 'enter-name' && (
+            <div className="flex flex-col">
+              <h2 id="last-name-label" className="font-display text-[1.75rem] font-semibold leading-tight">What&apos;s your last name?</h2>
+              <p className="mt-1 text-base text-ink-soft">Type it exactly as your teacher wrote it.</p>
+              <input
+                type="text"
+                aria-labelledby="last-name-label"
+                value={lastName}
+                onChange={e => setLastName(e.target.value)}
+                placeholder="e.g. Smith"
+                className={cn(FIELD, 'mt-5 text-center text-3xl font-extrabold')}
+                autoCapitalize="words"
+                autoComplete="off"
+                autoFocus
+                onKeyDown={e => e.key === 'Enter' && handleNameSubmit()}
+              />
+              <button
+                onClick={handleNameSubmit}
+                disabled={!lastName.trim() || loading}
+                className="btn-accent mt-5 w-full"
+              >
+                {loading ? 'Checking…' : <>Next <ArrowRightIcon size={22} /></>}
+              </button>
+              <button onClick={() => { setStep('select-type'); setLastName('') }} className="btn-quiet mt-2 self-start">
+                <ChevronLeftIcon size={20} /> Back
+              </button>
+            </div>
+          )}
 
-        {/* ── Step: teacher form ── */}
-        {step === 'teacher-form' && (
-          <div className="bg-white rounded-3xl shadow-lg p-8">
-            <h2 className="text-2xl font-bold text-center mb-6">Teacher Login</h2>
-
-            {pendingApproval ? (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-5 text-center mb-4">
-                <p className="text-3xl mb-2">⏳</p>
-                <p className="font-bold text-yellow-800">Your account is pending approval</p>
-                <p className="text-yellow-700 text-sm mt-1">We&apos;ll notify you by email once a KeenKids admin approves your account.</p>
+          {/* ── Step: disambiguate ── */}
+          {step === 'disambiguate' && (
+            <div className="flex flex-col">
+              <h2 className="font-display text-[1.75rem] font-semibold leading-tight">Which one are you?</h2>
+              <p className="mt-1 text-base text-ink-soft">Tap your first name.</p>
+              <div className="mt-5 flex flex-col gap-3">
+                {options.map(opt => (
+                  <button
+                    key={opt.id}
+                    onClick={() => handleDisambiguate(opt.id)}
+                    disabled={loading}
+                    className="min-h-[60px] w-full rounded-2xl border-2 border-paper-edge bg-paper px-4 py-3 text-2xl font-extrabold text-ink transition-colors duration-150 hover:border-accent hover:bg-accent-tint/50 disabled:opacity-50"
+                  >
+                    {opt.firstName}
+                  </button>
+                ))}
               </div>
-            ) : (
-              <form onSubmit={handleTeacherLogin} className="flex flex-col gap-4">
-                <input type="email" placeholder="Email address" value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="border-2 border-gray-200 rounded-2xl p-4 text-lg focus:outline-none focus:border-keen-400" required />
-                <input type="password" placeholder="Password" value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="border-2 border-gray-200 rounded-2xl p-4 text-lg focus:outline-none focus:border-keen-400" required />
-                <button type="submit" disabled={loading} className="btn-primary disabled:opacity-50">
-                  {loading ? 'Signing in...' : 'Sign In →'}
-                </button>
-              </form>
-            )}
-
-            <div className="mt-5 pt-4 border-t border-gray-100 text-center">
-              <p className="text-gray-400 text-sm">New teacher?{' '}
-                <a href="/auth/teacher-signup" className="text-keen-600 font-semibold hover:underline">Create an account →</a>
-              </p>
+              <button onClick={() => { setStep('enter-name'); setOptions([]); setLastName('') }} className="btn-quiet mt-3 self-start">
+                <ChevronLeftIcon size={20} /> Back
+              </button>
             </div>
-            <button onClick={() => { setStep('select-type'); setPendingApproval(false) }} className="w-full mt-3 text-gray-400 text-sm">← Back</button>
-          </div>
-        )}
+          )}
+
+          {/* ── Step: enter PIN ── */}
+          {step === 'enter-pin' && (
+            <div className="flex flex-col">
+              <h2 className="font-display text-[1.75rem] font-semibold leading-tight">Hi, {pendingFirstName}!</h2>
+              <p id="pin-label" className="mt-1 text-base text-ink-soft">Type your PIN.</p>
+              <input
+                type="password"
+                aria-labelledby="pin-label"
+                value={pin}
+                onChange={e => { setPin(e.target.value); setError('') }}
+                placeholder="PIN"
+                className={cn(FIELD, 'mt-5 text-center text-4xl font-extrabold tracking-[0.4em]')}
+                autoFocus
+                onKeyDown={e => e.key === 'Enter' && pin.length >= 2 && handlePinSubmit()}
+              />
+              <button
+                onClick={handlePinSubmit}
+                disabled={pin.length < 2 || loading}
+                className="btn-accent mt-5 w-full"
+              >
+                {loading ? 'Checking…' : <>Go! <ArrowRightIcon size={22} /></>}
+              </button>
+              <button onClick={() => { setStep('enter-name'); setPin(''); setError('') }} className="btn-quiet mt-2 self-start">
+                <ChevronLeftIcon size={20} /> Back
+              </button>
+            </div>
+          )}
+
+          {/* ── Step: teacher form ── */}
+          {step === 'teacher-form' && (
+            <div className="flex flex-col">
+              <h2 className="mb-5 font-display text-[1.75rem] font-semibold leading-tight">Teacher login</h2>
+
+              {pendingApproval ? (
+                <div role="status" className="mb-4 flex items-start gap-3 rounded-2xl border border-paper-edge bg-paper-deep p-5">
+                  <ClockIcon size={26} className="mt-0.5 shrink-0 text-accent-dark" />
+                  <div>
+                    <p className="font-extrabold text-ink">Your account is pending approval</p>
+                    <p className="mt-1 text-base text-ink-soft">We&apos;ll email you once a KeenKids admin approves your account.</p>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleTeacherLogin} className="flex flex-col gap-4">
+                  <label className="flex flex-col gap-1.5 text-base font-bold text-ink">
+                    Email
+                    <input type="email" autoComplete="email" value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      className={cn(FIELD, 'text-lg font-semibold')} required />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-base font-bold text-ink">
+                    Password
+                    <input type="password" autoComplete="current-password" value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      className={cn(FIELD, 'text-lg font-semibold')} required />
+                  </label>
+                  <button type="submit" disabled={loading} className="btn-accent mt-1 w-full">
+                    {loading ? 'Signing in…' : 'Sign in'}
+                  </button>
+                </form>
+              )}
+
+              <p className="mt-5 border-t border-paper-edge pt-4 text-base text-ink-soft">
+                New teacher?{' '}
+                <a href="/auth/teacher-signup" className="font-bold text-accent-dark underline underline-offset-4 hover:text-ink">Create an account</a>
+              </p>
+              <button onClick={() => { setStep('select-type'); setPendingApproval(false) }} className="btn-quiet mt-2 self-start">
+                <ChevronLeftIcon size={20} /> Back
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </main>
   )
 }
 

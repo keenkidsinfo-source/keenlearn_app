@@ -16,6 +16,11 @@ const config: Config = {
         arts:     { DEFAULT: '#ec4899', light: '#fce7f3', dark: '#be185d' },
         math:     { DEFAULT: '#3b82f6', light: '#dbeafe', dark: '#1d4ed8' },
         reading:  { DEFAULT: '#eab308', light: '#fef9c3', dark: '#a16207' },
+        // Student storybook palette (login + dashboard): warm paper, warm ink,
+        // one accent, a fountain-pen blue that deepens the KeenKids brand blue.
+        paper:  { DEFAULT: '#FBF6EC', deep: '#F3EAD8', edge: '#E4D6BE' },
+        ink:    { DEFAULT: '#2A2320', soft: '#5B4F46', faint: '#766A5F' },
+        accent: { DEFAULT: '#1F5C99', dark: '#174878', tint: '#DFE9F4' },
         // Brand
         keen: {
           50:  '#f0f9ff',
@@ -30,7 +35,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Nunito', 'system-ui', 'sans-serif'],
+        // --font-body / --font-display are set by next/font in src/app/layout.tsx
+        sans:    ['var(--font-body)', 'Nunito', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
       },
       borderRadius: {
         '2xl': '1rem',

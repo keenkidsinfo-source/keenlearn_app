@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,13 +12,23 @@
   }
 
   body {
-    font-family: 'Nunito', system-ui, sans-serif;
+    font-family: var(--font-body), 'Nunito', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   /* Prevent pull-to-refresh on mobile for app feel */
   body {
     overscroll-behavior: none;
+  }
+
+  /* Respect reduced-motion everywhere: no transitions, no press-scale, no smooth scroll. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -50,5 +58,53 @@
   /* Step image container in build/science modules */
   .step-image {
     @apply w-full aspect-[4/3] rounded-2xl object-cover bg-gray-100;
+  }
+
+  /* ── Student storybook surfaces (login + dashboard) ─────────────────────── */
+
+  /* Root of a student page: warm paper, ink text, themed selection + focus. */
+  .storybook {
+    @apply bg-paper text-ink font-sans;
+  }
+  .storybook ::selection {
+    background: theme('colors.accent.tint');
+    color: theme('colors.ink.DEFAULT');
+  }
+  .storybook :focus-visible {
+    outline: 3px solid theme('colors.accent.DEFAULT');
+    outline-offset: 3px;
+  }
+  .storybook input {
+    caret-color: theme('colors.accent.DEFAULT');
+  }
+
+  /* One accent action per view. */
+  .btn-accent {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-7
+           bg-accent text-white text-lg font-extrabold
+           transition-[transform,background-color] duration-150 ease-out
+           hover:bg-accent-dark active:translate-y-px
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* Quiet ink-on-paper action. */
+  .btn-ink {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5
+           border-2 border-ink/80 bg-white text-ink text-base font-bold
+           transition-colors duration-150 ease-out
+           hover:bg-paper-deep;
+  }
+
+  /* Text-style back / secondary link that still meets the 44px target. */
+  .btn-quiet {
+    @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3
+           text-base font-bold text-ink-soft underline-offset-4
+           hover:text-ink hover:underline;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-variation-settings: 'SOFT' 100;
   }
 }
