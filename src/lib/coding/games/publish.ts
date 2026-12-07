@@ -346,9 +346,14 @@ export interface AssignReport {
  * Assign a missing teaching week to classrooms, only where the calendar has a
  * hole for it: the classroom has week+1 assigned, lacks `week`, and `start`
  * falls strictly after its previous assignment and before week+1's start.
- * Never moves or removes an existing assignment.
+ * With onCodingDay, each classroom's week starts on its own coding day on or
+ * after `start` (Mon cohort Dec 7, Tue cohort Dec 8), so the days before it
+ * keep showing the previous week. Never moves or removes an existing assignment.
  */
-export async function assignMissingWeek(sql: postgres.Sql, { week, start, apply }: { week: number; start: string; apply: boolean }): Promise<AssignReport> {
+export async function assignMissingWeek(
+  sql: postgres.Sql,
+  { week, start, apply, onCodingDay = false }: { week: number; start: string; apply: boolean; onCodingDay?: boolean },
+): Promise<AssignReport> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new Error('start must be YYYY-MM-DD')
   const report: AssignReport = { mode: apply ? 'apply' : 'dry-run', week, start, assigned: [], skipped: [] }
   try {
@@ -366,13 +371,20 @@ export async function assignMissingWeek(sql: postgres.Sql, { week, start, apply 
                                 WHERE cc.classroom_id = ${r.id} AND c.week_number = ${week + 1}`
         const [prev] = await tx`SELECT max(cc.week_start_date)::text AS d FROM classroom_curriculum cc
                                 WHERE cc.classroom_id = ${r.id} AND cc.week_start_date < ${next.d}`
-        if (!(start < next.d) || (prev?.d && !(start > prev.d))) {
-          report.skipped.push({ classroom: r.name, reason: `start ${start} not between ${prev?.d ?? '—'} and ${next.d}` }); continue
+        let roomStart = start
+        if (onCodingDay) {
+          const [dow] = await tx`SELECT ss.day_of_week AS d FROM school_schedule ss JOIN classrooms cr ON cr.school_id = ss.school_id
+                                 WHERE cr.id = ${r.id} AND ss.subject = 'coding' LIMIT 1`
+          if (!dow) { report.skipped.push({ classroom: r.name, reason: 'no coding day in the school schedule' }); continue }
+          roomStart = codingDateFor(start, dow.d)
+        }
+        if (!(roomStart < next.d) || (prev?.d && !(roomStart > prev.d))) {
+          report.skipped.push({ classroom: r.name, reason: `start ${roomStart} not between ${prev?.d ?? '—'} and ${next.d}` }); continue
         }
         const cur = await tx`SELECT id FROM curriculum WHERE week_number = ${week} AND grade_band = ${r.grade_band} AND is_active = true ORDER BY created_at LIMIT 2`
         if (cur.length !== 1) { report.skipped.push({ classroom: r.name, reason: `${cur.length} active week ${week} curricula for ${r.grade_band}` }); continue }
-        await tx`INSERT INTO classroom_curriculum (classroom_id, curriculum_id, week_start_date) VALUES (${r.id}, ${cur[0].id}, ${start})`
-        report.assigned.push({ classroom: r.name, band: r.grade_band, start })
+        await tx`INSERT INTO classroom_curriculum (classroom_id, curriculum_id, week_start_date) VALUES (${r.id}, ${cur[0].id}, ${roomStart})`
+        report.assigned.push({ classroom: r.name, band: r.grade_band, start: roomStart })
       }
       if (!apply) throw new DryRunRollback()
     })

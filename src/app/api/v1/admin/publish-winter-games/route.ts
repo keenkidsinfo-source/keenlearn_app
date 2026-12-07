@@ -8,7 +8,7 @@
  * POST /api/v1/admin/publish-winter-games?apply=1    → publish
  * POST …?action=rollback&apply=1                     → rollback (never removes a link with saves)
  * POST …?action=inspect                              → read-only calendar view (weeks 13–16)
- * POST …?action=assign-week&week=14&start=YYYY-MM-DD[&apply=1] → fill a missing week (see publish.ts)
+ * POST …?action=assign-week&week=14&start=YYYY-MM-DD[&onCodingDay=1][&apply=1] → fill a missing week
  *
  * Needs a signed-in session (middleware) AND the one-time token as
  * `Authorization: Bearer <token>`. Only the token's SHA-256 is in the repo.
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     if (param === 'assign-week') {
       const week = Number(url.searchParams.get('week'))
       if (![14, 15, 16].includes(week)) return NextResponse.json({ error: 'week must be 14, 15 or 16' }, { status: 400 })
-      return NextResponse.json(await assignMissingWeek(sql, { week, start: url.searchParams.get('start') ?? '', apply }))
+      return NextResponse.json(await assignMissingWeek(sql, { week, start: url.searchParams.get('start') ?? '', apply, onCodingDay: url.searchParams.get('onCodingDay') === '1' }))
     }
     const summary = await runPublisher(sql, { apply, action: param === 'rollback' ? 'rollback' : 'publish' })
     return NextResponse.json(summary)
