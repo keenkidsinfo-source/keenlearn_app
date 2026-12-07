@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { curriculum, curriculumDays, curriculumContent, contentItems, codingProjects, studentSessions } from '@/lib/db/schema'
 import { eq, and, desc } from 'drizzle-orm'
 import { CodingSandbox } from './CodingSandbox'
+import { withCatalogLesson } from '@/lib/coding/games/lesson'
 
 interface Props {
   params: Promise<{ dayId: string }>
@@ -58,7 +59,8 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
     .limit(1)
 
   // Language from metadata, fall back to grade band
-  const meta = item.metadata as any
+  // Winter games (metadata.slug) read their steps from the catalog in code.
+  const meta = withCatalogLesson(item.metadata, item.gradeBand) as any
   const language: 'scratch' | 'python' = meta?.language ?? (session.gradeBand === 'g3-4' ? 'python' : 'scratch')
 
   // If the student clicked "Start fresh", wipe the saved project server-side so the
@@ -177,6 +179,8 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
       challenge={meta?.challenge}
       tagline={meta?.tagline}
       steps={meta?.steps}
+      stretchFrom={typeof meta?.stretchFrom === 'number' ? meta.stretchFrom : undefined}
+      showStepsForG12={meta?.showStepsForG12 === true}
       levels={meta?.levels ?? null}
       g12StopAfter={meta?.g12StopAfter}
       initialStep={sessionData?.lastStepIndex ?? 0}

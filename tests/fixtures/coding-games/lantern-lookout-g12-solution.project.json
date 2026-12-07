@@ -1,0 +1,400 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {
+        "ll-var-score": [
+          "Score",
+          0
+        ]
+      },
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {},
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Town Square",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "b08e69231ddd4b65b50836c70fee67e6",
+          "md5ext": "b08e69231ddd4b65b50836c70fee67e6.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 0,
+      "tempo": 60,
+      "videoTransparency": 50,
+      "videoState": "on",
+      "textToSpeechLanguage": null
+    },
+    {
+      "isStage": false,
+      "name": "Lantern",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ll-lantern-001": {
+          "opcode": "event_whenflagclicked",
+          "next": "ll-lantern-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ll-lantern-002": {
+          "opcode": "data_setvariableto",
+          "next": "ll-lantern-003",
+          "parent": "ll-lantern-001",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Score",
+              "ll-var-score"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-003": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ll-lantern-005",
+          "parent": "ll-lantern-002",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ll-lantern-004"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-004": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ll-lantern-003",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "dark",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ll-lantern-005": {
+          "opcode": "motion_gotoxy",
+          "next": null,
+          "parent": "ll-lantern-003",
+          "inputs": {
+            "X": [
+              1,
+              [
+                4,
+                "0"
+              ]
+            ],
+            "Y": [
+              1,
+              [
+                4,
+                "20"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-006": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ll-lantern-007",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 304
+        },
+        "ll-lantern-007": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ll-lantern-009",
+          "parent": "ll-lantern-006",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ll-lantern-008"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-008": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ll-lantern-007",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "lit",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ll-lantern-009": {
+          "opcode": "looks_seteffectto",
+          "next": "ll-lantern-010",
+          "parent": "ll-lantern-007",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "40"
+              ]
+            ]
+          },
+          "fields": {
+            "EFFECT": [
+              "BRIGHTNESS",
+              null
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-010": {
+          "opcode": "control_wait",
+          "next": "ll-lantern-011",
+          "parent": "ll-lantern-009",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "0.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-011": {
+          "opcode": "data_changevariableby",
+          "next": "ll-lantern-012",
+          "parent": "ll-lantern-010",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Score",
+              "ll-var-score"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-012": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ll-lantern-014",
+          "parent": "ll-lantern-011",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ll-lantern-013"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-013": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ll-lantern-012",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "dark",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ll-lantern-014": {
+          "opcode": "looks_cleargraphiceffects",
+          "next": "ll-lantern-015",
+          "parent": "ll-lantern-012",
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-015": {
+          "opcode": "motion_gotoxy",
+          "next": null,
+          "parent": "ll-lantern-014",
+          "inputs": {
+            "X": [
+              3,
+              "ll-lantern-016",
+              [
+                4,
+                "0"
+              ]
+            ],
+            "Y": [
+              3,
+              "ll-lantern-017",
+              [
+                4,
+                "0"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-016": {
+          "opcode": "operator_random",
+          "next": null,
+          "parent": "ll-lantern-015",
+          "inputs": {
+            "FROM": [
+              1,
+              [
+                4,
+                "-190"
+              ]
+            ],
+            "TO": [
+              1,
+              [
+                4,
+                "190"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ll-lantern-017": {
+          "opcode": "operator_random",
+          "next": null,
+          "parent": "ll-lantern-015",
+          "inputs": {
+            "FROM": [
+              1,
+              [
+                4,
+                "-120"
+              ]
+            ],
+            "TO": [
+              1,
+              [
+                4,
+                "130"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "dark",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "fd8bb381719fe00501ccf8fcc8fb34c5",
+          "md5ext": "fd8bb381719fe00501ccf8fcc8fb34c5.svg",
+          "rotationCenterX": 48,
+          "rotationCenterY": 54
+        },
+        {
+          "name": "lit",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "62ab32d1ea70936d436b8e6895b802cb",
+          "md5ext": "62ab32d1ea70936d436b8e6895b802cb.svg",
+          "rotationCenterX": 48,
+          "rotationCenterY": 54
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 1,
+      "visible": true,
+      "x": 0,
+      "y": 20,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "ll-var-score",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Score"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 5,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    }
+  ],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": ""
+  }
+}

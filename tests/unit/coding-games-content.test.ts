@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { GAMES, getGame } from '@/lib/coding/games/catalog'
 import type { GameDefinition, GameStep } from '@/lib/coding/games/types'
+import { SUPPORTED_OPCODES } from '@/lib/coding/python/translate'
 
 // Content checks for the winter Scratch games: the lesson steps, the starter
 // .sb3 and the teacher solution must agree with each other.
@@ -49,10 +50,15 @@ const LABELS: Record<string, RegExp> = {
   operator_not: /not </,
   operator_or: /< > or < >/,
   sensing_keypressed: /key \[[a-z ]+\] pressed\?/,
+  // Optional challenges only (beyond the solution):
+  looks_changesizeby: /change size by \(/,
+  looks_setsizeto: /set size to \(/,
+  sensing_resettimer: /"reset timer"/,
+  sensing_timer: /"\(timer\)"/,
 }
 
-const solutionOf = (slug: string): Project =>
-  JSON.parse(readFileSync(resolve(ROOT, `tests/fixtures/coding-games/${slug}-solution.project.json`), 'utf8'))
+const solutionOf = (slug: string, band: 'g1-2' | 'g3-4' = 'g3-4'): Project =>
+  JSON.parse(readFileSync(resolve(ROOT, `tests/fixtures/coding-games/${slug}${band === 'g1-2' ? '-g12' : ''}-solution.project.json`), 'utf8'))
 
 async function starterOf(game: GameDefinition) {
   const zip = await JSZip.loadAsync(readFileSync(resolve(ROOT, 'public', game.starterUrl.replace(/^\//, ''))))
@@ -118,19 +124,48 @@ describe.each(GAMES.map((g) => [g.slug, g] as const))('%s', (slug, game) => {
   describe.each(['g1-2', 'g3-4'] as const)('%s steps', (band) => {
     const lesson = game.bands[band]
     const steps = lesson.steps
+    const bandSolution = solutionOf(slug, band)
+    const bandOps = opcodesOf(bandSolution)
+    const optional = band === 'g1-2' ? /^Bonus:/ : /^Challenge:/
 
-    it('has a sensible size, first playable early and the stretch at the end', () => {
-      const [min, max] = band === 'g1-2' ? [8, 12] : [12, 18]
-      expect(steps.length).toBeGreaterThanOrEqual(min)
-      expect(steps.length).toBeLessThanOrEqual(max)
+    it('has a sensible size, first playable early and the optional steps at the end', () => {
+      // G1-2: a short game for one ~50-minute class plus one bonus.
+      // G3-4: the full game plus at least four optional challenges.
+      const core = lesson.stretchFrom! - 1
+      const [minCore, maxCore] = band === 'g1-2' ? [6, 9] : [11, 16]
+      expect(core).toBeGreaterThanOrEqual(minCore)
+      expect(core).toBeLessThanOrEqual(maxCore)
+      expect(steps.length - core).toBeGreaterThanOrEqual(band === 'g1-2' ? 1 : 4)
+      expect(lesson.minutes).toBe(50)
       expect(lesson.firstPlayableAfter).toBeGreaterThanOrEqual(1)
       expect(lesson.firstPlayableAfter).toBeLessThanOrEqual(3)
       expect(lesson.stretchFrom).toBeGreaterThan(lesson.firstPlayableAfter)
-      expect(lesson.stretchFrom).toBeLessThanOrEqual(steps.length)
-      expect(steps[lesson.stretchFrom! - 1].title).toMatch(/^Stretch:/)
-      for (const s of steps.slice(0, lesson.stretchFrom! - 1)) expect(s.title).not.toMatch(/Stretch/)
+      for (const s of steps.slice(core)) expect(s.title).toMatch(optional)
+      for (const s of steps.slice(0, core)) expect(s.title).not.toMatch(/^(Bonus|Challenge|Stretch):/)
       expect(lesson.tagline.length).toBeGreaterThan(0)
       expect(lesson.description.length).toBeGreaterThan(0)
+    })
+
+    it('G1-2 is simpler: fewer steps and fewer kinds of blocks than G3-4', () => {
+      if (band !== 'g1-2') return
+      expect(game.bands['g1-2'].stretchFrom!).toBeLessThan(game.bands['g3-4'].stretchFrom!)
+      expect(bandOps.length).toBeLessThan(solutionOps.length)
+      for (const op of bandOps) expect(solutionOps).toContain(op)
+    })
+
+    it('the steps teach exactly the blocks of this band\'s solution', () => {
+      expect([...introduced(steps)].sort()).toEqual(bandOps)
+    })
+
+    it('optional challenges use only blocks the Python panel can show, named in the text', () => {
+      for (const s of steps) {
+        for (const op of s.uses ?? []) {
+          expect(SUPPORTED_OPCODES.has(op), `${s.title}: ${op}`).toBe(true)
+          expect(LABELS[op], `no label pattern for ${op}`).toBeDefined()
+          expect(s.text, `${s.title} should name ${op}`).toMatch(LABELS[op])
+        }
+        if (s.uses?.length) expect(s.title).toMatch(optional)
+      }
     })
 
     it('every step has a title, text with a check, and at most one emoji', () => {
@@ -145,7 +180,7 @@ describe.each(GAMES.map((g) => [g.slug, g] as const))('%s', (slug, game) => {
     it('every block a step introduces is in the solution and named in the step text', () => {
       for (const s of steps) {
         for (const op of s.introduces ?? []) {
-          expect(solutionOps, `${s.title}: ${op}`).toContain(op)
+          expect(bandOps, `${s.title}: ${op}`).toContain(op)
           expect(LABELS[op], `no label pattern for ${op}`).toBeDefined()
           expect(s.text, `${s.title} should name ${op}`).toMatch(LABELS[op])
         }
@@ -154,9 +189,11 @@ describe.each(GAMES.map((g) => [g.slug, g] as const))('%s', (slug, game) => {
 
     it('names only real costumes, variables, messages and sprites', () => {
       const costumes = new Set(sprites.flatMap((t) => t.costumes.map((c) => c.name)))
-      const vars = new Set(Object.values(stage.variables).map(([name]) => name))
-      const msgs = new Set(Object.values(stage.broadcasts))
+      const vars = new Set(Object.values(bandSolution.targets[0].variables).map(([name]) => name))
+      const msgs = new Set(Object.values(bandSolution.targets[0].broadcasts))
       for (const s of steps) {
+        // An optional challenge may make its own variable ("Make a Variable called Wins").
+        for (const [, name] of s.text.matchAll(/Make a Variable called ([A-Za-z]+)/g)) vars.add(name)
         for (const [, name] of s.text.matchAll(/switch costume to \(([^)]+)\)/g)) expect(costumes, s.title).toContain(name)
         for (const [, name] of s.text.matchAll(/(?:set|change) \[([A-Za-z]+)\] (?:to|by)/g)) expect(vars, s.title).toContain(name)
         for (const [, name] of s.text.matchAll(/(?:receive|broadcast) \[([^\]]+)\]/g)) if (name !== 'message1') expect(msgs, s.title).toContain(name)
@@ -166,16 +203,18 @@ describe.each(GAMES.map((g) => [g.slug, g] as const))('%s', (slug, game) => {
     })
   })
 
-  it('the G3-4 steps teach every block in the solution; G1-2 teaches a subset', () => {
-    expect([...introduced(game.bands['g3-4'].steps)].sort()).toEqual(solutionOps)
-    for (const op of introduced(game.bands['g1-2'].steps)) expect(solutionOps).toContain(op)
+  it('the G1-2 solution uses the same stage, sprites and costumes', () => {
+    const g12 = solutionOf(slug, 'g1-2')
+    expect(g12.targets.map((t) => [t.name, t.costumes.map((c) => c.md5ext)])).toEqual(
+      solution.targets.map((t) => [t.name, t.costumes.map((c) => c.md5ext)]),
+    )
   })
 
   it('the first playable step comes before any variable is made', () => {
     for (const band of ['g1-2', 'g3-4'] as const) {
       const { steps, firstPlayableAfter } = game.bands[band]
       const firstVar = steps.findIndex((s) => /Make a Variable|Make two variables|Make variables/.test(s.text))
-      expect(firstVar + 1).toBeGreaterThan(firstPlayableAfter)
+      if (firstVar >= 0) expect(firstVar + 1).toBeGreaterThan(firstPlayableAfter)
     }
   })
 

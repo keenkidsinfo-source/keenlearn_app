@@ -31,77 +31,66 @@ export const lanternLookout: GameDefinition = {
     'operator_random',
   ],
   bands: {
-    // G1-2: teacher demo script. The step panel is hidden for G1-2; the teacher
-    // shows each action on the big screen and kids copy one to three blocks.
+    // G1-2: a simpler game that fits one ~50-minute class. Kids see these steps
+    // (big text, read-aloud) and the teacher demos each one on the big screen.
+    // No if blocks: click, glow, hop, count.
     'g1-2': {
-      tagline: 'Click the lantern to light it. Light it five times to win!',
+      tagline: 'Click the lantern to light it. How many can you light?',
       description:
-        'A lantern pops up around the town square. Click it to make it glow and score a point. Then it goes dark and hops to a new spot. Light it five times to win.',
+        'A lantern hangs over the town square. Click it and it glows, scores a point, then hops to a new spot. Light it again and again to make your score go up.',
+      minutes: 50,
       firstPlayableAfter: 2,
-      stretchFrom: 10,
+      stretchFrom: 8,
       steps: [
         {
           emoji: '🏮',
           title: 'Meet the lantern',
-          text: 'Load the starter. You will see the Town Square and one dark Lantern in the middle. There is no code yet. Building the code is our job today. Check: everyone can see the dark lantern above the fountain.',
-          tip: 'If a kid sees the Scratch cat, they opened a new project. Reload the page to get the starter.',
+          text: 'Look at the stage. You can see the Town Square and one dark Lantern. There is no code yet. You will build it! Check: you can see the dark lantern above the fountain.',
+          tip: 'If you see the Scratch cat, ask your teacher to reload the page.',
           introduces: [],
         },
         {
           emoji: '✨',
           title: 'Click to glow',
-          text: 'Click the Lantern sprite. From Events, drag "when this sprite clicked" into the code area. From Looks, snap "switch costume to (lit)" under it. Check: click the lantern. Does it glow?',
+          text: 'Click the Lantern sprite under the stage. From Events, drag "when this sprite clicked" into the code area. From Looks, snap "switch costume to (lit)" under it. Check: click the lantern. Does it glow?',
           tip: 'Pick lit from the little menu on the switch costume block.',
           introduces: ['event_whenthisspriteclicked', 'looks_switchcostumeto'],
         },
         {
           emoji: '🌑',
           title: 'Glow, then dark',
-          text: 'Still on Lantern. Under "switch costume to (lit)", snap "wait (0.5) seconds" from Control. Under that, snap another "switch costume to (dark)". Check: click the lantern. It glows for a moment, then goes dark.',
+          text: 'From Control, snap "wait (0.5) seconds" under "switch costume to (lit)". Then snap another "switch costume to (dark)" under the wait. Check: click the lantern. It glows, then goes dark.',
           introduces: ['control_wait'],
-        },
-        {
-          emoji: '🚩',
-          title: 'Start fresh',
-          text: 'Still on Lantern. Start a new stack with "when green flag clicked". Snap "switch costume to (dark)" and "go to x: (0) y: (20)" under it. Check: click the green flag. The lantern is dark and back in the middle.',
-          introduces: ['event_whenflagclicked', 'motion_gotoxy'],
-        },
-        {
-          emoji: '🔢',
-          title: 'Make a Score',
-          text: 'Go to Variables and click Make a Variable. Name it Score and keep For all sprites. Snap "set [Score] to (0)" right under "when green flag clicked". Check: click the green flag. The Score box on the stage shows 0.',
-          introduces: ['data_setvariableto'],
-        },
-        {
-          emoji: '➕',
-          title: 'One point per glow',
-          text: 'In the click stack, snap "change [Score] by (1)" right under "wait (0.5) seconds", above the dark costume. Check: click the lantern three times, slowly. Score shows 3.',
-          tip: 'Why after the wait? A fast double-click starts the script over, so the point is only counted once.',
-          introduces: ['data_changevariableby'],
         },
         {
           emoji: '🎲',
           title: 'Hop to a new spot',
-          text: 'At the bottom of the click stack, snap "go to x: (0) y: (0)". Drop "pick random (-190) to (190)" into the x hole and "pick random (-120) to (130)" into the y hole. Check: click the lantern. It goes dark and hops somewhere new, always on the stage.',
-          introduces: ['operator_random'],
+          text: 'From Motion, snap "go to x: (0) y: (0)" at the bottom. From Operators, drop "pick random (-190) to (190)" into the x hole. Drop "pick random (-120) to (130)" into the y hole. Check: click the lantern. It hops to a new place.',
+          tip: 'Type the minus sign before 190 and 120.',
+          introduces: ['motion_gotoxy', 'operator_random'],
         },
         {
-          emoji: '🏆',
-          title: 'Five to win',
-          text: 'Drag "if < > then else" under "change [Score] by (1)". In its hole put "(Score) > (4)". In the top part, snap "say (All five windows are lit!)". Drag "switch costume to (dark)" and the go to block into the else part. Check: light the lantern five times. It stays lit and says All five windows are lit!',
-          tip: 'We check Score > 4, not Score = 5. It means the same thing here, and it is the habit we used for Feast and Ski.',
-          introduces: ['control_if_else', 'operator_gt', 'looks_say'],
+          emoji: '🚩',
+          title: 'Start fresh',
+          text: 'Make a new stack. From Events, drag "when green flag clicked". Snap "switch costume to (dark)" and "go to x: (0) y: (20)" under it. Check: click the green flag. The lantern goes back to the middle.',
+          introduces: ['event_whenflagclicked'],
         },
         {
-          emoji: '🛑',
-          title: 'No points after the win',
-          text: 'Drag "if < > then" right under "when this sprite clicked" so it wraps the whole click stack. In its hole put "(Score) < (5)". Check: after you win, click the lantern again. Score stays at 5. Click the green flag to play again.',
-          introduces: ['control_if', 'operator_lt'],
+          emoji: '🔢',
+          title: 'Keep score',
+          text: 'Go to Variables and click Make a Variable. Name it Score. Snap "set [Score] to (0)" under "when green flag clicked". Snap "change [Score] by (1)" under "wait (0.5) seconds". Check: click the lantern 3 times. Score shows 3.',
+          introduces: ['data_setvariableto', 'data_changevariableby'],
+        },
+        {
+          emoji: '🎮',
+          title: 'Play your game',
+          text: 'Click the green flag. Light the lantern 5 times. Count out loud! Then click the green flag again. Check: Score goes up by 1 each time, and the green flag sets it back to 0.',
+          introduces: [],
         },
         {
           emoji: '🌟',
-          title: 'Stretch: make the glow linger',
-          text: 'Under "switch costume to (lit)", snap "set [brightness] effect to (40)" and change the wait to "wait (1) seconds". In the else part, under "switch costume to (dark)", snap "clear graphic effects". Check: the lantern shines brighter and stays lit for a whole second.',
+          title: 'Bonus: a brighter glow',
+          text: 'Under "switch costume to (lit)", snap "set [brightness] effect to (40)" from Looks. Under "switch costume to (dark)", snap "clear graphic effects". Check: the lit lantern shines extra bright.',
           introduces: ['looks_seteffectto', 'looks_cleargraphiceffects'],
         },
       ],
@@ -111,6 +100,7 @@ export const lanternLookout: GameDefinition = {
       tagline: 'Light the lantern five times. Every glow is a point!',
       description:
         'Make a clicking game: the lantern glows when you click it, scores a point, then hops to a random spot. Five lights wins, and the game stops counting after the win.',
+      minutes: 50,
       firstPlayableAfter: 2,
       stretchFrom: 13,
       steps: [
@@ -189,15 +179,33 @@ export const lanternLookout: GameDefinition = {
         },
         {
           emoji: '🌟',
-          title: 'Stretch: a brighter glow',
+          title: 'Challenge: a brighter glow',
           text: 'Under "switch costume to (lit)", snap "set [brightness] effect to (40)". Change the wait to "wait (1) seconds". Check: the lit lantern shines brighter and lingers for a whole second.',
           introduces: ['looks_seteffectto'],
         },
         {
           emoji: '🌙',
-          title: 'Stretch: back to normal',
+          title: 'Challenge: back to normal',
           text: 'In the else part, under "switch costume to (dark)", snap "clear graphic effects". Check: each new lantern starts at normal brightness. Try other numbers for the brightness and the wait and pick your favorite.',
           introduces: ['looks_cleargraphiceffects'],
+        },
+        {
+          emoji: '🔎',
+          title: 'Challenge: a shrinking lantern',
+          text: 'In the else part, under the go to block, snap "change size by (-10)". In the green flag stack, snap "set size to (100) %". Check: the lantern gets smaller after every hop, so it is harder to click, and the green flag makes it big again.',
+          uses: ['looks_changesizeby', 'looks_setsizeto'],
+        },
+        {
+          emoji: '⏱️',
+          title: 'Challenge: beat the clock',
+          text: 'In the green flag stack, snap "reset timer" from Sensing. In the top part of the win check, above "say (All five windows are lit!)", snap "say (Hello!) for (3) seconds" and drop the round "(timer)" reporter into its hole. Check: when you win, the lantern shows how many seconds you took. Play again and try to beat it.',
+          uses: ['sensing_resettimer', 'sensing_timer', 'looks_sayforsecs'],
+        },
+        {
+          emoji: '🔟',
+          title: 'Challenge: ten to win',
+          text: 'Make the game longer. Change "(Score) > (4)" to "(Score) > (9)" and "(Score) < (5)" to "(Score) < (10)". Change the message to say (All ten windows are lit!). Check: you need ten lanterns to win now, and the eleventh click does nothing.',
+          introduces: [],
         },
       ],
     },

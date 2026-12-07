@@ -36,25 +36,29 @@ export const moonSignal: GameDefinition = {
     'operator_or',
   ],
   bands: {
-    // G1-2: teacher demo script (step panel hidden for G1-2; kids copy one to three blocks at a time).
+    // G1-2: a simpler game that fits one ~50-minute class. Kids see these steps
+    // (big text, read-aloud) and the teacher demos each one on the big screen.
+    // Broadcasts only: the Console plays the signal, kids copy it by clicking
+    // the beacons. No variables; a partner checks the order.
     'g1-2': {
       tagline: 'Watch the beacons blink, then click them in the same order!',
       description:
-        'The Console sends a secret signal: the beacons blink one after another. Watch carefully, then click the beacons in the same order to open the moon station.',
+        'The Console sends a signal: the beacons blink one after another. Watch carefully, then click the beacons in the same order. A partner checks if you got it right.',
+      minutes: 50,
       firstPlayableAfter: 3,
-      stretchFrom: 12,
+      stretchFrom: 8,
       steps: [
         {
           emoji: '🌙',
           title: 'Meet the moon station',
-          text: 'Load the starter. You will see the Moon Station, the Console at the bottom, and three beacons: a red circle, a green triangle and a blue square. They are all off. There is no code yet. Check: everyone can point to each beacon.',
+          text: 'Look at the stage. You can see the Console at the bottom and three beacons: a red circle, a green triangle and a blue square. They are all off. There is no code yet. Check: you can point to each beacon.',
           introduces: [],
         },
         {
           emoji: '🔴',
           title: 'Red learns to blink',
-          text: 'Click Red Beacon. From Events, drag "when I receive [message1]", open its menu, pick New message and type blink red: "when I receive [blink red]". Snap "switch costume to (on)", "wait (0.5) seconds" and "switch costume to (off)" under it. Check: click the stack itself. The red beacon blinks.',
-          tip: 'Clicking a stack runs it. That is a quick way to test without the Console.',
+          text: 'Click Red Beacon. From Events, drag "when I receive [message1]". Open its menu, pick New message and type blink red. Snap "switch costume to (on)", "wait (0.5) seconds" and "switch costume to (off)" under it. Check: click the stack. The red beacon blinks.',
+          tip: 'Clicking a stack runs it. It is a quick way to test.',
           introduces: ['event_whenbroadcastreceived', 'looks_switchcostumeto', 'control_wait'],
         },
         {
@@ -66,57 +70,32 @@ export const moonSignal: GameDefinition = {
         {
           emoji: '🔵',
           title: 'Blue joins in',
-          text: 'Drag Red Beacon\'s "when I receive [blink red]" stack onto Blue Beacon in the sprite list to copy it. Click Blue Beacon and pick New message: blink blue. Back on Console, under the broadcast, snap "wait (1) seconds", "broadcast [blink blue]" and another "wait (1) seconds". Check: click the Console. Red blinks, then blue.',
+          text: 'Drag the red beacon\'s "when I receive [blink red]" stack onto Blue Beacon in the sprite list. Click Blue Beacon and pick New message: blink blue. On Console, snap "wait (1) seconds" and "broadcast [blink blue]" at the bottom. Check: click the Console. Red blinks, then blue.',
           introduces: [],
-        },
-        {
-          emoji: '🔢',
-          title: 'Listening and Step',
-          text: 'Make two variables, Listening and Step, For all sprites. On Console, right under "when this sprite clicked", snap "set [Listening] to (0)" and "set [Step] to (1)". At the very bottom, snap "set [Listening] to (1)". Check: click the Console. Listening shows 0 while the signal plays, then 1.',
-          tip: 'Listening is 0 while the signal plays so kids cannot click along. Step is which beacon comes next.',
-          introduces: ['data_setvariableto'],
-        },
-        {
-          emoji: '👆',
-          title: 'Red waits its turn',
-          text: 'Click Red Beacon. Start a new stack with "when this sprite clicked" and "if < > then" with "(Listening) = (1)" in the hole. Inside, snap "broadcast [blink red]". Check: click red before the signal and nothing happens. Click it after the signal and it blinks.',
-          introduces: ['control_if', 'operator_equals'],
-        },
-        {
-          emoji: '✅',
-          title: 'Red goes first',
-          text: 'Inside the if, under the broadcast, snap "if < > then else" with "(Step) = (1)". In the top part, snap "change [Step] by (1)". Check: watch the signal, click red, and Step goes to 2.',
-          introduces: ['control_if_else', 'data_changevariableby'],
-        },
-        {
-          emoji: '🙈',
-          title: 'Wrong turn',
-          text: 'In the else part, snap "set [Step] to (1)" and "say (Try again! Watch the signal.) for (2) seconds". Check: watch the signal and click red twice. The second click says Try again! and Step goes back to 1.',
-          introduces: ['looks_sayforsecs'],
-        },
-        {
-          emoji: '🔵',
-          title: 'Blue goes second',
-          text: 'Drag Red\'s "when this sprite clicked" stack onto Blue Beacon. On Blue, change blink red to blink blue and "(Step) = (1)" to "(Step) = (2)". Check: watch, click red, then blue. Step shows 3.',
-          introduces: [],
-        },
-        {
-          emoji: '🔓',
-          title: 'Station open',
-          text: 'Click Console. At the bottom of the click stack, snap "wait until < >" with "(Step) > (2)", then "set [Listening] to (0)" and "say (Station open!)". Check: watch, click red then blue. The Console says Station open!',
-          introduces: ['control_wait_until', 'operator_gt'],
         },
         {
           emoji: '🟢',
-          title: 'Add the green beacon',
-          text: 'Drag Blue\'s two stacks onto Green Beacon. On Green, pick New message: blink green, and change Step to 3. On Console, before "set [Listening] to (1)", add "broadcast [blink green]" and "wait (1) seconds", and change "(Step) > (2)" to "(Step) > (3)". Check: the signal is red, blue, green. Click them in that order to open the station.',
+          title: 'Green joins in',
+          text: 'Copy the stack onto Green Beacon the same way and pick New message: blink green. On Console, snap "wait (1) seconds" and "broadcast [blink green]" at the bottom. Check: click the Console. Red, blue, then green.',
+          introduces: [],
+        },
+        {
+          emoji: '👆',
+          title: 'Your turn!',
+          text: 'On Console, snap "wait (1) seconds" and "say (Your turn!)" at the bottom. Click Red Beacon and make a new stack: "when this sprite clicked" and "broadcast [blink red]". Copy it onto Blue and Green and pick their own message. Check: click any beacon and it blinks.',
+          introduces: [],
+        },
+        {
+          emoji: '🎮',
+          title: 'Play with a partner',
+          text: 'Click the Console and watch the signal. When it says Your turn!, click the beacons in the same order. Your partner watches. Check: your partner says if your order matched the signal. Then swap!',
           introduces: [],
         },
         {
           emoji: '🌟',
-          title: 'Stretch: a longer signal',
-          text: 'On Console, after the green wait, add "broadcast [blink red]" and "wait (1) seconds", and change the check to "(Step) > (4)". On Red Beacon, swap "(Step) = (1)" for "< > or < >" holding "(Step) = (1)" and "(Step) = (4)". Check: the signal is now red, blue, green, red, and you need all four.',
-          introduces: ['operator_or'],
+          title: 'Bonus: a longer signal',
+          text: 'On Console, after "broadcast [blink green]" and its wait, add "broadcast [blink red]" and another "wait (1) seconds" before "say (Your turn!)". Check: the signal is now red, blue, green, red. Can you still copy it?',
+          introduces: [],
         },
       ],
     },
@@ -125,6 +104,7 @@ export const moonSignal: GameDefinition = {
       tagline: 'Send a signal with broadcasts, then check every click with Step.',
       description:
         'The Console broadcasts a signal and the beacons answer. A Listening variable blocks clicks while the signal plays, and a Step variable checks that the beacons are clicked in the right order.',
+      minutes: 50,
       firstPlayableAfter: 3,
       stretchFrom: 16,
       steps: [
@@ -220,15 +200,33 @@ export const moonSignal: GameDefinition = {
         },
         {
           emoji: '🌟',
-          title: 'Stretch: a longer signal',
+          title: 'Challenge: a longer signal',
           text: 'Compose a new signal. On Console, after the green wait, add "broadcast [blink red]" and "wait (1) seconds", and change the check to "(Step) > (4)". Check: the Console now flashes red, blue, green, red.',
           introduces: [],
         },
         {
           emoji: '🧠',
-          title: 'Stretch: red has two turns',
+          title: 'Challenge: red has two turns',
           text: 'Red is now the 1st and the 4th flash. On Red Beacon, replace "(Step) = (1)" with "< > or < >" holding "(Step) = (1)" and "(Step) = (4)". Check: red, blue, green, red opens the station. Then make up your own order and change the Step numbers to match.',
           introduces: ['operator_or'],
+        },
+        {
+          emoji: '⚡',
+          title: 'Challenge: a faster signal',
+          text: 'On Console, change every "wait (1) seconds" in the signal to "wait (0.6) seconds". Check: the signal flashes faster. Is it harder to remember? Find the fastest speed you can still copy.',
+          introduces: [],
+        },
+        {
+          emoji: '🏅',
+          title: 'Challenge: count your wins',
+          text: 'Make a Variable called Wins. On Console, under "say (Station open!)", snap "change [Wins] by (1)". Click the Console to play another round. Check: Wins goes up by 1 every time you open the station.',
+          introduces: [],
+        },
+        {
+          emoji: '🧩',
+          title: 'Challenge: a five-flash signal',
+          text: 'Add blue as the 5th flash. On Console, add "broadcast [blink blue]" and "wait (0.6) seconds" after the last red, and change the check to "(Step) > (5)". On Blue Beacon, use "< > or < >" holding "(Step) = (2)" and "(Step) = (5)". Check: red, blue, green, red, blue opens the station.',
+          introduces: [],
         },
       ],
     },

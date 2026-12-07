@@ -7,6 +7,7 @@ import { GAMES } from '@/lib/coding/games/catalog'
 const dir = 'tests/fixtures/coding-games'
 const projects = [
   ...GAMES.map(g => ({ name: `${g.slug} solution`, file: `${dir}/${g.slug}-solution.project.json` })),
+  ...GAMES.map(g => ({ name: `${g.slug} G1-2 solution`, file: `${dir}/${g.slug}-g12-solution.project.json` })),
   ...readdirSync(`${dir}/historic`).filter(f => f.endsWith('.project.json')).map(f => ({ name: `historic ${f}`, file: `${dir}/historic/${f}` })),
 ]
 

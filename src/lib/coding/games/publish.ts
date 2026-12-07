@@ -32,7 +32,8 @@
  */
 import postgres from 'postgres'
 import { GAMES } from './catalog'
-import type { Band, GameDefinition, GameSlug } from './types'
+import { lessonMetadata } from './lesson'
+import type { Band, GameSlug } from './types'
 
 export const GAME_WEEKS: Record<GameSlug, number> = {
   'lantern-lookout': 14,
@@ -70,30 +71,6 @@ interface CalendarRow {
   weekStartDate: string
   codingDay: string | null
   shownOnCodingDay: boolean
-}
-
-export function lessonMetadata(game: GameDefinition, band: Band) {
-  const lesson = game.bands[band]
-  return {
-    language: 'scratch',
-    slug: game.slug,
-    challenge: game.title,
-    tagline: lesson.tagline,
-    teacherOnly: false,
-    starterUrl: game.starterUrl,
-    // A new game always starts from its own starter, never last week's project.
-    noStarterFallback: true,
-    coverUrl: game.coverUrl,
-    coverAlt: game.coverAlt,
-    prompt: game.prompt,
-    steps: lesson.steps.map(s => ({ emoji: s.emoji, title: s.title, text: s.text, ...(s.tip ? { tip: s.tip } : {}) })),
-    step_count: lesson.steps.length,
-    firstPlayableAfter: lesson.firstPlayableAfter,
-    ...(lesson.stretchFrom ? { stretchFrom: lesson.stretchFrom } : {}),
-    teacher: game.teacher,
-    levels: [],
-    challenges: [],
-  }
 }
 
 function isPlaceholder(title: string, metadata: unknown): boolean {

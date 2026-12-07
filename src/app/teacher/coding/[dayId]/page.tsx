@@ -12,6 +12,9 @@ import Link from 'next/link'
 import { TeacherSidebar } from '../../TeacherSidebar'
 import { CodingClassClient } from './CodingClassClient'
 import { getTeacherClassroom } from '@/lib/teacher-classroom'
+import { GAMES } from '@/lib/coding/games/catalog'
+import { LessonGuide } from './LessonGuide'
+import { withCatalogLesson } from '@/lib/coding/games/lesson'
 
 interface Props {
   params: Promise<{ dayId: string }>
@@ -42,7 +45,8 @@ export default async function TeacherCodingDayPage({ params }: Props) {
 
   if (items.length === 0) notFound()
   const { contentItem: item } = items[0]
-  const meta = item.metadata as any
+  // Winter games read their steps from the catalog in code, as the student page does.
+  const meta = withCatalogLesson(item.metadata, item.gradeBand) as any
 
   // Load classroom
   const classroom = session.role === 'admin'
@@ -86,18 +90,25 @@ export default async function TeacherCodingDayPage({ params }: Props) {
     typeof s === 'object' ? `${s.emoji ?? ''} ${s.title ?? ''}\n${s.text ?? ''}`.trim() : s
   )
   const isTeacherOnly = !!meta?.teacherOnly
+  const game = typeof meta?.slug === 'string' ? GAMES.find(g => g.slug === meta.slug) : undefined
+
+  const sectionTitle = 'text-xs font-bold uppercase tracking-wider text-ink-soft'
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-paper text-ink font-sans">
       {/* Header */}
-      <header className="bg-purple-700 text-white px-6 py-4 shrink-0 flex items-center gap-4">
-        <Link href="/teacher" className="text-purple-300 hover:text-white text-2xl">←</Link>
+      <header className="bg-paper border-b border-paper-edge px-4 sm:px-6 py-3 shrink-0 flex items-center gap-3">
+        <Link
+          href="/teacher"
+          aria-label="Back to dashboard"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-paper-edge text-ink-soft hover:bg-paper-deep hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >←</Link>
         <div className="flex-1 min-w-0">
-          <h1 className="font-black text-lg truncate">💻 {item.title}</h1>
-          {day.theme && <p className="text-purple-200 text-xs">{day.theme}</p>}
+          <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">Coding{day.theme ? ` · ${day.theme}` : ''}</p>
+          <h1 className="font-display text-2xl font-semibold leading-tight truncate">{item.title}</h1>
         </div>
         {classroom && (
-          <span className="bg-purple-600 text-purple-100 text-xs font-bold px-3 py-1 rounded-xl">
+          <span className="rounded-md bg-paper-deep border border-paper-edge text-ink-soft text-xs font-bold px-3 py-1">
             {classroom.name}
           </span>
         )}
@@ -106,39 +117,42 @@ export default async function TeacherCodingDayPage({ params }: Props) {
       <div className="flex flex-1 min-h-0">
         <TeacherSidebar activePage="coding" />
 
-        <main className="flex-1 overflow-y-auto p-6 space-y-6">
+        <main className="flex-1 min-w-0 overflow-y-auto px-4 sm:px-6 py-6">
+        <div className="mx-auto max-w-4xl space-y-6">
+
+          {game && <LessonGuide game={game} />}
 
           {/* Steps + Challenges panel */}
           {(steps.length > 0 || challenges.length > 0) && (
             <section>
-              <h2 className="font-black text-gray-700 text-sm uppercase tracking-wide mb-3">
-                📋 Today&apos;s Steps {isTeacherOnly && <span className="text-purple-500">(teacher-only — project these)</span>}
+              <h2 className={`${sectionTitle} mb-2`}>
+                Today&apos;s steps {isTeacherOnly && <span className="text-accent-dark normal-case tracking-normal">(teacher-only, project these)</span>}
               </h2>
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm divide-y divide-gray-100">
+              <div className="rounded-xl border border-paper-edge bg-white/60 divide-y divide-paper-edge">
                 {steps.map((step, i) => (
                   <div key={i} className="px-4 py-3 flex gap-3">
-                    <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-accent-tint text-accent-dark font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
                       {i + 1}
                     </span>
-                    <p className="text-sm text-gray-700 whitespace-pre-line leading-snug">{step}</p>
+                    <p className="text-sm text-ink whitespace-pre-line leading-snug">{step}</p>
                   </div>
                 ))}
                 {challenges.length > 0 && (
-                  <div className="px-4 py-4 bg-yellow-50 space-y-3">
-                    <p className="text-xs font-black text-yellow-700 uppercase tracking-wide">🎯 Challenges — unlock per student below</p>
+                  <div className="px-4 py-4 space-y-3">
+                    <p className={sectionTitle}>Challenges: unlock per student below</p>
                     {challenges.map((c, i) => (
-                      <div key={c.id} className="bg-white border-2 border-yellow-200 rounded-xl px-4 py-3 shadow-sm">
+                      <div key={c.id} className="border-l-4 border-amber-500 bg-paper-deep/60 rounded-r-lg px-4 py-3">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="w-6 h-6 rounded-full bg-yellow-400 text-white font-black text-xs flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-amber-400 text-ink font-black text-xs flex items-center justify-center shrink-0">
                             C{i + 1}
                           </span>
-                          <p className="font-black text-gray-800 text-sm">{c.title}</p>
+                          <p className="font-bold text-ink text-sm">{c.title}</p>
                         </div>
-                        <p className="text-sm text-gray-600 ml-8">{c.hint}</p>
+                        <p className="text-sm text-ink-soft ml-8">{c.hint}</p>
                         {(c.blocks?.length ?? 0) > 0 && (
-                          <div className="flex flex-col gap-1 mt-2 ml-8">
+                          <div className="flex flex-col gap-1 mt-2 ml-8 items-start">
                             {(c.blocks ?? []).map((b, j) => (
-                              <span key={j} className="bg-yellow-100 text-yellow-900 text-[11px] font-semibold px-2 py-1 rounded">
+                              <span key={j} className="bg-amber-100 text-amber-950 text-xs font-semibold px-2 py-1 rounded">
                                 {b}
                               </span>
                             ))}
@@ -146,10 +160,10 @@ export default async function TeacherCodingDayPage({ params }: Props) {
                         )}
                         {(c.tips?.length ?? 0) > 0 && (
                           <div className="mt-2 ml-8">
-                            <p className="text-[10px] font-black text-blue-600 uppercase tracking-wide mb-1">💡 Tips for students</p>
+                            <p className={`${sectionTitle} mb-1`}>Tips for students</p>
                             <ol className="flex flex-col gap-0.5 list-decimal pl-4">
                               {(c.tips ?? []).map((tip, j) => (
-                                <li key={j} className="text-[11px] text-blue-800">{tip}</li>
+                                <li key={j} className="text-xs text-ink-soft">{tip}</li>
                               ))}
                             </ol>
                           </div>
@@ -165,14 +179,12 @@ export default async function TeacherCodingDayPage({ params }: Props) {
           {/* Per-student challenge unlock grid */}
           {challenges.length > 0 && (
             <section>
-              <div className="flex items-center gap-3 mb-3">
-                <h2 className="font-black text-gray-700 text-sm uppercase tracking-wide">
-                  🎯 Unlock Challenges Per Student
-                </h2>
-                <span className="text-xs text-gray-400">{challenges.length} challenges total</span>
+              <div className="flex items-baseline gap-3 mb-2">
+                <h2 className={sectionTitle}>Unlock challenges per student</h2>
+                <span className="text-xs text-ink-faint">{challenges.length} challenges total</span>
               </div>
               {students.length === 0 ? (
-                <p className="text-sm text-gray-400 italic">No students in classroom yet.</p>
+                <p className="text-sm text-ink-soft italic">No students in classroom yet.</p>
               ) : (
                 <CodingClassClient
                   students={students}
@@ -184,11 +196,12 @@ export default async function TeacherCodingDayPage({ params }: Props) {
           )}
 
           {challenges.length === 0 && !isTeacherOnly && (
-            <div className="bg-blue-50 border border-blue-200 rounded-2xl px-5 py-4 text-sm text-blue-700">
-              This coding day uses the standard step-by-step model — no per-student challenge unlocking needed.
+            <div className="rounded-xl border border-paper-edge bg-accent-tint px-5 py-4 text-sm text-ink">
+              This coding day uses the standard step-by-step model, so no per-student challenge unlocking is needed.
               Students follow the steps on their own devices.
             </div>
           )}
+        </div>
         </main>
       </div>
     </div>

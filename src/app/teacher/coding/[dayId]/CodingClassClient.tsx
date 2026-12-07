@@ -77,22 +77,22 @@ export function CodingClassClient({ students: initialStudents, challenges, conte
         const allDone = unlockedCount === challenges.length
 
         return (
-          <div key={student.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div key={student.id} className="bg-white/60 rounded-xl border border-paper-edge overflow-hidden">
             {/* Student header */}
-            <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 border-b border-gray-100">
-              <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-sm font-black text-purple-600">
+            <div className="flex items-center gap-3 px-4 py-3 bg-paper-deep border-b border-paper-edge">
+              <div className="w-8 h-8 rounded-full bg-accent-tint flex items-center justify-center text-sm font-black text-accent-dark">
                 {student.name.charAt(0).toUpperCase()}
               </div>
-              <p className="font-black text-gray-800 flex-1">{student.name}</p>
+              <p className="font-bold text-ink flex-1">{student.name}</p>
               <span className={`text-xs font-bold px-2 py-0.5 rounded-full
-                ${allDone ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                ${allDone ? 'bg-green-100 text-green-900' : 'bg-amber-100 text-amber-950'}`}>
                 {unlockedCount}/{challenges.length} unlocked
               </span>
               {!allDone && (
                 <button
                   onClick={() => unlockNext(student)}
                   disabled={!!busy}
-                  className="text-xs font-bold bg-yellow-400 hover:bg-yellow-300 text-yellow-900 px-2.5 py-1 rounded-xl disabled:opacity-50 transition-all active:scale-95"
+                  className="text-xs font-bold bg-amber-400 hover:bg-amber-300 text-ink px-2.5 py-1 rounded-lg disabled:opacity-50 transition-colors active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   + Next
                 </button>
@@ -101,7 +101,7 @@ export function CodingClassClient({ students: initialStudents, challenges, conte
                 <button
                   onClick={() => unlockAll(student)}
                   disabled={!!busy}
-                  className="text-xs font-bold bg-purple-100 hover:bg-purple-200 text-purple-700 px-2.5 py-1 rounded-xl disabled:opacity-50 transition-all active:scale-95"
+                  className="text-xs font-bold bg-accent-tint hover:bg-paper-edge text-accent-dark px-2.5 py-1 rounded-lg disabled:opacity-50 transition-colors active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   Unlock all
                 </button>
@@ -119,10 +119,10 @@ export function CodingClassClient({ students: initialStudents, challenges, conte
                     onClick={() => toggle(student.id, c.id, isUnlocked)}
                     disabled={!!busy}
                     title={isUnlocked ? `Lock "${c.title}"` : `Unlock "${c.title}"`}
-                    className={`text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-60
+                    className={`text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors active:scale-[0.98] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
                       ${isUnlocked
-                        ? 'bg-green-500 hover:bg-green-400 text-white shadow-sm'
-                        : 'bg-gray-100 hover:bg-gray-200 text-gray-500 border border-gray-200'}`}
+                        ? 'bg-green-700 hover:bg-green-800 text-white'
+                        : 'bg-paper-deep hover:bg-paper-edge text-ink-soft border border-paper-edge'}`}
                   >
                     {isBusy ? '…' : isUnlocked ? '✓' : '🔒'}
                     {c.title}

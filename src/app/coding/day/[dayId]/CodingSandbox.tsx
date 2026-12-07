@@ -75,6 +75,10 @@ interface Props {
   challenge?: string
   tagline?: string
   steps?: string[]
+  /** 1-based step where the optional steps start ("Bonus:" for G1-2, "Challenge:" for G3-4). */
+  stretchFrom?: number
+  /** Show the step panel to G1-2 too (the winter games); older G1-2 lessons keep it hidden. */
+  showStepsForG12?: boolean
   initialStep?: number
   g12StopAfter?: number  // 1-based step number where G1-2 finish (G3-4 sees a challenge banner after)
   teacherOnly?: boolean          // steps hidden; students see Challenges tab only
@@ -139,7 +143,8 @@ function speak(text: string, baseRate = 0.6) {
 
 export function CodingSandbox({
   studentId, contentItemId, sessionContentItemId, title, theme, language, projectId, projectUrl,
-  starterUrl, savedCode, gradeBand, challenge, tagline, steps, initialStep = 0, g12StopAfter, levels,
+  starterUrl, savedCode, gradeBand, challenge, tagline, steps, stretchFrom, showStepsForG12 = false,
+  initialStep = 0, g12StopAfter, levels,
   teacherOnly, challenges, unlockedChallenges = [],
   tutorialSteps, tutorialSeen = false, sessionDataRaw = {},
 }: Props) {
@@ -186,14 +191,21 @@ export function CodingSandbox({
   const [challengeOpen, setChallengeOpen] = useState(false)
   const [stepsOpen, setStepsOpen] = useState(true)  // instructions visible by default
 
+  // Lessons with optional steps count as done once the core game is built
+  // (the first optional step is reached), so the teacher's progress shows
+  // "done" for a child who skips the challenges.
+  const coreDoneRef = useRef(stretchFrom != null && initialStep >= stretchFrom - 1)
+
   // Save step position to student_sessions (fire-and-forget)
   const saveStep = useCallback((step: number) => {
+    if (stretchFrom != null && step >= stretchFrom - 1) coreDoneRef.current = true
+    const done = coreDoneRef.current
     fetch(`/api/v1/sessions/${sessionContentItemId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lastStepIndex: step, progressPct: 0, completed: false }),
+      body: JSON.stringify({ lastStepIndex: step, progressPct: done ? 100 : 0, completed: done }),
     }).catch(() => {})
-  }, [sessionContentItemId])
+  }, [sessionContentItemId, stretchFrom])
 
   const handleStepChange = useCallback((step: number) => {
     setCurrentStep(step)
@@ -884,10 +896,10 @@ export function CodingSandbox({
             onClick={togglePython}
             aria-pressed={pythonOpen}
             aria-controls="python-panel"
-            className={`font-bold px-3 py-1 rounded-xl text-sm transition-colors shrink-0 border-2 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white
-              ${pythonOpen ? 'bg-[#fbf6ea] text-[#2b2118] border-[#fbf6ea]' : 'bg-transparent text-white border-white/70 hover:bg-white/10'}`}
+            className={`inline-flex items-center gap-2 min-h-[44px] font-black px-5 py-2 rounded-2xl text-base lg:text-lg transition-colors shrink-0 border-2 shadow-sm focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white
+              ${pythonOpen ? 'bg-transparent text-white border-white/80 hover:bg-white/10' : 'bg-[#fbf6ea] text-purple-900 border-[#fbf6ea] hover:bg-white'}`}
             title="See your blocks as Python"
-          >{pythonOpen ? 'Hide Python' : 'Show Python'}</button>
+          ><span aria-hidden="true" className="text-xl leading-none">🐍</span>{pythonOpen ? 'Hide Python' : 'Show Python'}</button>
           <button
             onClick={saveScratch}
             className={`font-bold px-3 py-1 rounded-xl text-sm active:scale-95 transition-all shrink-0
@@ -928,9 +940,9 @@ export function CodingSandbox({
             {celebration}
           </button>
         )}
-        {!teacherOnly && gradeBand !== 'g1-2' && (
+        {!teacherOnly && (gradeBand !== 'g1-2' || showStepsForG12) && (
           <StepPanel
-            steps={steps} challenge={challenge} g12StopAfter={g12StopAfter}
+            steps={steps} challenge={challenge} g12StopAfter={g12StopAfter} stretchFrom={stretchFrom}
             currentStep={currentStep} onStepChange={handleStepChange}
             onComplete={handleStepComplete}
             onDone={() => router.push('/dashboard')}
@@ -1127,8 +1139,10 @@ function PanelResizer({ width, onChange }: { width: number; onChange: (w: number
 }
 
 // ── Step-by-step panel — one step at a time ───────────────────────────────
+// Read by 6- to 10-year-olds on classroom Chromebooks: large type, short
+// lines, generous leading, and the optional steps clearly marked as optional.
 function StepPanel({
-  steps, challenge, currentStep, onStepChange, onComplete, onDone, onSpeak, onKeeBotToggle, keeBotOpen, gradeBand, g12StopAfter, open = true, onToggle,
+  steps, challenge, currentStep, onStepChange, onComplete, onDone, onSpeak, onKeeBotToggle, keeBotOpen, gradeBand, g12StopAfter, stretchFrom, open = true, onToggle,
 }: {
   steps?: (string | Record<string, string>)[]
   challenge?: string
@@ -1141,6 +1155,8 @@ function StepPanel({
   keeBotOpen?: boolean
   gradeBand?: string
   g12StopAfter?: number
+  /** 1-based index of the first optional step. */
+  stretchFrom?: number
   open?: boolean
   onToggle?: () => void
 }) {
@@ -1162,6 +1178,7 @@ function StepPanel({
   const step    = stepObj
     ? `${stepObj.emoji ?? ''} ${stepObj.title ?? ''}\n${stepObj.text ?? ''}`.trim()
     : (rawStep as string).trim().replace(/\n{2,}/g, '\n')
+  const tip: string | null = typeof stepObj?.tip === 'string' ? stepObj.tip : null
 
   // Split step into title (first line) and body (rest).
   // Strip the redundant "Step N — " prefix from the first line since the
@@ -1170,19 +1187,36 @@ function StepPanel({
   const stepLines = step.split('\n').filter(
     line => !/^.{0,5}step\s+\d+(\s+of\s+\d+)?\s*$/i.test(line.trim())
   )
-  const stepTitle = (stepLines[0] ?? '')
+  const rawTitle = (stepLines[0] ?? '')
     .replace(/^.{0,5}step\s+\d+(\s+of\s+\d+)?\s*[—–:-]+\s*/i, '').trim()
   const stepBody  = stepLines.slice(1).join('\n').trim()
+  // "Check:" is what the child looks for on the stage: give it its own line.
+  const checkAt   = stepBody.search(/\bCheck:/)
+  const doText    = checkAt > 0 ? stepBody.slice(0, checkAt).trim() : stepBody
+  const checkText = checkAt > 0 ? stepBody.slice(checkAt + 'Check:'.length).trim() : null
   const isFirst = currentStep === 0
   const isLast  = currentStep === total - 1
-  // Show G3-4 challenge banner when we've crossed the G1-2 finish line
-  const isChallenge = g12StopAfter != null && currentStep >= g12StopAfter
+
+  // Optional steps (winter games): "Bonus:" for G1-2, "Challenge:" for G3-4.
+  const coreCount  = stretchFrom != null && stretchFrom >= 2 && stretchFrom <= total ? stretchFrom - 1 : total
+  const isOptional = currentStep >= coreCount
+  const optionalWord = gradeBand === 'g1-2' ? 'Bonus' : 'Challenge'
+  // The label already says Bonus/Challenge: drop the prefix from the title.
+  const stepTitle = isOptional
+    ? rawTitle.replace(/^((?:\S+\s)?)(?:Bonus|Challenge|Stretch):\s*(\S)/, (_m, lead: string, first: string) => lead + first.toUpperCase())
+    : rawTitle
+  const isLastCore = coreCount < total && currentStep === coreCount - 1
+  // Legacy lessons: G3-4 challenge banner after the G1-2 finish line
+  const isChallenge = !isOptional && g12StopAfter != null && currentStep >= g12StopAfter
 
   function handleNext() {
     if (isLast) {
       setToast('🎉 All steps done! Amazing work!')
       onComplete?.()
       setTimeout(() => onDone?.(), 1200)
+    } else if (isLastCore) {
+      setToast(`🏆 You built the whole game! ${optionalWord === 'Bonus' ? 'Want a bonus?' : 'Try a challenge!'}`)
+      onStepChange(currentStep + 1)
     } else {
       setToast(`✅ Step ${currentStep + 1} done! On to step ${currentStep + 2}!`)
       onStepChange(currentStep + 1)
@@ -1190,62 +1224,88 @@ function StepPanel({
     setTimeout(() => setToast(null), 2200)
   }
 
+  const label = isOptional
+    ? `⭐ ${optionalWord} ${currentStep - coreCount + 1} of ${total - coreCount} · optional`
+    : isChallenge
+      ? `🔥 G3-4 Challenge · Step ${currentStep + 1} of ${total}`
+      : `Step ${currentStep + 1} of ${coreCount}`
+
   return (
-    <div className="bg-yellow-50 border-b border-yellow-200 shrink-0 relative">
+    <section
+      aria-label="Instructions"
+      className={`border-b shrink-0 relative ${isOptional ? 'bg-violet-50 border-violet-200' : 'bg-[#fffbeb] border-yellow-200'}`}
+    >
       {/* Collapse toggle header */}
       {onToggle && (
         <button
           onClick={onToggle}
-          className="w-full flex items-center justify-between px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 text-xs font-bold transition-colors"
+          aria-expanded={open}
+          className={`w-full flex items-center justify-between px-4 py-2 text-sm font-black transition-colors
+            ${isOptional ? 'bg-violet-100 hover:bg-violet-200 text-violet-900' : 'bg-yellow-100 hover:bg-yellow-200 text-yellow-900'}`}
         >
-          <span>📋 Instructions · Step {currentStep + 1} of {total}</span>
+          <span>📋 Instructions · {label}</span>
           <span>{open ? '▲ Hide' : '▼ Show'}</span>
         </button>
       )}
       {!open ? null : <>
       {/* Toast */}
       {toast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
-          <div className="bg-green-500 text-white text-sm font-black px-5 py-2.5 rounded-2xl shadow-xl animate-bounce whitespace-nowrap">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none" role="status">
+          <div className="bg-green-700 text-white text-base font-black px-5 py-2.5 rounded-2xl shadow-xl animate-bounce whitespace-nowrap">
             {toast}
           </div>
         </div>
       )}
 
-      <div className="px-2 py-2 flex items-center gap-2">
+      <div className="px-3 py-3 flex items-center gap-3">
         {/* Prev */}
         <button
           onClick={() => onStepChange(currentStep - 1)}
           onMouseDown={e => e.preventDefault()}
           disabled={isFirst}
-          className="bg-yellow-200 hover:bg-yellow-300 disabled:opacity-25 text-yellow-800 font-black text-xl w-10 h-10 rounded-xl shrink-0 flex items-center justify-center active:scale-95 transition-all"
+          aria-label="Previous step"
+          className="bg-yellow-200 hover:bg-yellow-300 disabled:opacity-25 text-yellow-900 font-black text-2xl w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center active:scale-95 transition-all"
         >←</button>
 
         {/* Step text */}
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-bold leading-none mb-0.5" style={{ color: isChallenge ? '#7c3aed' : undefined }} >
-            {isChallenge
-              ? `🔥 G3-4 Challenge · Step ${currentStep + 1} of ${total}`
-              : `🎮 Step ${currentStep + 1} of ${total}`}
+          <p className={`text-sm font-black uppercase tracking-wide mb-1 ${isOptional ? 'text-violet-800' : isChallenge ? 'text-purple-700' : 'text-yellow-900'}`}>
+            {label}
           </p>
           {isChallenge && (
-            <p className="text-xs font-semibold text-purple-600 bg-purple-50 rounded px-1.5 py-0.5 mb-1 leading-tight">
+            <p className="text-sm font-semibold text-purple-700 bg-purple-50 rounded px-2 py-0.5 mb-1 leading-tight">
               G1-2 — great job, you&apos;re done! G3-4 — keep going! 🚀
             </p>
           )}
-          <div ref={stepScrollRef} className="max-h-32 overflow-y-auto">
-            <p className="text-sm font-bold text-gray-800 leading-snug mb-0.5">{stepTitle}</p>
-            {stepBody && <p className="text-sm text-gray-700 leading-snug whitespace-pre-line">{stepBody}</p>}
+          {isOptional && currentStep === coreCount && (
+            <p className="text-base font-bold text-violet-900 mb-1">
+              You finished the game! {optionalWord === 'Bonus' ? 'This bonus is extra. Try it if you want.' : 'These challenges are extra. Pick any you like.'}
+            </p>
+          )}
+          <div ref={stepScrollRef} className="max-h-44 overflow-y-auto pr-1 max-w-[72ch]">
+            <h2 className="text-xl lg:text-2xl font-black text-gray-900 leading-tight mb-1">{stepTitle}</h2>
+            {doText && <p className="text-lg lg:text-xl text-gray-900 leading-relaxed whitespace-pre-line">{doText}</p>}
+            {checkText && (
+              <p className="mt-1.5 text-lg lg:text-xl leading-relaxed text-green-900">
+                <span className="font-black">✔ Check:</span> {checkText}
+              </p>
+            )}
+            {tip && (
+              <p className="mt-1.5 text-base lg:text-lg leading-relaxed text-gray-700">
+                <span className="font-black">💡 Tip:</span> {tip}
+              </p>
+            )}
           </div>
         </div>
 
         {/* Read aloud */}
         {onSpeak && (
           <button
-            onClick={() => onSpeak(step)}
+            onClick={() => onSpeak(tip ? `${step}\nTip: ${tip}` : step)}
             onMouseDown={e => e.preventDefault()}
             title="Read aloud"
-            className="text-yellow-400 hover:text-yellow-600 text-2xl shrink-0 w-9 h-9 flex items-center justify-center"
+            aria-label="Read this step aloud"
+            className="bg-white hover:bg-yellow-100 border-2 border-yellow-300 text-2xl shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center active:scale-95 transition-all"
           >🔊</button>
         )}
 
@@ -1253,7 +1313,7 @@ function StepPanel({
         <button
           onClick={handleNext}
           onMouseDown={e => e.preventDefault()}
-          className={`font-black text-sm px-3 py-2 rounded-xl shrink-0 flex items-center gap-1.5 active:scale-95 transition-all
+          className={`font-black text-lg px-4 min-h-[48px] rounded-2xl shrink-0 flex items-center gap-1.5 active:scale-95 transition-all
             ${isLast
               ? 'bg-green-700 hover:bg-green-600 text-white'
               : 'bg-yellow-400 hover:bg-yellow-300 text-yellow-950'}`}
@@ -1266,14 +1326,15 @@ function StepPanel({
           <button
             onClick={onKeeBotToggle}
             onMouseDown={e => e.preventDefault()}
-            className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-xl transition-all active:scale-95
+            aria-label="Ask KeeBot"
+            className={`w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center text-2xl transition-all active:scale-95
               ${keeBotOpen ? 'bg-purple-500 text-white' : 'bg-purple-100 hover:bg-purple-200 text-purple-600'}`}
             title="Ask KeeBot"
           >🤖</button>
         )}
       </div>
       </>}
-    </div>
+    </section>
   )
 }
 

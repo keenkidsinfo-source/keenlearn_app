@@ -31,7 +31,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { GAMES } from './games.mjs'
+import { GAMES, g12Game } from './games.mjs'
 import { buildProject, validateProject, usedOpcodes, zipProject, sha256 } from './lib/sb3.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -120,8 +120,21 @@ async function buildGame(game) {
     if (JSON.stringify(pj) !== JSON.stringify(project)) throw new Error(`${game.slug} ${label}: zip round-trip changed project.json`)
   }
 
+  // Grades 1–2: the simpler game. Same starter; its blocks are a subset of the G3-4 game's.
+  const g12 = buildProject(g12Game(game), { withCode: true })
+  validateProject(g12.projectJson, g12.assets, { allowedOpcodes: ALLOWED_OPCODES })
+  const extra = usedOpcodes(g12.projectJson).filter((op) => !opcodes.includes(op))
+  if (extra.length) throw new Error(`${game.slug}: the G1-2 game uses blocks the G3-4 game does not: ${extra.join(', ')}`)
+  const g12Starter = buildProject(g12Game(game), { withCode: false })
+  if (JSON.stringify(g12Starter.projectJson) !== JSON.stringify(starter.projectJson)) {
+    throw new Error(`${game.slug}: the G1-2 game must use the same starter`)
+  }
+  const g12Zip = await zipProject(g12.projectJson, g12.assets)
+
   return {
     files: {
+      [`tests/fixtures/coding-games/${game.slug}-g12-solution.sb3`]: g12Zip,
+      [`tests/fixtures/coding-games/${game.slug}-g12-solution.project.json`]: Buffer.from(JSON.stringify(g12.projectJson, null, 2) + '\n'),
       [`public/scratch-starters/${game.slug}-v1.sb3`]: starterZip,
       [`tests/fixtures/coding-games/${game.slug}-solution.sb3`]: solutionZip,
       [`tests/fixtures/coding-games/${game.slug}-solution.project.json`]: Buffer.from(JSON.stringify(solution.projectJson, null, 2) + '\n'),

@@ -17,14 +17,28 @@ export interface GameStep {
    * that each one is named in `text` and that the steps cover the solution.
    */
   introduces?: string[]
+  /**
+   * Opcodes an optional challenge uses beyond the teacher solution (not
+   * rendered). Tests check that the Python panel supports each one and that
+   * the step text names it.
+   */
+  uses?: string[]
 }
 
 export interface BandLesson {
-  /** G1-2: teacher demo scripts (StepPanel is hidden for G1-2, as in Weeks 12–13). G3-4: kid-facing steps. */
+  /**
+   * Kid-facing steps for both bands. G1-2 is a simpler game sized for one
+   * class (the teacher also demos each step); G3-4 is the full game.
+   */
   steps: GameStep[]
+  /** Planned class time for the core steps (everything before stretchFrom). */
+  minutes?: number
   /** 1-based step index where the small playable version is complete. */
   firstPlayableAfter: number
-  /** Steps from this 1-based index onward are the optional stretch. */
+  /**
+   * Steps from this 1-based index onward are optional: "Bonus:" for G1-2,
+   * "Challenge:" for G3-4. The step panel labels them as optional.
+   */
   stretchFrom?: number
   tagline: string
   description: string
