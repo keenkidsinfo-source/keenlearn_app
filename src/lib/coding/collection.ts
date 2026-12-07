@@ -1,21 +1,23 @@
-// Student coding collection: every coding lesson this student's classroom can
-// open, with today's assignment kept distinct from "available to open".
+// Student coding collection: this week's coding lesson for the student's
+// classroom, plus earlier weeks' lessons so saved work can be finished.
+// Later weeks are never listed (teachers show only the current week, so kids
+// don't start next week's project early).
 //
 // Visibility follows the existing content model exactly:
 //   classroom → classroom_curriculum (week_start_date) → curriculum (grade band,
 //   is_active) → curriculum_days (subject 'coding') → curriculum_content
 //   (lowest order_index wins, as on /coding/day) → content_items.
-// Published winter games (metadata.slug) for the classroom's grade band whose
-// week is not yet assigned to this classroom are listed as "available" with
-// the date pending, so a stable link exists before the calendar is confirmed.
+// "This week" is the calendar week of the cohort's coding day for each
+// assignment (src/lib/school-week.ts), in the school's time zone.
 
-import { and, asc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, or } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import {
   classrooms, classroomCurriculum, codingProjects, contentItems, curriculum,
   curriculumContent, curriculumDays, schoolSchedule,
 } from '@/lib/db/schema'
-import { codingDateFor, type CodingCollection, type CodingCollectionEntry, type CodingEntryStatus } from './collection-types'
+import type { CodingCollection, CodingCollectionEntry, CodingEntryStatus } from './collection-types'
+import { codingDateFor, isIsoDate, mondayOf, teachingMonday } from '@/lib/school-week'
 
 interface Args {
   studentId: string
@@ -59,24 +61,21 @@ export function buildCollection(
     if (!cur || (r.orderIndex ?? 0) < (cur.orderIndex ?? 0)) byDay.set(r.dayId, r)
   }
 
-  // The current teaching week = latest assigned start date ≤ today (same rule as the dashboard).
-  const assignedStarts = Array.from(byDay.values())
-    .map(r => r.weekStartDate)
-    .filter((d): d is string => !!d && d <= today)
-    .sort()
-  const currentStart = assignedStarts[assignedStarts.length - 1] ?? null
+  const thisMonday = mondayOf(today)
 
   const entries: CodingCollectionEntry[] = []
   for (const r of Array.from(byDay.values())) {
     const meta = (r.metadata ?? {}) as LessonMeta
     // Unfilled weekly placeholders are not lessons a child can do.
     if (!r.metadata && PLACEHOLDER_TITLE.test(r.title)) continue
+    // Unassigned or later weeks are not shown at all.
+    if (!isIsoDate(r.weekStartDate)) continue
+    const monday = teachingMonday(r.weekStartDate, codingDow)
+    if (monday > thisMonday) continue
     let status: CodingEntryStatus
-    if (!r.weekStartDate) status = 'available'
-    else if (r.weekStartDate === currentStart) {
+    if (monday === thisMonday) {
       status = codingDow && codingDateFor(r.weekStartDate, codingDow) === today ? 'today' : 'this-week'
-    } else if (r.weekStartDate > today) status = 'upcoming'
-    else status = 'past'
+    } else status = 'past'
 
     entries.push({
       dayId: r.dayId,
@@ -93,13 +92,11 @@ export function buildCollection(
     })
   }
 
-  const rank: Record<CodingEntryStatus, number> = { today: 0, 'this-week': 0, upcoming: 1, available: 2, past: 3 }
-  entries.sort((a, b) => {
-    const s = rank[a.status] - rank[b.status]
-    if (s) return s
-    if (a.status === 'past') return (b.weekStartDate ?? '').localeCompare(a.weekStartDate ?? '')
-    return (a.weekStartDate ?? '9999').localeCompare(b.weekStartDate ?? '9999') || (a.weekNumber ?? 0) - (b.weekNumber ?? 0)
-  })
+  const rank: Record<CodingEntryStatus, number> = { today: 0, 'this-week': 0, past: 1 }
+  entries.sort((a, b) =>
+    rank[a.status] - rank[b.status]
+    || (b.weekStartDate ?? '').localeCompare(a.weekStartDate ?? '')
+    || (b.weekNumber ?? 0) - (a.weekNumber ?? 0))
 
   const primary = entries.find(e => e.status === 'today' || e.status === 'this-week') ?? null
   return { primary, entries }
@@ -141,28 +138,9 @@ export async function getCodingCollection({ studentId, classroomId, gradeBand, t
     .orderBy(asc(classroomCurriculum.weekStartDate))
 
   // A classroom with no assigned weeks sees no lessons here either (enrollment visibility).
-  if (assigned.length === 0) return { primary: null, entries: [] }
-
-  // 2. Published games for this grade band in weeks not assigned to this classroom yet.
-  const assignedDayIds = new Set(assigned.map(r => r.dayId))
-  const published = await db
-    .select(columns)
-    .from(contentItems)
-    .innerJoin(curriculumContent, eq(curriculumContent.contentItemId, contentItems.id))
-    .innerJoin(curriculumDays, eq(curriculumDays.id, curriculumContent.curriculumDayId))
-    .innerJoin(curriculum, eq(curriculum.id, curriculumDays.curriculumId))
-    .where(and(
-      eq(contentItems.subject, 'coding'),
-      eq(contentItems.gradeBand, band),
-      eq(curriculum.gradeBand, band),
-      eq(curriculum.isActive, true),
-      isNotNull(sql`${contentItems.metadata}->>'slug'`),
-    ))
-
-  const rows: LessonRow[] = [
-    ...assigned.map(r => ({ ...r, weekStartDate: r.weekStartDate ?? null })),
-    ...published.filter(r => !assignedDayIds.has(r.dayId)).map(r => ({ ...r, weekStartDate: null })),
-  ]
+  const rows: LessonRow[] = assigned
+    .filter(r => isIsoDate(r.weekStartDate))
+    .map(r => ({ ...r, weekStartDate: r.weekStartDate }))
   if (rows.length === 0) return { primary: null, entries: [] }
 
   const contentIds = Array.from(new Set(rows.map(r => r.curriculumContentId)))

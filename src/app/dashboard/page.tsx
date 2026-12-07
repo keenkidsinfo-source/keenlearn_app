@@ -5,22 +5,17 @@ import { getSession } from '@/lib/auth/jwt'
 export const dynamic = 'force-dynamic'
 import { db } from '@/lib/db'
 import {
-  classrooms, classroomCurriculum, curriculum,
-  curriculumDays, curriculumContent, schoolSchedule, schools, users,
+  classrooms, curriculumDays, curriculumContent, schoolSchedule, schools, users,
 } from '@/lib/db/schema'
-import { eq, and, desc, lte } from 'drizzle-orm'
+import { eq, and, inArray } from 'drizzle-orm'
 import type { Subject } from '@/lib/db/schema'
 import { getCodingCollection } from '@/lib/coding/collection'
 import { CodingCollection } from '@/components/student/CodingCollection'
 import { DashboardView } from './DashboardView'
 
 import type { WeekNav } from '@/lib/student-week-nav'
-
-function getTodayStr(): string {
-  const today = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
-}
+import { isIsoDate, isoDow, mondayOf, schoolToday, teachingMonday } from '@/lib/school-week'
+import { getClassroomCalendar, weekFor } from '@/lib/classroom-week'
 
 export default async function DashboardPage({
   searchParams,
@@ -32,10 +27,13 @@ export default async function DashboardPage({
   if (session.role !== 'student') redirect('/teacher')
 
   const { week } = await searchParams
-  // Accept ?week=YYYY-MM-DD so students can browse past weeks
-  const todayStr = getTodayStr()
-  // For ?week= navigation use that date; otherwise use today for lte comparison
-  const weekOverride = (week && /^\d{4}-\d{2}-\d{2}$/.test(week)) ? week : null
+  // "This week" is the Mon–Fri week containing today in the school's time zone.
+  // ?week=YYYY-MM-DD lets students look back at earlier weeks, never ahead:
+  // teachers show only the current week so kids don't start next week early.
+  const todayStr = schoolToday()
+  const currentMonday = mondayOf(todayStr)
+  const viewMonday = isIsoDate(week) ? mondayOf(week) : currentMonday
+  if (viewMonday > currentMonday) redirect('/dashboard')
 
   // Load student's school name
   const [student] = await db
@@ -66,24 +64,9 @@ export default async function DashboardPage({
 
   const dayToSubject = new Map(scheduleRows.map(r => [r.dayOfWeek, r.subject as Subject]))
 
-  // Find assigned curriculum: most recent week whose start date ≤ today
-  // (lte + desc avoids timezone-sensitive exact-match issues)
-  const compareDateStr = weekOverride ?? todayStr
-  const [assigned] = await db
-    .select({
-      curriculumId:  classroomCurriculum.curriculumId,
-      weekTitle:     curriculum.title,
-      theme:         curriculum.theme,
-      weekStartDate: classroomCurriculum.weekStartDate,
-    })
-    .from(classroomCurriculum)
-    .innerJoin(curriculum, eq(classroomCurriculum.curriculumId, curriculum.id))
-    .where(and(
-      eq(classroomCurriculum.classroomId, session.classroomId!),
-      lte(classroomCurriculum.weekStartDate, compareDateStr),
-    ))
-    .orderBy(desc(classroomCurriculum.weekStartDate))
-    .limit(1)
+  // The classroom's week for the viewed calendar week (null: nothing assigned that week).
+  const calendar = await getClassroomCalendar(session.classroomId!)
+  const assigned = weekFor(calendar, viewMonday)
 
   // Load curriculum days keyed by subject
   const currDays = assigned
@@ -106,22 +89,25 @@ export default async function DashboardPage({
   // G1-2 students don't self-enter results — teacher handles their data via the chart page
   const canEnterResults = classroom?.gradeBand !== 'g1-2'
 
-  // Find the most recent build day that has already started (weekStartDate <= today's Monday)
-  // Don't surface future build weeks before they begin
-  const nearestBuildRows = canEnterResults && classroom
+  // The most recent build day whose week has started (this week or earlier).
+  // Never surface a future build week before it begins.
+  const startedWeeks = calendar.weeks
+    .map(w => ({ ...w, monday: teachingMonday(w.weekStartDate, calendar.codingDow) }))
+    .filter(w => w.monday <= currentMonday)
+    .sort((a, b) => b.monday.localeCompare(a.monday))
+  const buildDays = canEnterResults && startedWeeks.length > 0
     ? await db
-        .select({ dayId: curriculumDays.id })
+        .select({ dayId: curriculumDays.id, curriculumId: curriculumDays.curriculumId })
         .from(curriculumDays)
         .innerJoin(curriculumContent, eq(curriculumContent.curriculumDayId, curriculumDays.id))
-        .innerJoin(classroomCurriculum, eq(classroomCurriculum.curriculumId, curriculumDays.curriculumId))
         .where(and(
-          eq(classroomCurriculum.classroomId, classroom.id),
           eq(curriculumDays.subject, 'build'),
-          lte(classroomCurriculum.weekStartDate, todayStr),
+          inArray(curriculumDays.curriculumId, startedWeeks.map(w => w.curriculumId)),
         ))
-        .orderBy(desc(classroomCurriculum.weekStartDate))
-        .limit(1)
     : []
+  const nearestBuildRows = startedWeeks
+    .map(w => buildDays.find(d => d.curriculumId === w.curriculumId))
+    .filter((d): d is { dayId: string; curriculumId: string } => !!d)
   const nearestBuildDayId = nearestBuildRows[0]?.dayId ?? null
 
   const nav: WeekNav = {
@@ -144,14 +130,16 @@ export default async function DashboardPage({
   return (
     <DashboardView
       schoolName={school?.name ?? null}
-      weekTitle={assigned?.weekTitle ?? null}
+      weekTitle={assigned?.title ?? null}
       studentName={session.name}
       nav={nav}
       gradeBand={(classroom?.gradeBand as 'g1-2' | 'g3-4') ?? null}
       week={{
         weekDays,
-        weekStart:  assigned?.weekStartDate ?? todayStr,
-        hasContent: !!assigned || !!nearestBuildDayId,
+        weekStart:  viewMonday,
+        currentMonday,
+        todayDow:   isoDow(todayStr),
+        hasContent: !!assigned,
         canEnterResults,
       }}
       buildResultsDayId={

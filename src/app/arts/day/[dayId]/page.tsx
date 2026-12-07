@@ -7,12 +7,15 @@ import { curriculumDays, curriculumContent, contentItems, studentSessions } from
 import { eq, and } from 'drizzle-orm'
 import { getStepImageUrls } from '@/lib/r2/client'
 import { ArtsActivity } from './ArtsActivity'
+import { studentCanOpenDay } from '@/lib/classroom-week'
 
 interface Props { params: { dayId: string } }
 
 export default async function ArtsDayPage({ params }: Props) {
   const session = await getSession()
   if (!session) redirect('/login')
+  // Students open only weeks that have started (this week or earlier) for their own classroom.
+  if (session.role === 'student' && !(await studentCanOpenDay(session.classroomId, params.dayId))) redirect('/dashboard')
 
   const [day] = await db.select().from(curriculumDays).where(eq(curriculumDays.id, params.dayId)).limit(1)
   if (!day || day.subject !== 'arts') notFound()

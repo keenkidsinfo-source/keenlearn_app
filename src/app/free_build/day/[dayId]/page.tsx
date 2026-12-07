@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { curriculumDays } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import Link from 'next/link'
+import { studentCanOpenDay } from '@/lib/classroom-week'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +15,8 @@ export default async function FreeBuildDayPage({ params }: Props) {
   if (!session) redirect('/login')
 
   const { dayId } = await params
+  // Students open only weeks that have started (this week or earlier) for their own classroom.
+  if (session.role === 'student' && !(await studentCanOpenDay(session.classroomId, dayId))) redirect('/dashboard')
   const [day] = await db.select().from(curriculumDays).where(eq(curriculumDays.id, dayId)).limit(1)
   if (!day || day.subject !== 'free_build') notFound()
 

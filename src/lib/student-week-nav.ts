@@ -25,7 +25,7 @@ export interface WeekNav {
 export async function getWeekNavFromClassroom(classroomId: string, overrideWeek?: number | null): Promise<WeekNav> {
   const { db: _db } = await import('@/lib/db')
   const { classroomCurriculum, curriculumDays: cdTable, curriculum: curriculumTable } = await import('@/lib/db/schema')
-  const { eq: _eq, and: _and, lte: _lte, desc: _desc } = await import('drizzle-orm')
+  const { eq: _eq, and: _and } = await import('drizzle-orm')
 
   const empty: WeekNav = { build: null, coding: null, public_speaking: null, science: null, math: null, arts: null, weekNumber: null }
 
@@ -43,19 +43,9 @@ export async function getWeekNavFromClassroom(classroomId: string, overrideWeek?
       .limit(1)
     ccRow = pinned
   } else {
-    // Date-based logic (students always take this path): most recent week whose start date ≤ today
-    const today = new Date()
-    const pad = (n: number) => String(n).padStart(2, '0')
-    const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
-    const [dated] = await _db.select({ curriculumId: classroomCurriculum.curriculumId })
-      .from(classroomCurriculum)
-      .where(_and(
-        _eq(classroomCurriculum.classroomId, classroomId),
-        _lte(classroomCurriculum.weekStartDate, todayStr),
-      ) as any)
-      .orderBy(_desc(classroomCurriculum.weekStartDate))
-      .limit(1)
-    ccRow = dated
+    // Students: the week taught in this calendar week (school time zone).
+    const { getClassroomCalendar, weekFor } = await import('@/lib/classroom-week')
+    ccRow = weekFor(await getClassroomCalendar(classroomId)) ?? undefined
   }
 
   if (!ccRow) return empty

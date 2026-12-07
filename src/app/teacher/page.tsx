@@ -8,7 +8,7 @@ import {
   classroomCurriculum, curriculum, curriculumDays, curriculumContent, contentItems,
   classroomTeachers,
 } from '@/lib/db/schema'
-import { eq, and, isNull, inArray, lte, desc } from 'drizzle-orm'
+import { eq, and, isNull, inArray, asc } from 'drizzle-orm'
 import Link from 'next/link'
 import { SUBJECT_EMOJI, SUBJECT_LABEL } from '@/lib/utils'
 import type { Subject } from '@/lib/db/schema'
@@ -17,7 +17,9 @@ import { SendReportButton } from './SendReportButton'
 import { CoTeacherPanel } from './CoTeacherPanel'
 import { TeacherSidebar, type ActivitySubject } from './TeacherSidebar'
 import { WeekOverrideControl } from './WeekOverrideControl'
-import { getMondayStr, addDays, formatWeekLabel, summarizeClassProgress } from '@/lib/teacher-dashboard'
+import { summarizeClassProgress } from '@/lib/teacher-dashboard'
+import { addDays, formatWeekLabel, isIsoDate, mondayOf, schoolToday } from '@/lib/school-week'
+import { getClassroomCalendar, weekFor } from '@/lib/classroom-week'
 
 const SUBJECT_MARKER: Record<string, string> = {
   build: 'bg-build', coding: 'bg-coding', science: 'bg-science',
@@ -38,8 +40,9 @@ export default async function TeacherDashboardPage({
   const PROGRAM_START = '2026-08-31'
 
   const { week, classroomId: qClassroomId } = await searchParams
-  const currentMonday = getMondayStr()
-  const mondayStr = (week && /^\d{4}-\d{2}-\d{2}$/.test(week)) ? week : currentMonday
+  // Weeks are Mon–Fri in the school's time zone; ?week= may be any date in the week.
+  const currentMonday = mondayOf(schoolToday())
+  const mondayStr = isIsoDate(week) ? mondayOf(week) : currentMonday
   const isCurrentWeek = mondayStr === currentMonday
   const isBeforeStart = mondayStr < PROGRAM_START
   const prevWeek = addDays(mondayStr, -7)
@@ -114,37 +117,17 @@ export default async function TeacherDashboardPage({
   // Teacher preview: if activeWeek is set, resolve its Monday date so the dashboard
   // shows that week's content. Students are unaffected — they never read activeWeek.
   const classroomActiveWeek: number | null = (classroom as any)?.activeWeek ?? null
-  let effectiveMondayStr = mondayStr
-  if (classroom && classroomActiveWeek != null && !week) {
-    // Look up the week_start_date for the pinned week
-    const [pinRow] = await db
-      .select({ weekStartDate: classroomCurriculum.weekStartDate })
-      .from(classroomCurriculum)
-      .innerJoin(curriculum, eq(classroomCurriculum.curriculumId, curriculum.id))
-      .where(and(
-        eq(classroomCurriculum.classroomId, classroom.id),
-        eq(curriculum.weekNumber, classroomActiveWeek),
-      ))
-      .limit(1)
-    if (pinRow?.weekStartDate) {
-      effectiveMondayStr = typeof pinRow.weekStartDate === 'string'
-        ? pinRow.weekStartDate
-        : (pinRow.weekStartDate as Date).toISOString().slice(0, 10)
-    }
-  }
-
-  // Load this week's curriculum assignment
-  const [thisWeek] = classroom
-    ? await db
-        .select({ weekTitle: curriculum.title, theme: curriculum.theme, curriculumId: classroomCurriculum.curriculumId })
-        .from(classroomCurriculum)
-        .innerJoin(curriculum, eq(classroomCurriculum.curriculumId, curriculum.id))
-        .where(and(
-          eq(classroomCurriculum.classroomId, classroom.id),
-          eq(classroomCurriculum.weekStartDate, effectiveMondayStr),
-        ))
-        .limit(1)
-    : [undefined]
+  // This week's assignment. Stored start dates are not always Mondays (a
+  // Tuesday cohort's week can start on its coding day), so match by the
+  // calendar week the class is taught in, the same rule students see.
+  const calendar = classroom ? await getClassroomCalendar(classroom.id) : null
+  const pinned = calendar && classroomActiveWeek != null && !week
+    ? calendar.weeks.find(w => w.weekNumber === classroomActiveWeek) ?? null
+    : null
+  const resolved = calendar ? pinned ?? weekFor(calendar, mondayStr) : null
+  const thisWeek = resolved
+    ? { weekTitle: resolved.title, theme: resolved.theme, curriculumId: resolved.curriculumId }
+    : undefined
 
   // Build per-subject per-student progress for this week
   type SubjectProgress = { subject: Subject; dayId: string; contentItemId: string; title: string }
@@ -167,6 +150,8 @@ export default async function TeacherDashboardPage({
       .innerJoin(curriculumContent, eq(curriculumContent.curriculumDayId, curriculumDays.id))
       .innerJoin(contentItems, eq(curriculumContent.contentItemId, contentItems.id))
       .where(eq(curriculumDays.curriculumId, thisWeek.curriculumId))
+      // Lowest order_index first, as students see it (a published game sits ahead of the placeholder).
+      .orderBy(asc(curriculumContent.orderIndex))
 
     // Deduplicate by subject — if a day has multiple content items, keep the first only
     const seenSubjects = new Set<string>()

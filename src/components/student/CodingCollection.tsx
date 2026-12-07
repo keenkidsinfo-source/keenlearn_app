@@ -1,4 +1,4 @@
-// Student dashboard: this week's coding game plus every other game the student can open.
+// Student dashboard: this week's coding game, then earlier games the student can finish.
 // Server-safe presentational component (no hooks, no client state).
 import Link from 'next/link'
 import { codingDateFor, type CodingCollection as CodingCollectionData, type CodingCollectionEntry, type CodingEntryStatus } from '@/lib/coding/collection-types'
@@ -21,16 +21,12 @@ export function codingStatusLine(entry: CodingCollectionEntry): string {
   switch (entry.status) {
     case 'today':     return "Today's assignment"
     case 'this-week': return date ? `This week · ${date}` : 'This week'
-    case 'available': return entry.weekStartDate ? 'Available to open' : 'Date to be announced'
-    case 'upcoming':  return date ? `Coming ${date}` : 'Date to be announced'
     case 'past':      return date ?? 'Earlier game'
   }
 }
 
 const GROUPS: { title: string; statuses: CodingEntryStatus[] }[] = [
   { title: 'This week',         statuses: ['today', 'this-week'] },
-  { title: 'Open any time',     statuses: ['available'] },
-  { title: 'Coming up',         statuses: ['upcoming'] },
   { title: 'Earlier games',     statuses: ['past'] },
 ]
 
