@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+/**
+ * build-games.mjs: builds the three winter Scratch games, deterministically.
+ *
+ * For each game (Lantern Lookout, Parcel Post, Moon Signal) it writes:
+ *   public/scratch-starters/<slug>-v1.sb3                    starter, zero blocks
+ *   tests/fixtures/coding-games/<slug>-solution.sb3          teacher solution
+ *   tests/fixtures/coding-games/<slug>-solution.project.json the same project.json, pretty-printed
+ *   public/images/coding/<slug>-v1.svg                       cover from the real backdrop + sprites
+ *
+ * The starter contains no scripts, no variables and no broadcasts. Kids make
+ * all of them in class (the steps say "Make a Variable" / "New message").
+ * There are no hidden helper scripts.
+ *
+ * Validation (the script exits 1 on any failure):
+ *   - every md5ext exists in the zip and matches the md5 of its bytes
+ *   - every block's parent / next / input reference exists and points back
+ *   - top-level blocks have x/y
+ *   - variable fields/inputs reference a declared variable with the same name + id
+ *   - broadcast fields/inputs reference stage.broadcasts
+ *   - costume menus name a costume of that sprite
+ *   - solutions use only the translator's opcode set
+ *   - the solution's opcodes equal `taughtOpcodes` in src/lib/coding/games/<slug>.ts
+ *   - starters have zero blocks
+ *
+ * Output is byte-identical across runs (fixed zip dates, sorted entries, no
+ * random ids). Run:  node scripts/coding-games/build-games.mjs [--check]
+ *   --check  build in memory and fail if any committed file differs (no writes)
+ */
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { GAMES } from './games.mjs'
+import { buildProject, validateProject, usedOpcodes, zipProject, sha256 } from './lib/sb3.mjs'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const CHECK = process.argv.includes('--check')
+
+export const ALLOWED_OPCODES = new Set([
+  'event_whenflagclicked', 'event_whenthisspriteclicked', 'event_whenkeypressed', 'event_whenbroadcastreceived',
+  'event_broadcast', 'event_broadcastandwait', 'control_wait', 'control_repeat', 'control_forever', 'control_if',
+  'control_if_else', 'control_wait_until', 'control_repeat_until', 'control_stop', 'motion_gotoxy',
+  'motion_glidesecstoxy', 'motion_changexby', 'motion_changeyby', 'motion_setx', 'motion_sety', 'motion_xposition',
+  'motion_yposition', 'motion_pointindirection', 'looks_switchcostumeto', 'looks_nextcostume',
+  'looks_costumenumbername', 'looks_say', 'looks_sayforsecs', 'looks_think', 'looks_show', 'looks_hide',
+  'looks_seteffectto', 'looks_changeeffectby', 'looks_cleargraphiceffects', 'looks_setsizeto', 'looks_gotofrontback',
+  'data_setvariableto', 'data_changevariableby', 'data_showvariable', 'data_hidevariable', 'operator_add',
+  'operator_subtract', 'operator_equals', 'operator_gt', 'operator_lt', 'operator_and', 'operator_or', 'operator_not',
+  'operator_random', 'operator_join', 'sensing_keypressed', 'sensing_mousedown', 'sensing_touchingobject',
+])
+
+/** taughtOpcodes as written in the TypeScript lesson file (kept in sync by this check). */
+function declaredTaughtOpcodes(slug) {
+  const src = readFileSync(resolve(ROOT, `src/lib/coding/games/${slug}.ts`), 'utf8')
+  const m = src.match(/taughtOpcodes:\s*\[([^\]]*)\]/)
+  if (!m) throw new Error(`${slug}.ts: taughtOpcodes array not found`)
+  return [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]).sort()
+}
+
+/** Cover: the real backdrop with each visible sprite's current costume at its stage x/y. */
+function buildCover(game, projectJson) {
+  const inner = (svg) => {
+    const open = svg.match(/<svg\b[^>]*>/)[0]
+    const viewBox = open.match(/viewBox="([^"]+)"/)[1]
+    const body = svg.slice(svg.indexOf(open) + open.length, svg.lastIndexOf('</svg>')).trim()
+    return { viewBox, body }
+  }
+  const costumeSvg = (spriteName, costumeName) => {
+    if (spriteName === 'Stage') return game.backdrop.svg
+    return game.sprites.find((s) => s.name === spriteName).costumes.find((c) => c.name === costumeName).svg
+  }
+  const [stage, ...sprites] = projectJson.targets
+  const parts = [inner(costumeSvg('Stage')).body]
+  for (const s of [...sprites].sort((a, b) => a.layerOrder - b.layerOrder)) {
+    if (!s.visible) continue
+    const c = s.costumes[s.currentCostume]
+    const { viewBox, body } = inner(costumeSvg(s.name, c.name))
+    const [, , w, h] = viewBox.split(/\s+/).map(Number)
+    const k = s.size / 100
+    const left = 240 + s.x - c.rotationCenterX * k
+    const top = 180 - s.y - c.rotationCenterY * k
+    parts.push(`<svg x="${left}" y="${top}" width="${w * k}" height="${h * k}" viewBox="${viewBox}">\n${body}\n</svg>`)
+  }
+  void stage
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">\n` +
+    `<!-- Generated by scripts/coding-games/build-games.mjs from the ${game.slug} solution's backdrop and sprites at their starting positions. -->\n` +
+    `${parts.join('\n')}\n</svg>\n`
+}
+
+async function buildGame(game) {
+  const starter = buildProject(game, { withCode: false })
+  const solution = buildProject(game, { withCode: true })
+
+  validateProject(starter.projectJson, starter.assets, { expectZeroBlocks: true })
+  validateProject(solution.projectJson, solution.assets, { allowedOpcodes: ALLOWED_OPCODES })
+
+  const starterTargets = starter.projectJson.targets
+  if (Object.keys(starterTargets[0].variables).length || Object.keys(starterTargets[0].broadcasts).length) {
+    throw new Error(`${game.slug}: starter must not pre-create variables or broadcasts`)
+  }
+
+  const opcodes = usedOpcodes(solution.projectJson)
+  const declared = declaredTaughtOpcodes(game.slug)
+  if (JSON.stringify(opcodes) !== JSON.stringify(declared)) {
+    throw new Error(`${game.slug}: taughtOpcodes mismatch\n  solution: ${opcodes.join(', ')}\n  declared: ${declared.join(', ')}`)
+  }
+
+  const starterZip = await zipProject(starter.projectJson, starter.assets)
+  const solutionZip = await zipProject(solution.projectJson, solution.assets)
+
+  // Round-trip: the zip must contain every referenced asset and the same project.json.
+  for (const [label, zipBuf, project] of [['starter', starterZip, starter.projectJson], ['solution', solutionZip, solution.projectJson]]) {
+    const { default: JSZip } = await import('jszip')
+    const z = await JSZip.loadAsync(zipBuf)
+    const pj = JSON.parse(await z.file('project.json').async('string'))
+    const assets = new Map()
+    for (const name of Object.keys(z.files)) if (name !== 'project.json') assets.set(name, await z.file(name).async('nodebuffer'))
+    validateProject(pj, assets, label === 'starter' ? { expectZeroBlocks: true } : { allowedOpcodes: ALLOWED_OPCODES })
+    if (JSON.stringify(pj) !== JSON.stringify(project)) throw new Error(`${game.slug} ${label}: zip round-trip changed project.json`)
+  }
+
+  return {
+    files: {
+      [`public/scratch-starters/${game.slug}-v1.sb3`]: starterZip,
+      [`tests/fixtures/coding-games/${game.slug}-solution.sb3`]: solutionZip,
+      [`tests/fixtures/coding-games/${game.slug}-solution.project.json`]: Buffer.from(JSON.stringify(solution.projectJson, null, 2) + '\n'),
+      [`public/images/coding/${game.slug}-v1.svg`]: Buffer.from(buildCover(game, solution.projectJson)),
+    },
+    opcodes,
+    blockCount: solution.projectJson.targets.reduce((n, t) => n + Object.values(t.blocks).filter((b) => !b.shadow).length, 0),
+  }
+}
+
+let failed = false
+for (const game of GAMES) {
+  try {
+    const { files, opcodes, blockCount } = await buildGame(game)
+    for (const [rel, buf] of Object.entries(files)) {
+      const abs = resolve(ROOT, rel)
+      if (CHECK) {
+        if (!existsSync(abs) || sha256(readFileSync(abs)) !== sha256(buf)) {
+          console.error(`✗ ${rel} is stale; run node scripts/coding-games/build-games.mjs`)
+          failed = true
+        }
+      } else {
+        mkdirSync(dirname(abs), { recursive: true })
+        writeFileSync(abs, buf)
+      }
+      if (rel.endsWith('.sb3')) console.log(`  ${sha256(buf)}  ${rel} (${buf.length} bytes)`)
+    }
+    console.log(`✓ ${game.slug}: ${blockCount} solution blocks, ${opcodes.length} opcodes: ${opcodes.join(', ')}`)
+  } catch (err) {
+    console.error(`✗ ${game.slug}: ${err.message}`)
+    failed = true
+  }
+}
+process.exit(failed ? 1 : 0)

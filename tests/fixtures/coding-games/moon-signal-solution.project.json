@@ -1,0 +1,1647 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {
+        "ms-var-step": [
+          "Step",
+          0
+        ],
+        "ms-var-listening": [
+          "Listening",
+          0
+        ]
+      },
+      "lists": {},
+      "broadcasts": {
+        "ms-msg-blink-red": "blink red",
+        "ms-msg-blink-blue": "blink blue",
+        "ms-msg-blink-green": "blink green"
+      },
+      "blocks": {},
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Moon Station",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "ce73c16835b35cea6c37adfe352f9a07",
+          "md5ext": "ce73c16835b35cea6c37adfe352f9a07.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 0,
+      "tempo": 60,
+      "videoTransparency": 50,
+      "videoState": "on",
+      "textToSpeechLanguage": null
+    },
+    {
+      "isStage": false,
+      "name": "Red Beacon",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-red-beacon-001": {
+          "opcode": "event_whenflagclicked",
+          "next": "ms-red-beacon-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-red-beacon-002": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-red-beacon-001",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-red-beacon-003"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-003": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-red-beacon-002",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-red-beacon-004": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "ms-red-beacon-005",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "blink red",
+              "ms-msg-blink-red"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 208
+        },
+        "ms-red-beacon-005": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ms-red-beacon-007",
+          "parent": "ms-red-beacon-004",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-red-beacon-006"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-006": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-red-beacon-005",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "on",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-red-beacon-007": {
+          "opcode": "control_wait",
+          "next": "ms-red-beacon-008",
+          "parent": "ms-red-beacon-005",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "0.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-008": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-red-beacon-007",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-red-beacon-009"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-009": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-red-beacon-008",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-red-beacon-010": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-red-beacon-011",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 472
+        },
+        "ms-red-beacon-011": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "ms-red-beacon-010",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ms-red-beacon-012"
+            ],
+            "SUBSTACK": [
+              2,
+              "ms-red-beacon-013"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-012": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ms-red-beacon-011",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Listening",
+                "ms-var-listening"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-013": {
+          "opcode": "event_broadcast",
+          "next": "ms-red-beacon-014",
+          "parent": "ms-red-beacon-011",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink red",
+                "ms-msg-blink-red"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-014": {
+          "opcode": "control_if_else",
+          "next": null,
+          "parent": "ms-red-beacon-013",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ms-red-beacon-015"
+            ],
+            "SUBSTACK": [
+              2,
+              "ms-red-beacon-018"
+            ],
+            "SUBSTACK2": [
+              2,
+              "ms-red-beacon-019"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-015": {
+          "opcode": "operator_or",
+          "next": null,
+          "parent": "ms-red-beacon-014",
+          "inputs": {
+            "OPERAND1": [
+              2,
+              "ms-red-beacon-016"
+            ],
+            "OPERAND2": [
+              2,
+              "ms-red-beacon-017"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-016": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ms-red-beacon-015",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Step",
+                "ms-var-step"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-017": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ms-red-beacon-015",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Step",
+                "ms-var-step"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "4"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-018": {
+          "opcode": "data_changevariableby",
+          "next": null,
+          "parent": "ms-red-beacon-014",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-019": {
+          "opcode": "data_setvariableto",
+          "next": "ms-red-beacon-020",
+          "parent": "ms-red-beacon-014",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-020": {
+          "opcode": "looks_sayforsecs",
+          "next": null,
+          "parent": "ms-red-beacon-019",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Try again! Watch the signal."
+              ]
+            ],
+            "SECS": [
+              1,
+              [
+                4,
+                "2"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "off",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "b41276178c9c800c716420387c48d27f",
+          "md5ext": "b41276178c9c800c716420387c48d27f.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        },
+        {
+          "name": "on",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "c2160d0bcdc74d9317e7fa57c2ef7303",
+          "md5ext": "c2160d0bcdc74d9317e7fa57c2ef7303.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 1,
+      "visible": true,
+      "x": -160,
+      "y": 20,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    },
+    {
+      "isStage": false,
+      "name": "Green Beacon",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-green-beacon-001": {
+          "opcode": "event_whenflagclicked",
+          "next": "ms-green-beacon-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-green-beacon-002": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-green-beacon-001",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-green-beacon-003"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-003": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-green-beacon-002",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-green-beacon-004": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "ms-green-beacon-005",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "blink green",
+              "ms-msg-blink-green"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 208
+        },
+        "ms-green-beacon-005": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ms-green-beacon-007",
+          "parent": "ms-green-beacon-004",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-green-beacon-006"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-006": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-green-beacon-005",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "on",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-green-beacon-007": {
+          "opcode": "control_wait",
+          "next": "ms-green-beacon-008",
+          "parent": "ms-green-beacon-005",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "0.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-008": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-green-beacon-007",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-green-beacon-009"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-009": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-green-beacon-008",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-green-beacon-010": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-green-beacon-011",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 472
+        },
+        "ms-green-beacon-011": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "ms-green-beacon-010",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ms-green-beacon-012"
+            ],
+            "SUBSTACK": [
+              2,
+              "ms-green-beacon-013"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-012": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ms-green-beacon-011",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Listening",
+                "ms-var-listening"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-013": {
+          "opcode": "event_broadcast",
+          "next": "ms-green-beacon-014",
+          "parent": "ms-green-beacon-011",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink green",
+                "ms-msg-blink-green"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-014": {
+          "opcode": "control_if_else",
+          "next": null,
+          "parent": "ms-green-beacon-013",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ms-green-beacon-015"
+            ],
+            "SUBSTACK": [
+              2,
+              "ms-green-beacon-016"
+            ],
+            "SUBSTACK2": [
+              2,
+              "ms-green-beacon-017"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-015": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ms-green-beacon-014",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Step",
+                "ms-var-step"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "3"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-016": {
+          "opcode": "data_changevariableby",
+          "next": null,
+          "parent": "ms-green-beacon-014",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-017": {
+          "opcode": "data_setvariableto",
+          "next": "ms-green-beacon-018",
+          "parent": "ms-green-beacon-014",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-018": {
+          "opcode": "looks_sayforsecs",
+          "next": null,
+          "parent": "ms-green-beacon-017",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Try again! Watch the signal."
+              ]
+            ],
+            "SECS": [
+              1,
+              [
+                4,
+                "2"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "off",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "023895dce1f0d37bbc60d0ab795986ee",
+          "md5ext": "023895dce1f0d37bbc60d0ab795986ee.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        },
+        {
+          "name": "on",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "741c08effe9b1bb62f9dccfd6327bf21",
+          "md5ext": "741c08effe9b1bb62f9dccfd6327bf21.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 2,
+      "visible": true,
+      "x": 0,
+      "y": 44,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    },
+    {
+      "isStage": false,
+      "name": "Blue Beacon",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-blue-beacon-001": {
+          "opcode": "event_whenflagclicked",
+          "next": "ms-blue-beacon-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-blue-beacon-002": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-blue-beacon-001",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-blue-beacon-003"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-003": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-blue-beacon-002",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-blue-beacon-004": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "ms-blue-beacon-005",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "blink blue",
+              "ms-msg-blink-blue"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 208
+        },
+        "ms-blue-beacon-005": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ms-blue-beacon-007",
+          "parent": "ms-blue-beacon-004",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-blue-beacon-006"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-006": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-blue-beacon-005",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "on",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-blue-beacon-007": {
+          "opcode": "control_wait",
+          "next": "ms-blue-beacon-008",
+          "parent": "ms-blue-beacon-005",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "0.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-008": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-blue-beacon-007",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-blue-beacon-009"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-009": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-blue-beacon-008",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-blue-beacon-010": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-blue-beacon-011",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 472
+        },
+        "ms-blue-beacon-011": {
+          "opcode": "control_if",
+          "next": null,
+          "parent": "ms-blue-beacon-010",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ms-blue-beacon-012"
+            ],
+            "SUBSTACK": [
+              2,
+              "ms-blue-beacon-013"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-012": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ms-blue-beacon-011",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Listening",
+                "ms-var-listening"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-013": {
+          "opcode": "event_broadcast",
+          "next": "ms-blue-beacon-014",
+          "parent": "ms-blue-beacon-011",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink blue",
+                "ms-msg-blink-blue"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-014": {
+          "opcode": "control_if_else",
+          "next": null,
+          "parent": "ms-blue-beacon-013",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ms-blue-beacon-015"
+            ],
+            "SUBSTACK": [
+              2,
+              "ms-blue-beacon-016"
+            ],
+            "SUBSTACK2": [
+              2,
+              "ms-blue-beacon-017"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-015": {
+          "opcode": "operator_equals",
+          "next": null,
+          "parent": "ms-blue-beacon-014",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Step",
+                "ms-var-step"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "2"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-016": {
+          "opcode": "data_changevariableby",
+          "next": null,
+          "parent": "ms-blue-beacon-014",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                4,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-017": {
+          "opcode": "data_setvariableto",
+          "next": "ms-blue-beacon-018",
+          "parent": "ms-blue-beacon-014",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-018": {
+          "opcode": "looks_sayforsecs",
+          "next": null,
+          "parent": "ms-blue-beacon-017",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Try again! Watch the signal."
+              ]
+            ],
+            "SECS": [
+              1,
+              [
+                4,
+                "2"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "off",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "cf04979a1d17a25e356cb0f071469aca",
+          "md5ext": "cf04979a1d17a25e356cb0f071469aca.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        },
+        {
+          "name": "on",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "a2f3490df7f6c4a74327fdda0bb57950",
+          "md5ext": "a2f3490df7f6c4a74327fdda0bb57950.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 3,
+      "visible": true,
+      "x": 160,
+      "y": 20,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    },
+    {
+      "isStage": false,
+      "name": "Console",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-console-001": {
+          "opcode": "event_whenflagclicked",
+          "next": "ms-console-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-console-002": {
+          "opcode": "data_setvariableto",
+          "next": "ms-console-003",
+          "parent": "ms-console-001",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Listening",
+              "ms-var-listening"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-003": {
+          "opcode": "data_setvariableto",
+          "next": "ms-console-004",
+          "parent": "ms-console-002",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-004": {
+          "opcode": "looks_say",
+          "next": null,
+          "parent": "ms-console-003",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Click me to see the signal."
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-005": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-console-006",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 304
+        },
+        "ms-console-006": {
+          "opcode": "data_setvariableto",
+          "next": "ms-console-007",
+          "parent": "ms-console-005",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Listening",
+              "ms-var-listening"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-007": {
+          "opcode": "data_setvariableto",
+          "next": "ms-console-008",
+          "parent": "ms-console-006",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Step",
+              "ms-var-step"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-008": {
+          "opcode": "looks_say",
+          "next": "ms-console-009",
+          "parent": "ms-console-007",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Watch the signal."
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-009": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-010",
+          "parent": "ms-console-008",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink red",
+                "ms-msg-blink-red"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-010": {
+          "opcode": "control_wait",
+          "next": "ms-console-011",
+          "parent": "ms-console-009",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-011": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-012",
+          "parent": "ms-console-010",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink blue",
+                "ms-msg-blink-blue"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-012": {
+          "opcode": "control_wait",
+          "next": "ms-console-013",
+          "parent": "ms-console-011",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-013": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-014",
+          "parent": "ms-console-012",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink green",
+                "ms-msg-blink-green"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-014": {
+          "opcode": "control_wait",
+          "next": "ms-console-015",
+          "parent": "ms-console-013",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-015": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-016",
+          "parent": "ms-console-014",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink red",
+                "ms-msg-blink-red"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-016": {
+          "opcode": "control_wait",
+          "next": "ms-console-017",
+          "parent": "ms-console-015",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-017": {
+          "opcode": "looks_say",
+          "next": "ms-console-018",
+          "parent": "ms-console-016",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Your turn!"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-018": {
+          "opcode": "data_setvariableto",
+          "next": "ms-console-019",
+          "parent": "ms-console-017",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "1"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Listening",
+              "ms-var-listening"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-019": {
+          "opcode": "control_wait_until",
+          "next": "ms-console-021",
+          "parent": "ms-console-018",
+          "inputs": {
+            "CONDITION": [
+              2,
+              "ms-console-020"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-020": {
+          "opcode": "operator_gt",
+          "next": null,
+          "parent": "ms-console-019",
+          "inputs": {
+            "OPERAND1": [
+              3,
+              [
+                12,
+                "Step",
+                "ms-var-step"
+              ],
+              [
+                10,
+                ""
+              ]
+            ],
+            "OPERAND2": [
+              1,
+              [
+                10,
+                "4"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-021": {
+          "opcode": "data_setvariableto",
+          "next": "ms-console-022",
+          "parent": "ms-console-019",
+          "inputs": {
+            "VALUE": [
+              1,
+              [
+                10,
+                "0"
+              ]
+            ]
+          },
+          "fields": {
+            "VARIABLE": [
+              "Listening",
+              "ms-var-listening"
+            ]
+          },
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-022": {
+          "opcode": "looks_say",
+          "next": null,
+          "parent": "ms-console-021",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Station open!"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "console",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "35de2f3420833e73f0e493f00b36255f",
+          "md5ext": "35de2f3420833e73f0e493f00b36255f.svg",
+          "rotationCenterX": 75,
+          "rotationCenterY": 42
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 4,
+      "visible": true,
+      "x": 0,
+      "y": -122,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "ms-var-step",
+      "mode": "default",
+      "opcode": "data_variable",
+      "params": {
+        "VARIABLE": "Step"
+      },
+      "spriteName": null,
+      "value": 0,
+      "width": 0,
+      "height": 0,
+      "x": 5,
+      "y": 5,
+      "visible": true,
+      "sliderMin": 0,
+      "sliderMax": 100,
+      "isDiscrete": true
+    }
+  ],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": ""
+  }
+}

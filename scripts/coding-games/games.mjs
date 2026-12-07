@@ -1,0 +1,187 @@
+// The three winter games: stage, sprites, initial state and the teacher
+// solution scripts. The starter is the same project with every script,
+// variable and broadcast removed (kids build all of it; see the steps in
+// src/lib/coding/games/<slug>.ts). No invisible helper scripts.
+//
+// The solution includes the optional stretch, so every step in the G3-4 list
+// (stretch included) can be checked against it.
+
+import * as art from './lib/art.mjs'
+import {
+  broadcast, changeVar, clearEffects, costumeFrom, costumeName, eq, glide, goTo, gt, ifElse, ifThen,
+  keyPressed, lt, not, or, random, say, sayFor, setEffect, setVar, show, switchCostume, v, wait,
+  waitUntil, whenClicked, whenFlag, whenKey, whenReceive,
+} from './lib/sb3.mjs'
+
+// ── 1. Lantern Lookout ───────────────────────────────────────────────────────
+// Click the lantern: it glows, then (after the wait) Score +1, and it goes dark
+// and jumps somewhere new. The point is counted AFTER the wait on purpose:
+// Scratch restarts a "when this sprite clicked" script on every click, so a
+// fast double-click restarts the wait and still scores only once.
+// "if Score < 5" stops scoring after the win (the lantern stays lit).
+export const lanternLookout = {
+  slug: 'lantern-lookout',
+  prefix: 'll-',
+  backdrop: { name: 'Town Square', svg: art.townSquare },
+  variables: [{ name: 'Score', monitor: true }],
+  messages: [],
+  sprites: [
+    {
+      name: 'Lantern',
+      costumes: [
+        { name: 'dark', svg: art.lanternDark, cx: 48, cy: 54 },
+        { name: 'lit', svg: art.lanternLit, cx: 48, cy: 54 },
+      ],
+      currentCostume: 0,
+      x: 0, y: 20, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: [
+        [whenFlag(),
+          setVar('Score', 0),
+          switchCostume('dark'),
+          goTo(0, 20)],
+        [whenClicked(),
+          ifThen(lt(v('Score'), 5),
+            switchCostume('lit'),
+            setEffect('BRIGHTNESS', 40), // stretch
+            wait(1), // 0.5 in the core build; the stretch makes the glow linger
+            changeVar('Score', 1),
+            ifElse(gt(v('Score'), 4),
+              [say('All five windows are lit!')],
+              [switchCostume('dark'),
+                clearEffects(), // stretch
+                goTo(random(-190, 190), random(-120, 130))]))],
+      ],
+    },
+  ],
+}
+
+// ── 2. Parcel Post ───────────────────────────────────────────────────────────
+// Left arrow -> Snow bin, right arrow -> Star bin (stretch: down -> Moon bin).
+// Ready = 1 only while a parcel waits on the counter, so a second key press,
+// the other arrow, or a held key can never deliver (or score) one parcel twice.
+// After the 4th delivery Ready stays 0, so nothing scores after the win.
+const deliver = (key, x, y, stamp, stampCount) =>
+  [whenKey(key),
+    ifThen(eq(v('Ready'), 1),
+      setVar('Ready', 0),
+      glide(1, x, y),
+      ifElse(eq(costumeName(), stamp),
+        [changeVar('Delivered', 1), sayFor('Delivered!', 1)],
+        [sayFor('Oops, check the stamp!', 2)]),
+      ifElse(gt(v('Delivered'), 3),
+        [say('All four parcels delivered!')],
+        [goTo(0, 60),
+          switchCostume(costumeFrom(random(1, stampCount), 'snowflake stamp')),
+          waitUntil(not(keyPressed(key))),
+          setVar('Ready', 1)]))]
+
+export const parcelPost = {
+  slug: 'parcel-post',
+  prefix: 'pp-',
+  backdrop: { name: 'Post Office', svg: art.postOffice },
+  variables: [{ name: 'Delivered', monitor: true }, { name: 'Ready', monitor: false }],
+  messages: [],
+  sprites: [
+    {
+      name: 'Moon Bin',
+      costumes: [{ name: 'moon bin', svg: art.moonBin, cx: 55, cy: 50 }],
+      x: 0, y: -115, size: 100, direction: 90, rotationStyle: "don't rotate", visible: false,
+      scripts: [[whenFlag(), show()]], // stretch
+    },
+    {
+      name: 'Parcel',
+      costumes: [
+        { name: 'snowflake stamp', svg: art.parcelSnowflake, cx: 38, cy: 31 },
+        { name: 'star stamp', svg: art.parcelStar, cx: 38, cy: 31 },
+        { name: 'moon stamp', svg: art.parcelMoon, cx: 38, cy: 31 },
+      ],
+      currentCostume: 0,
+      x: 0, y: 60, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: [
+        [whenFlag(),
+          setVar('Delivered', 0),
+          goTo(0, 60),
+          switchCostume(costumeFrom(random(1, 3), 'snowflake stamp')),
+          setVar('Ready', 1)],
+        deliver('left arrow', -150, -70, 'snowflake stamp', 3),
+        deliver('right arrow', 150, -70, 'star stamp', 3),
+        deliver('down arrow', 0, -85, 'moon stamp', 3), // stretch
+      ],
+    },
+  ],
+}
+
+// ── 3. Moon Signal ───────────────────────────────────────────────────────────
+// Console plays the signal (red, blue, green, + red in the stretch) while
+// Listening = 0, then sets Listening = 1. Each beacon checks Step against its
+// place in the signal; a wrong beacon resets Step to 1. Console waits until
+// Step passes the last place, then says "Station open!" and stops listening.
+const beaconCostumes = (off, on) => [
+  { name: 'off', svg: off, cx: 55, cy: 68 },
+  { name: 'on', svg: on, cx: 55, cy: 68 },
+]
+const beaconScripts = (msg, stepCheck) => [
+  [whenFlag(), switchCostume('off')],
+  [whenReceive(msg), switchCostume('on'), wait(0.5), switchCostume('off')],
+  [whenClicked(),
+    ifThen(eq(v('Listening'), 1),
+      broadcast(msg),
+      ifElse(stepCheck,
+        [changeVar('Step', 1)],
+        [setVar('Step', 1), sayFor('Try again! Watch the signal.', 2)]))],
+]
+
+export const moonSignal = {
+  slug: 'moon-signal',
+  prefix: 'ms-',
+  backdrop: { name: 'Moon Station', svg: art.moonStation },
+  variables: [{ name: 'Step', monitor: true }, { name: 'Listening', monitor: false }],
+  messages: ['blink red', 'blink blue', 'blink green'],
+  sprites: [
+    {
+      name: 'Red Beacon',
+      costumes: beaconCostumes(art.redBeaconOff, art.redBeaconOn),
+      x: -160, y: 20, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      // stretch: "or Step = 4" because red flashes again as the 4th signal
+      scripts: beaconScripts('blink red', or(eq(v('Step'), 1), eq(v('Step'), 4))),
+    },
+    {
+      name: 'Green Beacon',
+      costumes: beaconCostumes(art.greenBeaconOff, art.greenBeaconOn),
+      x: 0, y: 44, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: beaconScripts('blink green', eq(v('Step'), 3)),
+    },
+    {
+      name: 'Blue Beacon',
+      costumes: beaconCostumes(art.blueBeaconOff, art.blueBeaconOn),
+      x: 160, y: 20, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: beaconScripts('blink blue', eq(v('Step'), 2)),
+    },
+    {
+      name: 'Console',
+      costumes: [{ name: 'console', svg: art.consoleArt, cx: 75, cy: 42 }],
+      x: 0, y: -122, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: [
+        [whenFlag(),
+          setVar('Listening', 0),
+          setVar('Step', 1),
+          say('Click me to see the signal.')],
+        [whenClicked(),
+          setVar('Listening', 0),
+          setVar('Step', 1),
+          say('Watch the signal.'),
+          broadcast('blink red'), wait(1),
+          broadcast('blink blue'), wait(1),
+          broadcast('blink green'), wait(1),
+          broadcast('blink red'), wait(1), // stretch
+          say('Your turn!'),
+          setVar('Listening', 1),
+          waitUntil(gt(v('Step'), 4)), // 2 with two beacons, 3 with three, 4 in the stretch
+          setVar('Listening', 0),
+          say('Station open!')],
+      ],
+    },
+  ],
+}
+
+export const GAMES = [lanternLookout, parcelPost, moonSignal]
