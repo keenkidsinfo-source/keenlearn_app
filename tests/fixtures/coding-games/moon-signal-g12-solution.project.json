@@ -1,0 +1,737 @@
+{
+  "targets": [
+    {
+      "isStage": true,
+      "name": "Stage",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {
+        "ms-msg-blink-red": "blink red",
+        "ms-msg-blink-blue": "blink blue",
+        "ms-msg-blink-green": "blink green"
+      },
+      "blocks": {},
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "Moon Station",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "ce73c16835b35cea6c37adfe352f9a07",
+          "md5ext": "ce73c16835b35cea6c37adfe352f9a07.svg",
+          "rotationCenterX": 240,
+          "rotationCenterY": 180
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 0,
+      "tempo": 60,
+      "videoTransparency": 50,
+      "videoState": "on",
+      "textToSpeechLanguage": null
+    },
+    {
+      "isStage": false,
+      "name": "Red Beacon",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-red-beacon-001": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "ms-red-beacon-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "blink red",
+              "ms-msg-blink-red"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-red-beacon-002": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ms-red-beacon-004",
+          "parent": "ms-red-beacon-001",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-red-beacon-003"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-003": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-red-beacon-002",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "on",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-red-beacon-004": {
+          "opcode": "control_wait",
+          "next": "ms-red-beacon-005",
+          "parent": "ms-red-beacon-002",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "0.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-005": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-red-beacon-004",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-red-beacon-006"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-red-beacon-006": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-red-beacon-005",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-red-beacon-007": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-red-beacon-008",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 304
+        },
+        "ms-red-beacon-008": {
+          "opcode": "event_broadcast",
+          "next": null,
+          "parent": "ms-red-beacon-007",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink red",
+                "ms-msg-blink-red"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "off",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "b41276178c9c800c716420387c48d27f",
+          "md5ext": "b41276178c9c800c716420387c48d27f.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        },
+        {
+          "name": "on",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "c2160d0bcdc74d9317e7fa57c2ef7303",
+          "md5ext": "c2160d0bcdc74d9317e7fa57c2ef7303.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 1,
+      "visible": true,
+      "x": -160,
+      "y": 20,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    },
+    {
+      "isStage": false,
+      "name": "Green Beacon",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-green-beacon-001": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "ms-green-beacon-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "blink green",
+              "ms-msg-blink-green"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-green-beacon-002": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ms-green-beacon-004",
+          "parent": "ms-green-beacon-001",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-green-beacon-003"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-003": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-green-beacon-002",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "on",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-green-beacon-004": {
+          "opcode": "control_wait",
+          "next": "ms-green-beacon-005",
+          "parent": "ms-green-beacon-002",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "0.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-005": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-green-beacon-004",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-green-beacon-006"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-green-beacon-006": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-green-beacon-005",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-green-beacon-007": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-green-beacon-008",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 304
+        },
+        "ms-green-beacon-008": {
+          "opcode": "event_broadcast",
+          "next": null,
+          "parent": "ms-green-beacon-007",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink green",
+                "ms-msg-blink-green"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "off",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "023895dce1f0d37bbc60d0ab795986ee",
+          "md5ext": "023895dce1f0d37bbc60d0ab795986ee.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        },
+        {
+          "name": "on",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "741c08effe9b1bb62f9dccfd6327bf21",
+          "md5ext": "741c08effe9b1bb62f9dccfd6327bf21.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 2,
+      "visible": true,
+      "x": 0,
+      "y": 44,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    },
+    {
+      "isStage": false,
+      "name": "Blue Beacon",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-blue-beacon-001": {
+          "opcode": "event_whenbroadcastreceived",
+          "next": "ms-blue-beacon-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {
+            "BROADCAST_OPTION": [
+              "blink blue",
+              "ms-msg-blink-blue"
+            ]
+          },
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-blue-beacon-002": {
+          "opcode": "looks_switchcostumeto",
+          "next": "ms-blue-beacon-004",
+          "parent": "ms-blue-beacon-001",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-blue-beacon-003"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-003": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-blue-beacon-002",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "on",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-blue-beacon-004": {
+          "opcode": "control_wait",
+          "next": "ms-blue-beacon-005",
+          "parent": "ms-blue-beacon-002",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "0.5"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-005": {
+          "opcode": "looks_switchcostumeto",
+          "next": null,
+          "parent": "ms-blue-beacon-004",
+          "inputs": {
+            "COSTUME": [
+              1,
+              "ms-blue-beacon-006"
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-blue-beacon-006": {
+          "opcode": "looks_costume",
+          "next": null,
+          "parent": "ms-blue-beacon-005",
+          "inputs": {},
+          "fields": {
+            "COSTUME": [
+              "off",
+              null
+            ]
+          },
+          "shadow": true,
+          "topLevel": false
+        },
+        "ms-blue-beacon-007": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-blue-beacon-008",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 304
+        },
+        "ms-blue-beacon-008": {
+          "opcode": "event_broadcast",
+          "next": null,
+          "parent": "ms-blue-beacon-007",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink blue",
+                "ms-msg-blink-blue"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "off",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "cf04979a1d17a25e356cb0f071469aca",
+          "md5ext": "cf04979a1d17a25e356cb0f071469aca.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        },
+        {
+          "name": "on",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "a2f3490df7f6c4a74327fdda0bb57950",
+          "md5ext": "a2f3490df7f6c4a74327fdda0bb57950.svg",
+          "rotationCenterX": 55,
+          "rotationCenterY": 68
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 3,
+      "visible": true,
+      "x": 160,
+      "y": 20,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    },
+    {
+      "isStage": false,
+      "name": "Console",
+      "variables": {},
+      "lists": {},
+      "broadcasts": {},
+      "blocks": {
+        "ms-console-001": {
+          "opcode": "event_whenthisspriteclicked",
+          "next": "ms-console-002",
+          "parent": null,
+          "inputs": {},
+          "fields": {},
+          "shadow": false,
+          "topLevel": true,
+          "x": 40,
+          "y": 40
+        },
+        "ms-console-002": {
+          "opcode": "looks_say",
+          "next": "ms-console-003",
+          "parent": "ms-console-001",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Watch the signal."
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-003": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-004",
+          "parent": "ms-console-002",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink red",
+                "ms-msg-blink-red"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-004": {
+          "opcode": "control_wait",
+          "next": "ms-console-005",
+          "parent": "ms-console-003",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-005": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-006",
+          "parent": "ms-console-004",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink blue",
+                "ms-msg-blink-blue"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-006": {
+          "opcode": "control_wait",
+          "next": "ms-console-007",
+          "parent": "ms-console-005",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-007": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-008",
+          "parent": "ms-console-006",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink green",
+                "ms-msg-blink-green"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-008": {
+          "opcode": "control_wait",
+          "next": "ms-console-009",
+          "parent": "ms-console-007",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-009": {
+          "opcode": "event_broadcast",
+          "next": "ms-console-010",
+          "parent": "ms-console-008",
+          "inputs": {
+            "BROADCAST_INPUT": [
+              1,
+              [
+                11,
+                "blink red",
+                "ms-msg-blink-red"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-010": {
+          "opcode": "control_wait",
+          "next": "ms-console-011",
+          "parent": "ms-console-009",
+          "inputs": {
+            "DURATION": [
+              1,
+              [
+                5,
+                "1"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        },
+        "ms-console-011": {
+          "opcode": "looks_say",
+          "next": null,
+          "parent": "ms-console-010",
+          "inputs": {
+            "MESSAGE": [
+              1,
+              [
+                10,
+                "Your turn!"
+              ]
+            ]
+          },
+          "fields": {},
+          "shadow": false,
+          "topLevel": false
+        }
+      },
+      "comments": {},
+      "currentCostume": 0,
+      "costumes": [
+        {
+          "name": "console",
+          "bitmapResolution": 1,
+          "dataFormat": "svg",
+          "assetId": "35de2f3420833e73f0e493f00b36255f",
+          "md5ext": "35de2f3420833e73f0e493f00b36255f.svg",
+          "rotationCenterX": 75,
+          "rotationCenterY": 42
+        }
+      ],
+      "sounds": [],
+      "volume": 100,
+      "layerOrder": 4,
+      "visible": true,
+      "x": 0,
+      "y": -122,
+      "size": 100,
+      "direction": 90,
+      "draggable": false,
+      "rotationStyle": "don't rotate"
+    }
+  ],
+  "monitors": [],
+  "extensions": [],
+  "meta": {
+    "semver": "3.0.0",
+    "vm": "0.2.0",
+    "agent": ""
+  }
+}

@@ -184,4 +184,83 @@ export const moonSignal = {
   ],
 }
 
+// ── Grades 1–2: the simpler ~50-minute versions ─────────────────────────────
+// Same stage and sprites; fewer blocks. Each includes its one optional bonus,
+// so every G1-2 step can be checked against it. Built to
+// tests/fixtures/coding-games/<slug>-g12-solution.sb3.
+lanternLookout.g12 = {
+  variables: [{ name: 'Score', monitor: true }],
+  messages: [],
+  scripts: {
+    Lantern: [
+      [whenFlag(), setVar('Score', 0), switchCostume('dark'), goTo(0, 20)],
+      [whenClicked(),
+        switchCostume('lit'),
+        setEffect('BRIGHTNESS', 40), // bonus
+        wait(0.5),
+        changeVar('Score', 1),
+        switchCostume('dark'),
+        clearEffects(), // bonus
+        goTo(random(-190, 190), random(-120, 130))],
+    ],
+  },
+}
+
+// Left/right glide, one "if" on the stamp, a new random stamp. No Ready lock:
+// the G1-2 game is about reading the stamp, not about double presses.
+const deliverG12 = (key, x, y, stamp) =>
+  [whenKey(key),
+    glide(1, x, y),
+    ifThen(eq(costumeName(), stamp), changeVar('Delivered', 1), sayFor('Delivered!', 1)),
+    goTo(0, 60),
+    switchCostume(costumeFrom(random(1, 3), 'snowflake stamp'))] // 2 in the core build, 3 with the bonus
+
+parcelPost.g12 = {
+  variables: [{ name: 'Delivered', monitor: true }],
+  messages: [],
+  scripts: {
+    'Moon Bin': [[whenFlag(), show()]], // bonus
+    Parcel: [
+      [whenFlag(), setVar('Delivered', 0), goTo(0, 60)],
+      deliverG12('left arrow', -150, -70, 'snowflake stamp'),
+      deliverG12('right arrow', 150, -70, 'star stamp'),
+      deliverG12('down arrow', 0, -85, 'moon stamp'), // bonus
+    ],
+  },
+}
+
+// Broadcasts only: the Console plays the signal, clicking a beacon blinks it.
+const beaconG12 = (msg) => [
+  [whenReceive(msg), switchCostume('on'), wait(0.5), switchCostume('off')],
+  [whenClicked(), broadcast(msg)],
+]
+moonSignal.g12 = {
+  variables: [],
+  messages: ['blink red', 'blink blue', 'blink green'],
+  scripts: {
+    'Red Beacon': beaconG12('blink red'),
+    'Green Beacon': beaconG12('blink green'),
+    'Blue Beacon': beaconG12('blink blue'),
+    Console: [
+      [whenClicked(),
+        say('Watch the signal.'),
+        broadcast('blink red'), wait(1),
+        broadcast('blink blue'), wait(1),
+        broadcast('blink green'), wait(1),
+        broadcast('blink red'), wait(1), // bonus
+        say('Your turn!')],
+    ],
+  },
+}
+
+/** The G1-2 version of a game as a buildable game definition. */
+export function g12Game(game) {
+  return {
+    ...game,
+    variables: game.g12.variables,
+    messages: game.g12.messages,
+    sprites: game.sprites.map((s) => ({ ...s, scripts: game.g12.scripts[s.name] ?? [] })),
+  }
+}
+
 export const GAMES = [lanternLookout, parcelPost, moonSignal]
