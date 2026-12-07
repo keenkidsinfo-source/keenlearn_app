@@ -325,6 +325,19 @@ function condition(ctx: Ctx, b: SbBlock, name: string, depth: number): Expr {
   return input(ctx, b, name, false, depth, 'condition')
 }
 
+/**
+ * The `while` header for "wait until" / "repeat until": `while not <cond>:`,
+ * except that "until not X" reads as `while X:` instead of `while not not X:`.
+ */
+function untilHeader(ctx: Ctx, b: SbBlock, d: number): string {
+  const s = slot(ctx, b, 'CONDITION')
+  if (s.kind === 'block' && s.block.opcode === 'operator_not' && slot(ctx, s.block, 'OPERAND').kind === 'block') {
+    return `while ${condition(ctx, s.block, 'OPERAND', d + 1).code}:`
+  }
+  const c = condition(ctx, b, 'CONDITION', d)
+  return `while not ${wrap(c, P.NOT)}:`
+}
+
 function varExpr(ctx: Ctx, id: string | null, name: string, isList: boolean, owner: { id: string; opcode: string }): Expr {
   const info = (id ? ctx.vars.get(id) : undefined) ?? ctx.varsByName.get(`${isList ? 'L' : 'V'}:${name}`)
   if (!info) {
@@ -581,13 +594,10 @@ function statement(ctx: Ctx, b: SbBlock, ind: number, d: number): PyLine[] {
         line(ind, 'else:', ids),
         ...body(ctx, b, 'SUBSTACK2', ind + 1, d),
       ]
-    case 'control_wait_until': {
-      const c = condition(ctx, b, 'CONDITION', d)
-      return [line(ind, `while not ${wrap(c, P.NOT)}:`, ids), line(ind + 1, 'wait_a_frame()', ids)]
-    }
+    case 'control_wait_until':
+      return [line(ind, untilHeader(ctx, b, d), ids), line(ind + 1, 'wait_a_frame()', ids)]
     case 'control_repeat_until': {
-      const c = condition(ctx, b, 'CONDITION', d)
-      return [line(ind, `while not ${wrap(c, P.NOT)}:`, ids), ...body(ctx, b, 'SUBSTACK', ind + 1, d)]
+      return [line(ind, untilHeader(ctx, b, d), ids), ...body(ctx, b, 'SUBSTACK', ind + 1, d)]
     }
     case 'control_while':
       return [line(ind, `while ${condition(ctx, b, 'CONDITION', d).code}:`, ids), ...body(ctx, b, 'SUBSTACK', ind + 1, d)]
