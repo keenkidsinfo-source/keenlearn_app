@@ -1495,6 +1495,123 @@ const periscopeDeck: TheoryDeck = {
   ],
 }
 
+// ── Curtner Week 3 · Gingerbread Earthquake House · Triangles + Earthquakes ──
+
+const gingerbreadDeck: TheoryDeck = {
+  gradeBand: 'both',
+  weekNumber: 3,
+  title: 'Gingerbread Earthquake House!',
+  subject: 'Triangles & Earthquakes',
+  slides: [
+    {
+      emoji: '🏠',
+      color: 'orange',
+      title: 'What Are We Building?',
+      headline: 'A gingerbread house frame that can survive an earthquake — built from marshmallows and skewers!',
+      bullets: [
+        'A paper-plate base with 4 big marshmallows at the corners.',
+        'Skewer walls and an A-frame roof, held together with mini marshmallows.',
+        'Brown paper walls with white-crayon icing on top.',
+        'Then the test: we put the plate on a block of books and shake it with a massage gun — that is our earthquake!',
+      ],
+      tryThis: 'Before we build — what do you think will happen to a plain square house when the ground shakes?',
+    },
+    {
+      emoji: '🌍',
+      color: 'red',
+      title: 'What Is an Earthquake?',
+      headline: 'An earthquake is the ground shaking — it pushes buildings side to side.',
+      bullets: [
+        'The ground under a building can move suddenly, back and forth.',
+        'The bottom of the building moves first — the top lags behind and sways.',
+        'That sideways push is what knocks weak buildings over.',
+        'Engineers design buildings to sway a little WITHOUT falling down.',
+      ],
+      vocab: { word: 'Earthquake', definition: 'The ground shaking, pushing buildings side to side' },
+      tryThis: 'Put your hands on the table and wiggle it gently — feel how the shake travels up.',
+    },
+    {
+      emoji: '🔲',
+      color: 'blue',
+      title: 'Squares Are Weak',
+      headline: 'A square has 4 sides and 4 wobbly corners — push one side and it squashes into a diamond.',
+      bullets: [
+        'A square frame can lean sideways without any side breaking.',
+        'Its corners are hinges — they bend and fold under a sideways push.',
+        'That is why a plain square house falls over in our earthquake test.',
+        'Squares are fine for boxes that sit still — not for buildings in a shake.',
+      ],
+      tryThis: 'Make a square with your fingers — now push one side. See how it squashes?',
+    },
+    {
+      emoji: '🔺',
+      color: 'green',
+      title: 'Triangles Are Rigid',
+      headline: 'A triangle cannot squash — its 3 sides lock its shape. Push it and it pushes back!',
+      bullets: [
+        'A triangle has 3 sides and 3 corners that cannot move without a side breaking.',
+        'Push a triangle from any side — it keeps its shape.',
+        'That is why roofs are triangles and bridges are full of triangles.',
+        'Engineers say: "Squares are weak, triangles are rigid!"',
+      ],
+      vocab: { word: 'Rigid', definition: 'Stiff — a shape that cannot bend or squash out of shape' },
+      tryThis: 'Make a triangle with your fingers — push it from the side. It does not squash!',
+    },
+    {
+      emoji: '📐',
+      color: 'purple',
+      title: 'Cross-Bracing = Triangles!',
+      headline: 'One diagonal skewer turns a weak square wall into TWO strong triangles.',
+      bullets: [
+        'A diagonal across a square splits it into two triangles.',
+        'Now the wall cannot squash sideways — the triangles lock it in place.',
+        'That diagonal is called CROSS-BRACING — it is the most important step today.',
+        'Every wall needs one. And the roof gets a cross-tie for the same reason.',
+      ],
+      vocab: { word: 'Cross-bracing', definition: 'A diagonal piece that turns a square into two strong triangles' },
+      tryThis: 'Look at your walls — can you point to every triangle you built?',
+    },
+    {
+      emoji: '🏗️',
+      color: 'orange',
+      title: 'Real Earthquake-Proof Buildings!',
+      headline: 'Real engineers use the same triangle trick in bridges, towers, and houses.',
+      bullets: [
+        '🌉 **Bridges** — triangle trusses hold up the road and the trains.',
+        '🏢 **Tall buildings** — diagonal braces hide inside the walls.',
+        '🏠 **Houses in earthquake places** — triangle roof trusses keep the roof on.',
+        'You are using the same idea today — with marshmallows!',
+      ],
+      tryThis: 'Tell someone at home: "Squares are weak, triangles are rigid — and my gingerbread house survived the earthquake!"',
+    },
+    {
+      emoji: '🙋',
+      color: 'green',
+      title: 'Let’s Review!',
+      headline: 'Four quick questions — shout out the answers!',
+      bullets: [
+        '❓ What does an earthquake do to a building? → **It pushes it side to side!**',
+        '❓ Why does a square house fall over? → **Its corners bend and it squashes into a diamond!**',
+        '❓ Why is a triangle strong? → **Its 3 sides lock its shape — it cannot squash!**',
+        '❓ What does cross-bracing do? → **It turns a square wall into two triangles!**',
+      ],
+    },
+    {
+      emoji: '🔬',
+      color: 'purple',
+      title: 'You are ENGINEERS!',
+      headline: 'You built it. You braced it. You tested it. That’s engineering!',
+      bullets: [
+        '🌍 **Earthquakes** push buildings side to side.',
+        '🔲 **Squares** are weak — they squash into diamonds.',
+        '🔺 **Triangles** are rigid — they keep their shape.',
+        '📐 **Cross-bracing** turns weak squares into strong triangles!',
+      ],
+      tryThis: 'Earthquake test time — plate on the books, massage gun on, gentle at first. Did your house stay standing?',
+    },
+  ],
+}
+
 // ── W13 Tri Fidget Spinner ────────────────────────────────────────────────────
 const fidgetSpinnerG12Deck: TheoryDeck = {
   gradeBand: 'g1-2',
@@ -1540,52 +1657,7 @@ const fidgetSpinnerG34Deck: TheoryDeck = {
   ],
 }
 
-// ── W14 Paper Igloo ───────────────────────────────────────────────────────────
-const paperIglooG12Deck: TheoryDeck = {
-  gradeBand: 'g1-2',
-  weekNumber: 14,
-  title: 'Paper Igloo!',
-  subject: 'Structures · Dome Shape · Engineering Design',
-  slides: [
-    {
-      emoji: '🏔️',
-      title: 'Your Challenge',
-      headline: 'Build a paper igloo dome that can hold the most weight!',
-      bullets: [
-        'Cut small paper rectangles — these are your "snow blocks"',
-        'Glue them in a ring for the base, then add layers on top',
-        'Each new layer tilts slightly INWARD — that is how the dome curves!',
-        'Close the top opening, let it dry, then test: how much weight can it hold? 🏆',
-      ],
-      color: 'blue',
-      challenge: 'Make sure each layer curves inward a little more than the one below. The dome shape is what makes igloos strong — not just tall walls!',
-    },
-  ],
-}
-
-const paperIglooG34Deck: TheoryDeck = {
-  gradeBand: 'g3-4',
-  weekNumber: 14,
-  title: 'Paper Igloo!',
-  subject: 'Compression · Dome Geometry · Structural Engineering · Load Distribution',
-  slides: [
-    {
-      emoji: '🏔️',
-      title: 'The Engineering',
-      headline: 'A dome transfers load into compression along curved walls — the strongest shape in construction.',
-      bullets: [
-        'Each layer of blocks shifts inward — the overlapping joints distribute force sideways and downward, not straight down',
-        'The dome shape converts vertical load (weight pushing down) into compressive force along the curved surface',
-        'This is why the Romans built domed roofs 2,000 years ago — and why igloo walls hold the weight of snow',
-        'Your challenge: build tight overlapping joints, consistent inward tilt, and close the top precisely',
-      ],
-      color: 'blue',
-      challenge: 'Variable to test: uniform inward tilt on every layer vs. rushing layers near the top. Record objects held in attempt 1, adjust your technique, then try again. What changed — and why?',
-    },
-  ],
-}
-
-export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck, paperIglooG12Deck, paperIglooG34Deck]
+export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, gingerbreadDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck]
 
 // Returns null if no deck exists for that week — caller should hide the Theory button
 export function getTheoryDeck(gradeBand: string, weekNumber: number): TheoryDeck | null {
