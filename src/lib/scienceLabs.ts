@@ -1760,6 +1760,131 @@ export const scienceLabs: ScienceLab[] = [
     referenceVideo: '',
   },
 
+  // ── Week 14 — Hot Rises, Cold Sinks ────────────────────────────────────────
+  {
+    id: 'w14-hot-rises-cold-sinks',
+    date: '2026-12-10',
+    weekNumber: 14,
+    emoji: '🌡️',
+    title: 'Hot Rises, Cold Sinks',
+    conceptShort: 'Convection · Density · Molecules & Temperature · Warm Water Rises',
+    wowFactor: 'Red hot water and blue cold water can sit in the same straw without mixing — and flipping the order makes them swirl together instantly!',
+    kidExplanation:
+      'Everything is made of tiny molecules that are always moving. In HOT water the molecules zoom around fast and spread out. In COLD water they move slowly and stay packed close together. That is why food color spreads faster in hot water. Because hot water is more spread out, it is LIGHTER than the same amount of cold water. Lighter things float up, heavier things sink down — so hot water RISES and cold water SINKS. When you put hot water on top of cold in the straw, everything is already in the right place, so it stays layered (red on top, blue on the bottom). When you put cold water on top of hot, the heavy cold water sinks and the light hot water rises — so they swap places and mix! Igloos use this trick: warm air rises and gets trapped in the dome, a small hole at the top lets smoke out, and a low entrance lets fresh air in without letting the warm air escape.',
+    vocab: [
+      { word: 'Molecules', definition: 'Tiny particles that everything is made of — they are always moving', color: 'blue' },
+      { word: 'Density', definition: 'How tightly packed the molecules are. Cold water is denser (heavier) than hot water', color: 'purple' },
+      { word: 'Convection', definition: 'Warm liquid or air rising while cool liquid or air sinks, creating a circular flow', color: 'orange' },
+      { word: 'Rise', definition: 'Hot, spread-out water or air floats up', color: 'red' },
+      { word: 'Sink', definition: 'Cold, packed-together water or air drops down', color: 'green' },
+    ],
+    realWorld: [
+      '🚿 Water heater tank — hot water collects at the top and is drawn off there, while cold water enters at the bottom',
+      '🏠 Multi-level homes — the top floor is warmer than the bottom floor when heating is on',
+      '🎈 Hot air balloons — heated air is lighter than the cool air around it, so the balloon floats up',
+      '🍲 A simmering pot — you can see the water circulating as hot water rises and cooler water sinks',
+      '🏔️ Igloos — the dome traps warm air, a small hole at the top lets smoke and harmful gases escape, and a low entrance brings in fresh air without letting warm air out',
+    ],
+    materials: [
+      '2 clear glass cups with hot/warm water (1 for demo, 1 spare)',
+      '1 clear glass cup with ice and cold water',
+      '1 empty cup for discarding water',
+      'Blue (cool) food coloring',
+      'Red (warm) food coloring',
+      '2 clear straws (more so students can test it themselves)',
+    ],
+    setupNotes: [
+      'Use warm water from the tap or a kettle that has cooled slightly — hot enough to see a difference, but safe for students to handle',
+      'Add ice to the cold cup a few minutes ahead so the water is properly cold; remove the ice before the straw test',
+      'Use clear glass cups so everyone can see the colors mix',
+      'Put the blue food coloring in the cold water and the red in the warm water',
+      'Have an empty cup ready to discard water between rounds, and extra straws for students to try it themselves',
+    ],
+    sessionPlan: [
+      {
+        time: '0–5 min',
+        phase: 'Hook: Why Does Hot Air Rise?',
+        instructions: [
+          'Ask: "Have you ever noticed the top floor of a house is warmer than the bottom floor? Why?"',
+          'Let students share ideas. Write them on the board.',
+          'Say: "Today we will see this with colored water — and then connect it to how igloos work."',
+        ],
+      },
+      {
+        time: '5–12 min',
+        phase: 'Predict: Drops of Food Color',
+        instructions: [
+          'Show the hot cup and the cold cup side by side.',
+          'Ask: "What will happen when we add a drop of food color to each, without stirring? Which will mix faster?"',
+          'Take a class vote and have 2–3 students explain their reasoning.',
+          'Add a drop of red to the hot water and a drop of blue to the cold water at the same time. Watch.',
+        ],
+      },
+      {
+        time: '12–17 min',
+        phase: 'Observe & Explain: Molecules',
+        instructions: [
+          'The color spreads faster in the hot water.',
+          'Explain: "Molecules in hot water move faster and spread out. In cold water they move slowly and stay close together."',
+          'Stir both cups to mix the colors well before the next step.',
+        ],
+      },
+      {
+        time: '17–27 min',
+        phase: 'Experiment 1: Hot on Top',
+        instructions: [
+          'Teach the straw trick: put a straw in the water, place your thumb over the top end, and lift — suction holds the water in the straw. Do NOT lift your thumb until you are over the cup.',
+          'Step 1: Lift red hot water into the straw.',
+          'Step 2: With the same straw, lower it deeper into the cold blue water and lift again.',
+          'Result: red hot water sits on top, blue cold water sits on the bottom — they do NOT mix. (They will slowly blend as their temperatures even out.)',
+          'Discard the water in the empty cup.',
+        ],
+      },
+      {
+        time: '27–35 min',
+        phase: 'Experiment 2: Cold on Top',
+        instructions: [
+          'Do the opposite. Step 1: Lift cold blue water into the straw.',
+          'Step 2: With the same straw, lower it deeper into the hot red water and lift again.',
+          'Result: the colors MIX. The heavy cold water sinks while the light hot water rises, so they swap places.',
+          'Let students try both versions themselves with their own straws.',
+        ],
+      },
+      {
+        time: '35–40 min',
+        phase: 'Real World & Igloos',
+        instructions: [
+          'Examples of hot rises and cold sinks: water heater tank, multi-level homes (top floor warmer), hot air balloon.',
+          'Igloos: the dome traps the warm air. A small hole at the top lets smoke and harmful gases escape. A small low entrance lets fresh air in without letting the warm air out.',
+          'Ask: "Last week we learned why igloos stay warm — insulation. What did we learn today about how warm air moves inside?"',
+        ],
+      },
+    ],
+    discussionQuestions: [
+      {
+        question: 'Why does food coloring spread faster in hot water than in cold water?',
+        answer: 'The molecules in hot water move faster and are more spread out, so they mix with the color more quickly. Cold-water molecules move slowly and stay packed closer together.',
+      },
+      {
+        question: 'Why did the red and blue stay separate when hot was on top of cold?',
+        answer: 'Hot water is lighter than cold water, so it was already in the right place on top. Nothing needed to move, so the layers stayed separate.',
+      },
+      {
+        question: 'Why did the colors mix when cold water was on top of hot?',
+        answer: 'The heavy cold water sinks while the lighter hot water rises, so they trade places and swirl together.',
+      },
+      {
+        question: 'How does an igloo use the idea that hot rises and cold sinks?',
+        answer: 'The dome traps warm air at the top. A small hole at the top lets smoke and harmful gases escape, and a small low entrance lets fresh air in without letting the warm air out.',
+      },
+    ],
+    scienceBehindIt:
+      'Temperature measures the average kinetic energy of molecules. In hot water, molecules move faster and, on average, are farther apart, so hot water is less dense than cold water. Food coloring diffuses faster in hot water because faster-moving molecules collide and mix more rapidly. Density differences drive convection: less dense warm fluid is pushed upward by buoyancy while denser cold fluid sinks. In the straw test, hot-over-cold is a stable arrangement (low density on top of high density), so the layers stay stratified until heat conduction slowly evens out their temperatures. Cold-over-hot is unstable, so the fluids overturn and mix. The same principle drives hot water tanks, building air currents, hot air balloons, and igloo ventilation: warm air collects near the dome ceiling, a top vent releases smoke and gases, and a low, small entrance admits fresh air with minimal loss of warm air.',
+    safetyNotes:
+      'Use warm water, not boiling, so students can handle the cups safely. Glass cups can break — keep them away from table edges and handle with care. Food coloring can stain clothing and surfaces. Remind students not to drink from the straws or cups.',
+    referenceVideo: '',
+  },
+
 ]
 
 export const scienceLabGeneralTips: string[] = [

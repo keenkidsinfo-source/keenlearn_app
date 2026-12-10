@@ -552,6 +552,30 @@ export function ScienceLabClient({
       : 'In your own words — how does changing the SIZE of a gear change how fast it spins? Use the words "gear ratio" or "teeth"!'
     reflectApplyQ      = 'Find ONE machine in your home or school that uses gears or wheels. Describe where it is and what job the gears do!'
     predictionCorrectIsDown = true
+  } else if (lab.title.toLowerCase().includes('rises') || lab.title.toLowerCase().includes('convection') || lab.id.includes('hot-rises')) {
+    labAnimation       = null
+    setupCaption       = isG12
+      ? 'Watch the teacher drop red food color in hot water and blue in cold water. Which spreads out faster?'
+      : 'Watch the teacher lift hot red water into a straw, then dip it deep into cold blue water. Will the colors stay layered or mix?'
+    predictionQ        = isG12
+      ? 'The teacher drops food color into a cup of HOT water and a cup of COLD water — without stirring. Which one do you think will spread out faster?'
+      : 'Hot red water is lifted into a straw, then the straw is lowered into cold blue water. Do the red and blue stay in layers or mix together — and why?'
+    voteUp             = isG12
+      ? { emoji: '🔥', label: 'Hot water — faster!' }
+      : { emoji: '🥞', label: 'Stay in layers!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = isG12
+      ? { emoji: '🧊', label: 'Cold water — faster!' }
+      : { emoji: '🌀', label: 'They mix together!' }
+    observePlaceholder = 'What did YOUR EYES see? Where did the red and blue water go? Did they stay separate or mix?'
+    causePlaceholder   = 'Why do you think hot water behaves differently from cold water? Think about how the tiny molecules are moving!'
+    reflectSurpriseQ   = 'What surprised you the most about the red and blue water? 🌡️'
+    reflectWonderQ     = 'What is ONE question you still have about hot and cold water or air?'
+    reflectOwnQ        = isG12
+      ? 'In your own words — when the cold water was on top of the hot water, why did the colors mix? Try the words "rise" and "sink"!'
+      : 'In your own words — why does hot water rise and cold water sink? Use the words "molecules" and "density"!'
+    reflectApplyQ      = 'Think about an igloo, a house, or a hot air balloon. Where does the warm air go — and how do people use that? Describe it!'
+    predictionCorrectIsDown = false
   } else if (lab.title.toLowerCase().includes('insulation') || lab.title.toLowerCase().includes('igloo') || lab.id.includes('insulation')) {
     labAnimation       = null
     setupCaption       = 'Watch the teacher put ice in a ceramic mug and a foam cup — then place both near a heater. Which ice melts first?'
