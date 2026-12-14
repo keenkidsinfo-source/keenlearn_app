@@ -1657,7 +1657,114 @@ const fidgetSpinnerG34Deck: TheoryDeck = {
   ],
 }
 
-export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, gingerbreadDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck]
+// ── W14 · Paper Igloo ────────────────────────────────────────────────────────
+
+const paperIglooG12Deck: TheoryDeck = {
+  gradeBand: 'g1-2',
+  weekNumber: 14,
+  title: 'Paper Igloo!',
+  subject: 'Structures · Dome Shape · Engineering Design',
+  slides: [
+    {
+      emoji: '🏔️',
+      title: 'Your Challenge',
+      headline: 'Build a paper igloo dome that can hold the most weight!',
+      bullets: [
+        'Cut small paper rectangles — these are your "snow blocks"',
+        'Glue them in a ring for the base, then add layers on top',
+        'Each new layer tilts slightly INWARD — that is how the dome curves!',
+        'Close the top opening, let it dry, then test: how much weight can it hold? 🏆',
+      ],
+      color: 'blue',
+      tryThis: 'Look at your igloo from the side — do the walls curve in like a dome?',
+    },
+  ],
+}
+
+const paperIglooG34Deck: TheoryDeck = {
+  gradeBand: 'g3-4',
+  weekNumber: 14,
+  title: 'Paper Igloo!',
+  subject: 'Compression · Dome Geometry · Structural Engineering · Load Distribution',
+  slides: [
+    {
+      emoji: '🏔️',
+      title: 'The Engineering',
+      headline: 'A dome turns downward load into compression along its curved walls — one of the strongest shapes in construction.',
+      bullets: [
+        'Each layer shifts inward, and overlapping joints spread force sideways and downward instead of straight down',
+        'The curve converts vertical load into compressive force along the surface',
+        'This is why the Romans built domed roofs 2,000 years ago — and why igloo walls hold the weight of snow',
+        'Your challenge: tight overlapping joints, consistent inward tilt, and a precisely closed top',
+      ],
+      color: 'blue',
+      tryThis: 'Variable to test: uniform inward tilt on every layer vs. rushing the layers near the top.',
+    },
+  ],
+}
+
+// ── W15 · Face Mask Studio ───────────────────────────────────────────────────
+
+const faceMaskG12Deck: TheoryDeck = {
+  gradeBand: 'g1-2',
+  weekNumber: 15,
+  title: 'Face Mask Studio!',
+  subject: 'Mixing · Binding · Product Design · Packaging',
+  slides: [
+    {
+      emoji: '🌹',
+      title: 'Your Challenge',
+      headline: 'Make a mask recipe, then design the package that sells it!',
+      bullets: [
+        'Mix gram flour and rosewater into a thick paste — gram flour is the BINDER that holds it together',
+        'Spoon your mask into a souffle cup and put the lid on',
+        'Invent a brand name and draw a logo',
+        'Write your ingredient list — and one good thing about each ingredient',
+        'Build a package from cardstock or paper and show it off! 🏆',
+      ],
+      color: 'purple',
+      vocab: { word: 'Brand', definition: 'The name and look that make your product easy to recognise' },
+      tryThis: 'Can someone read your brand name from across the room?',
+    },
+  ],
+}
+
+const faceMaskG34Deck: TheoryDeck = {
+  gradeBand: 'g3-4',
+  weekNumber: 15,
+  title: 'Face Mask Studio!',
+  subject: 'Formulation · Binders · Branding · Packaging Engineering',
+  slides: [
+    {
+      emoji: '🧪',
+      title: 'Formulation',
+      headline: 'Every ingredient has a job — a good recipe is about getting the balance right.',
+      bullets: [
+        'Rosewater is the liquid: it adds scent and turns powder into a paste',
+        'Gram flour is the binder: its fine powder absorbs liquid and thickens the mixture',
+        'Adjust consistency a little at a time — too runny add flour, too crumbly add rosewater',
+        'Record your final ratio: it is part of your product story',
+      ],
+      color: 'purple',
+      vocab: { word: 'Binder', definition: 'An ingredient that holds other ingredients together' },
+    },
+    {
+      emoji: '📦',
+      title: 'Brand and Package',
+      headline: 'Great products pair a good formula with a strong brand and well-built packaging.',
+      bullets: [
+        'Brand name + logo + tagline: short, memorable, and fitted to your product',
+        'Label: full ingredient list, and a precise advantage for each ingredient',
+        'Plan a net (flat pattern) on copy paper, then build the final in cardstock',
+        'Check: snug fit, folds that line up, and a box that stands on its own',
+      ],
+      color: 'blue',
+      tryThis: 'Pitch your product in 30 seconds: brand, ingredients, and one design choice you are proud of.',
+    },
+  ],
+}
+
+export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, gingerbreadDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck, paperIglooG12Deck, paperIglooG34Deck, faceMaskG12Deck, faceMaskG34Deck]
 
 // Returns null if no deck exists for that week — caller should hide the Theory button
 export function getTheoryDeck(gradeBand: string, weekNumber: number): TheoryDeck | null {
