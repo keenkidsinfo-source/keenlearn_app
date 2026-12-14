@@ -253,3 +253,73 @@ export const consoleArt = svg(150, 84, `
 <circle cx="112" cy="58" r="9" fill="#5fe0d0" stroke="${INK}" stroke-width="2"/>
 <path d="M109 53L117 58L109 63Z" fill="${INK}"/>
 `)
+
+// ── Rooftop Drop ─────────────────────────────────────────────────────────────
+// Accent: post-office red #c8453a on a snowy night. The roofline is flat-topped
+// at stage y = -75 (SVG y 255) so a parcel that misses lands on the roof.
+
+function townhouse(x, w, wall, trim, windows) {
+  const win = windows
+    .map((wx) =>
+      `<rect x="${x + wx}" y="276" width="20" height="26" rx="3" fill="#f7c95c" stroke="${INK}" stroke-width="2.5"/>` +
+      `<path d="M${x + wx + 10} 276v26M${x + wx} 289h20" stroke="${INK}" stroke-width="2"/>`)
+    .join('\n')
+  return `<rect x="${x}" y="255" width="${w}" height="105" fill="${wall}" stroke="${INK}" stroke-width="3"/>
+<rect x="${x - 4}" y="249" width="${w + 8}" height="10" rx="3" fill="${trim}" stroke="${INK}" stroke-width="3"/>
+<path d="M${x - 2} 249q${w / 4} -9 ${w / 2} -2q${w / 4} 7 ${w / 2 + 4} -2v6h-${w + 4}z" fill="#ffffff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+${win}`
+}
+
+export const snowyRooftops = svg(480, 360, `
+<defs>
+<linearGradient id="rd-sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1f2a52"/>
+<stop offset="0.6" stop-color="#3b4f86"/>
+<stop offset="1" stop-color="#7d8fc0"/>
+</linearGradient>
+</defs>
+<rect width="480" height="360" fill="url(#rd-sky)"/>
+<circle cx="404" cy="58" r="26" fill="#f6ead2"/>
+<circle cx="414" cy="52" r="23" fill="#25305b"/>
+<g fill="#f6ead2">
+<circle cx="150" cy="30" r="2"/><circle cx="230" cy="70" r="1.6"/><circle cx="300" cy="24" r="2"/>
+<circle cx="60" cy="60" r="1.6"/><circle cx="450" cy="28" r="2"/><circle cx="20" cy="120" r="1.6"/>
+<circle cx="190" cy="118" r="1.4"/><circle cx="420" cy="130" r="1.4"/>
+</g>
+<g fill="#ffffff" opacity="0.85">
+<circle cx="40" cy="190" r="2.5"/><circle cx="120" cy="160" r="2"/><circle cx="210" cy="200" r="2.5"/>
+<circle cx="268" cy="150" r="2"/><circle cx="340" cy="196" r="2.5"/><circle cx="400" cy="168" r="2"/>
+<circle cx="462" cy="210" r="2.5"/><circle cx="96" cy="226" r="2"/><circle cx="300" cy="232" r="2"/>
+</g>
+<path d="M0 236Q60 214 120 232T240 226T360 230T480 222V260H0Z" fill="#2c3a68"/>
+${townhouse(-4, 92, '#8c5a4a', '#5a3540', [16, 56])}
+${townhouse(96, 104, '#5b6c8a', '#3d4560', [18, 66])}
+${townhouse(208, 84, '#a07850', '#6b4a35', [14, 50])}
+${townhouse(300, 96, '#6b4f6e', '#45334a', [16, 60])}
+${townhouse(404, 80, '#4f6b5e', '#33473f', [12, 48])}
+`)
+
+export const mailPlane = svg(110, 64, `
+<path d="M14 30Q8 18 18 16L30 26Z" fill="#c8453a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M12 32Q20 22 56 22Q90 22 98 34Q90 46 56 46Q22 46 12 32Z" fill="#c8453a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M66 24Q80 25 88 33L66 33Z" fill="#bcd6ea" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M40 36L70 36L58 56L44 56Z" fill="#a8362d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<rect x="24" y="28" width="30" height="9" rx="3" fill="#f6ead2" stroke="${INK}" stroke-width="2"/>
+<text x="39" y="35.5" text-anchor="middle" font-family="${FONT}" font-size="7.5" font-weight="bold" fill="${INK}">POST</text>
+<rect x="98" y="24" width="5" height="20" rx="2" fill="#f6ead2" stroke="${INK}" stroke-width="2"/>
+<circle cx="100" cy="34" r="3" fill="${INK}"/>
+`)
+
+export const parcelBox = svg(40, 36, `
+<rect x="3" y="5" width="34" height="28" rx="3" fill="#d9a066" stroke="${INK}" stroke-width="3"/>
+<path d="M20 5V33M3 19H37" stroke="#c8453a" stroke-width="4"/>
+<path d="M20 5Q12 -2 10 4Q14 8 20 5Q28 -2 30 4Q26 8 20 5Z" fill="#c8453a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+`)
+
+export const chimneyArt = svg(64, 76, `
+<rect x="8" y="14" width="48" height="62" fill="#a8452f" stroke="${INK}" stroke-width="3"/>
+<path d="M8 30H56M8 46H56M8 62H56M24 14V30M40 30V46M24 46V62M40 62V76" stroke="#7a2e22" stroke-width="2.5"/>
+<rect x="2" y="6" width="60" height="12" rx="3" fill="#8a3826" stroke="${INK}" stroke-width="3"/>
+<path d="M2 9Q12 0 22 5Q32 -1 42 5Q52 0 62 9V12H2Z" fill="#ffffff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+<rect x="16" y="15" width="32" height="5" fill="${INK}" opacity="0.55"/>
+`)

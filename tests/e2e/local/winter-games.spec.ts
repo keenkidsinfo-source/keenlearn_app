@@ -7,7 +7,7 @@ import { apiLogin, codingDayId, editor, logins, openPython, panel, selectSprite,
 // assets for both grade bands, and the reference solution plays to a win in
 // the real editor, survives one mistake, and restarts cleanly on the green flag.
 
-const WEEK: Record<string, number> = { 'lantern-lookout': 14, 'parcel-post': 15, 'moon-signal': 16 }
+const WEEK: Record<string, number> = { 'lantern-lookout': 14, 'rooftop-drop': 15, 'moon-signal': 16 }
 
 /** Load a .sb3 into the running editor (what File → Load does). */
 async function loadSb3(page: Page, file: string) {
@@ -35,6 +35,31 @@ async function clickSprite(page: Page, sprite: string) {
   const box = (await editor(page).locator('[class*="stage_stage_"] canvas').first().boundingBox())!
   await page.mouse.click(box.x + ((x + 240) / 480) * box.width, box.y + ((180 - y) / 360) * box.height)
 }
+
+/**
+ * Rooftop Drop: wait (inside the page, frame-accurate) until the plane is over
+ * the chimney (or well away from it), then tap space through the VM's keyboard
+ * input, as a key press on the stage does.
+ */
+async function dropParcel(page: Page, over: boolean) {
+  await page.evaluate(async (over) => {
+    const w = (document.querySelector('iframe[title="Scratch Editor"]') as HTMLIFrameElement).contentWindow as any
+    const rt = w.vm.runtime
+    const plane = rt.getSpriteTargetByName('Plane')
+    const chimney = rt.getSpriteTargetByName('Chimney')
+    const until = Date.now() + 15000
+    while (Date.now() < until) {
+      const dx = Math.abs(plane.x - chimney.x)
+      if (over ? dx < 8 : dx > 140) break
+      await new Promise(r => setTimeout(r, 4))
+    }
+    w.vm.postIOData('keyboard', { key: ' ', isDown: true })
+    await new Promise(r => setTimeout(r, 60))
+    w.vm.postIOData('keyboard', { key: ' ', isDown: false })
+  }, over)
+}
+const parcelIdle = (page: Page) =>
+  expect.poll(() => run(page, `${vmExpr}.runtime.threads.some(t => t.target.getName() === 'Parcel' && t.status !== 4)`), { timeout: 8000 }).toBe(false)
 
 async function greenFlag(page: Page) {
   await editor(page).locator('[class*="green-flag_green-flag"]').first().click()
@@ -115,28 +140,25 @@ test.describe('Winter games in the real editor', () => {
     await expect(panel(page)).not.toContainText('Not in Python yet')
   })
 
-  test('parcel-post G1-2 solution: a right bin scores, a wrong bin does not', async ({ page }) => {
+  test('rooftop-drop G1-2 solution: a drop into the chimney scores and moves it, a miss does not', async ({ page }) => {
     await apiLogin(page, logins()['local-archive:g1-2:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g1-2', 15)}`)
     await waitForEditor(page)
-    await loadSb3(page, 'tests/fixtures/coding-games/parcel-post-g12-solution.sb3')
+    await loadSb3(page, 'tests/fixtures/coding-games/rooftop-drop-g12-solution.sb3')
     await greenFlag(page)
-    await editor(page).locator('[class*="stage_stage_"] canvas').first().click() // keyboard focus on the stage
     expect(await variable(page, 'Delivered')).toBe(0)
-    const idle = () => expect.poll(() => run(page, `${vmExpr}.runtime.threads.filter(t => t.status !== 4).length`), { timeout: 8000 }).toBe(0)
-    const keyFor = (c: string) => (c.startsWith('snowflake') ? 'ArrowLeft' : c.startsWith('star') ? 'ArrowRight' : 'ArrowDown')
-    const wrongFor = (c: string) => (c.startsWith('snowflake') ? 'ArrowRight' : 'ArrowLeft')
-    await idle()
-    await page.keyboard.press(keyFor(await costume(page, 'Parcel')))
+    const chimneyX = () => run(page, `${vmExpr}.runtime.getSpriteTargetByName('Chimney').x`) as Promise<number>
+    await dropParcel(page, true)
     await expect.poll(() => bubble(page, 'Parcel'), { timeout: 4000 }).toBe('Delivered!')
     await expect.poll(() => variable(page, 'Delivered')).toBe(1)
-    await idle()
-    await page.keyboard.press(wrongFor(await costume(page, 'Parcel')))
-    await page.waitForTimeout(1500)
-    await idle()
+    await parcelIdle(page)
+    await dropParcel(page, false)
+    await page.waitForTimeout(1200)
+    await parcelIdle(page)
     expect(await variable(page, 'Delivered')).toBe(1)
     await greenFlag(page)
     await expect.poll(() => variable(page, 'Delivered')).toBe(0)
+    expect(await chimneyX()).toBe(0) // the bonus puts it back in the middle
   })
 
   test('moon-signal G1-2 solution: the Console plays the signal, a clicked beacon blinks', async ({ page }) => {
@@ -180,32 +202,39 @@ test.describe('Winter games in the real editor', () => {
     await expect(panel(page)).not.toContainText('Not in Python yet')
   })
 
-  test('parcel-post solution: four right deliveries win, a wrong bin does not score, flag restarts', async ({ page }) => {
+  test('rooftop-drop solution: five hits win, a miss costs a parcel, nothing drops after the win, flag restarts', async ({ page }) => {
     await apiLogin(page, logins()['local-archive:g3-4:Ben'])
     await page.goto(`/coding/day/${await codingDayId('g3-4', 15)}`)
     await waitForEditor(page)
-    await loadSb3(page, 'tests/fixtures/coding-games/parcel-post-solution.sb3')
+    await loadSb3(page, 'tests/fixtures/coding-games/rooftop-drop-solution.sb3')
     await greenFlag(page)
-    await editor(page).locator('[class*="stage_stage_"] canvas').first().click() // keyboard focus on the stage
     expect(await variable(page, 'Delivered')).toBe(0)
-    const keyFor = (c: string) => (c.startsWith('snowflake') ? 'ArrowLeft' : c.startsWith('star') ? 'ArrowRight' : 'ArrowDown')
-    const wrongFor = (c: string) => (c.startsWith('snowflake') ? 'ArrowRight' : 'ArrowLeft')
-    const waitReady = () => expect.poll(() => variable(page, 'Ready'), { timeout: 8000 }).toBe(1)
-    await waitReady()
-    // Mistake first: wrong bin.
-    await page.keyboard.press(wrongFor(await costume(page, 'Parcel')))
-    await expect.poll(() => bubble(page, 'Parcel'), { timeout: 4000 }).toBe('Oops, check the stamp!')
+    expect(await variable(page, 'Parcels')).toBe(8)
+    // Mistake first: a drop far from the chimney.
+    await dropParcel(page, false)
+    await expect.poll(() => bubble(page, 'Parcel'), { timeout: 4000 }).toBe('Missed!')
+    await parcelIdle(page)
     expect(await variable(page, 'Delivered')).toBe(0)
-    for (let n = 1; n <= 4; n++) {
-      await waitReady()
-      const key = keyFor(await costume(page, 'Parcel'))
-      await page.keyboard.press(key)
-      await page.keyboard.press(key) // a second press can't deliver twice
+    expect(await variable(page, 'Parcels')).toBe(7)
+    for (let n = 1; n <= 5; n++) {
+      await dropParcel(page, true)
       await expect.poll(() => variable(page, 'Delivered'), { timeout: 5000 }).toBe(n)
+      await parcelIdle(page)
+      await page.waitForTimeout(300) // the chimney moves 1 s after the hit
     }
-    await expect.poll(() => bubble(page, 'Parcel'), { timeout: 5000 }).toBe('All four parcels delivered!')
+    await expect.poll(() => bubble(page, 'Chimney'), { timeout: 4000 }).toBe('All 5 parcels delivered!')
+    expect(await variable(page, 'Parcels')).toBe(2)
+    await dropParcel(page, true)
+    await page.waitForTimeout(1000)
+    expect(await variable(page, 'Parcels')).toBe(2) // nothing drops after the win
     await greenFlag(page)
     await expect.poll(() => variable(page, 'Delivered')).toBe(0)
+    expect(await variable(page, 'Parcels')).toBe(8)
+    await selectSprite(page, 'Parcel')
+    await openPython(page)
+    await expect(panel(page)).toContainText('def when_space_key_pressed():')
+    await expect(panel(page)).toContainText('sprite.touching("Chimney")')
+    await expect(panel(page)).not.toContainText('Not in Python yet')
   })
 
   test('moon-signal solution: repeating the signal opens the station, a wrong beacon resets, flag restarts', async ({ page }) => {

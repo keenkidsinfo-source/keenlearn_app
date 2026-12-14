@@ -19,6 +19,7 @@ import { TeacherSidebar, type ActivitySubject } from './TeacherSidebar'
 import { WeekOverrideControl } from './WeekOverrideControl'
 import { summarizeClassProgress } from '@/lib/teacher-dashboard'
 import { addDays, formatWeekLabel, isIsoDate, mondayOf, schoolToday } from '@/lib/school-week'
+import { catalogTheme, catalogTitle } from '@/lib/coding/games/lesson'
 import { getClassroomCalendar, weekFor } from '@/lib/classroom-week'
 
 const SUBJECT_MARKER: Record<string, string> = {
@@ -126,7 +127,7 @@ export default async function TeacherDashboardPage({
     : null
   const resolved = calendar ? pinned ?? weekFor(calendar, mondayStr) : null
   const thisWeek = resolved
-    ? { weekTitle: resolved.title, theme: resolved.theme, curriculumId: resolved.curriculumId }
+    ? { weekTitle: resolved.title, theme: catalogTheme(resolved.theme), curriculumId: resolved.curriculumId }
     : undefined
 
   // Build per-subject per-student progress for this week
@@ -145,6 +146,7 @@ export default async function TeacherDashboardPage({
         dayId:         curriculumDays.id,
         contentItemId: curriculumContent.contentItemId,
         title:         contentItems.title,
+        metadata:      contentItems.metadata,
       })
       .from(curriculumDays)
       .innerJoin(curriculumContent, eq(curriculumContent.curriculumDayId, curriculumDays.id))
@@ -155,11 +157,11 @@ export default async function TeacherDashboardPage({
 
     // Deduplicate by subject — if a day has multiple content items, keep the first only
     const seenSubjects = new Set<string>()
-    const deduped = (dayItems as SubjectProgress[]).filter(ws => {
+    const deduped: SubjectProgress[] = dayItems.filter(ws => {
       if (seenSubjects.has(ws.subject)) return false
       seenSubjects.add(ws.subject)
       return true
-    })
+    }).map(({ metadata, ...ws }) => ({ ...ws, title: catalogTitle(metadata, ws.title) }) as SubjectProgress)
     // Enforce display order: build → coding → public_speaking → science
     const SUBJECT_ORDER: string[] = ['build', 'coding', 'public_speaking', 'science', 'free_build']
     weekSubjects = deduped.sort((a, b) => {

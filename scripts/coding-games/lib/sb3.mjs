@@ -66,6 +66,17 @@ export const or = (a, b) => blk('operator_or', { inputs: { OPERAND1: bool(a), OP
 export const not = (a) => blk('operator_not', { inputs: { OPERAND: bool(a) } })
 export const keyPressed = (key) => blk('sensing_keypressed', { inputs: { KEY_OPTION: menu('sensing_keyoptions', 'KEY_OPTION', key) } })
 /** Costume reporter for switch costume, e.g. switchCostume(costumeFrom(random(1, 2), 'snowflake stamp')). */
+export const and = (a, b) => blk('operator_and', { inputs: { OPERAND1: bool(a), OPERAND2: bool(b) } })
+export const forever = (...body) => blk('control_forever', { inputs: { SUBSTACK: stack(...body) } })
+export const repeat = (times, ...body) => blk('control_repeat', { inputs: { TIMES: whole(times), SUBSTACK: stack(...body) } })
+export const repeatUntil = (cond, ...body) => blk('control_repeat_until', { inputs: { CONDITION: bool(cond), SUBSTACK: stack(...body) } })
+export const moveSteps = (steps) => blk('motion_movesteps', { inputs: { STEPS: num(steps) } })
+export const bounce = () => blk('motion_ifonedgebounce')
+export const changeY = (dy) => blk('motion_changeyby', { inputs: { DY: num(dy) } })
+export const yPosition = () => blk('motion_yposition')
+export const goToSprite = (name) => blk('motion_goto', { inputs: { TO: menu('motion_goto_menu', 'TO', name) } })
+export const touching = (name) => blk('sensing_touchingobject', { inputs: { TOUCHINGOBJECTMENU: menu('sensing_touchingobjectmenu', 'TOUCHINGOBJECTMENU', name) } })
+export const hide = () => blk('looks_hide')
 export const costumeFrom = (node, defaultCostume) => ({ node, defaultCostume })
 
 // ── Compiler ─────────────────────────────────────────────────────────────────

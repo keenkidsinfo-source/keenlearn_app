@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
-import { GAMES, getGame } from '@/lib/coding/games/catalog'
+import { GAMES, RETIRED_GAMES, currentGame, getGame, isRetiredSlug } from '@/lib/coding/games/catalog'
 import type { GameDefinition, GameStep } from '@/lib/coding/games/types'
 import { SUPPORTED_OPCODES } from '@/lib/coding/python/translate'
 
@@ -50,9 +50,19 @@ const LABELS: Record<string, RegExp> = {
   operator_not: /not </,
   operator_or: /< > or < >/,
   sensing_keypressed: /key \[[a-z ]+\] pressed\?/,
+  sensing_touchingobject: /touching \([A-Za-z]+\)\?/,
+  control_forever: /"forever"/,
+  control_repeat: /repeat \(\d+\)/,
+  motion_movesteps: /move \(\d+\) steps/,
+  motion_ifonedgebounce: /if on edge, bounce/,
+  motion_goto: /go to \([A-Za-z]+\)/,
+  motion_changeyby: /change y by \(/,
+  looks_hide: /"hide"/,
+  operator_and: /< > and < >/,
   // Optional challenges only (beyond the solution):
   looks_changesizeby: /change size by \(/,
   looks_setsizeto: /set size to \(/,
+  motion_changexby: /change x by \(/,
   sensing_resettimer: /"reset timer"/,
   sensing_timer: /"\(timer\)"/,
 }
@@ -75,13 +85,22 @@ const introduced = (steps: GameStep[]) => new Set(steps.flatMap((s) => s.introdu
 
 describe('winter games catalog', () => {
   it('lists the three games in teaching order and finds them by slug', () => {
-    expect(GAMES.map((g) => g.slug)).toEqual(['lantern-lookout', 'parcel-post', 'moon-signal'])
-    for (const g of GAMES) expect(getGame(g.slug)).toBe(g)
+    expect(GAMES.map((g) => g.slug)).toEqual(['lantern-lookout', 'rooftop-drop', 'moon-signal'])
+    for (const g of [...GAMES, ...RETIRED_GAMES]) expect(getGame(g.slug)).toBe(g)
     expect(getGame('nope')).toBeUndefined()
+  })
+
+  it('a lesson stored under the retired Parcel Post teaches Rooftop Drop', () => {
+    expect(RETIRED_GAMES.map((g) => g.slug)).toEqual(['parcel-post'])
+    expect(isRetiredSlug('parcel-post')).toBe(true)
+    expect(isRetiredSlug('rooftop-drop')).toBe(false)
+    expect(currentGame('parcel-post')?.slug).toBe('rooftop-drop')
+    expect(getGame('parcel-post')?.title).toBe('Parcel Post')
+    for (const g of GAMES) expect(currentGame(g.slug)).toBe(g)
   })
 })
 
-describe.each(GAMES.map((g) => [g.slug, g] as const))('%s', (slug, game) => {
+describe.each([...GAMES, ...RETIRED_GAMES].map((g) => [g.slug, g] as const))('%s', (slug, game) => {
   const solution = solutionOf(slug)
   const solutionOps = opcodesOf(solution)
   const stage = solution.targets[0]
