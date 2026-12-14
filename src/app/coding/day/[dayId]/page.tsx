@@ -6,7 +6,9 @@ import { db } from '@/lib/db'
 import { curriculum, curriculumDays, curriculumContent, contentItems, codingProjects, studentSessions } from '@/lib/db/schema'
 import { eq, and, desc } from 'drizzle-orm'
 import { CodingSandbox } from './CodingSandbox'
-import { withCatalogLesson } from '@/lib/coding/games/lesson'
+import { catalogTheme, catalogTitle, withCatalogLesson } from '@/lib/coding/games/lesson'
+import { getGame, isRetiredSlug } from '@/lib/coding/games/catalog'
+import { classifyRetiredSave } from '@/lib/coding/games/retired-save'
 import { studentCanOpenDay } from '@/lib/classroom-week'
 
 interface Props {
@@ -61,9 +63,19 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
     ))
     .limit(1)
 
+  // A lesson stored under a retired game (Week 15's Parcel Post) teaches its
+  // replacement. A child who already built something in the old game keeps it,
+  // with the old steps; an untouched old starter gives way to the new game.
+  const storedSlug = (item.metadata as { slug?: unknown } | null)?.slug
+  const retired = !fresh && project && typeof storedSlug === 'string' && isRetiredSlug(storedSlug)
+    ? await classifyRetiredSave(getGame(storedSlug)!, project)
+    : null
+  const keepRetired = retired === 'work'
+  const setAsideRetired = retired === 'empty'
+
   // Language from metadata, fall back to grade band
   // Winter games (metadata.slug) read their steps from the catalog in code.
-  const meta = withCatalogLesson(item.metadata, item.gradeBand) as any
+  const meta = withCatalogLesson(item.metadata, item.gradeBand, { keepRetired }) as any
   const language: 'scratch' | 'python' = meta?.language ?? (session.gradeBand === 'g3-4' ? 'python' : 'scratch')
 
   // If the student clicked "Start fresh", wipe the saved project server-side so the
@@ -86,7 +98,7 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
   // this heuristic: any existing save wins over the starter, even an
   // intentionally empty one.
   const projectIsTiny = !meta?.slug && project && !project.r2Key && (project.projectData?.length ?? 0) <= 5000
-  const effectiveProject = (fresh || projectIsTiny) ? null : project
+  const effectiveProject = (fresh || projectIsTiny || setAsideRetired) ? null : project
 
   const projectUrl = (language === 'scratch' && effectiveProject && (effectiveProject.projectData || effectiveProject.r2Key))
     ? `/api/v1/coding/${effectiveProject.id}/data`
@@ -101,7 +113,7 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
   //   3. Blank TurboWarp canvas
   // Skip when the student clicked "Start fresh" or metadata opts out.
   let starterUrl: string | null = null
-  if ((!project || projectIsTiny) && language === 'scratch' && !fresh) {
+  if (!effectiveProject && language === 'scratch' && !fresh) {
     if (!meta?.noStarterFallback && !meta?.slug) {
       // 1. Try prev-week project first — students continue their own work
       try {
@@ -161,7 +173,8 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
     }
   }
 
-  const rawSessionData = (sessionData?.sessionData as Record<string, unknown>) ?? {}
+  // A set-aside old starter also drops its step position: the new game starts at step 1.
+  const rawSessionData = setAsideRetired ? {} : (sessionData?.sessionData as Record<string, unknown>) ?? {}
 
   return (
     <CodingSandbox
@@ -171,8 +184,8 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
       studentId={session.sub}
       contentItemId={curriculumContentId}
       sessionContentItemId={item.id}
-      title={item.title}
-      theme={day.theme ?? ''}
+      title={catalogTitle(item.metadata, item.title, { keepRetired })}
+      theme={keepRetired ? day.theme ?? '' : catalogTheme(day.theme) ?? ''}
       language={language}
       projectId={effectiveProject?.id ?? null}
       projectUrl={projectUrl}

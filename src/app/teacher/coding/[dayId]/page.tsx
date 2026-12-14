@@ -12,9 +12,9 @@ import Link from 'next/link'
 import { TeacherSidebar } from '../../TeacherSidebar'
 import { CodingClassClient } from './CodingClassClient'
 import { getTeacherClassroom } from '@/lib/teacher-classroom'
-import { GAMES } from '@/lib/coding/games/catalog'
 import { LessonGuide } from './LessonGuide'
-import { withCatalogLesson } from '@/lib/coding/games/lesson'
+import { catalogTheme, catalogTitle, withCatalogLesson } from '@/lib/coding/games/lesson'
+import { getGame } from '@/lib/coding/games/catalog'
 
 interface Props {
   params: Promise<{ dayId: string }>
@@ -90,7 +90,7 @@ export default async function TeacherCodingDayPage({ params }: Props) {
     typeof s === 'object' ? `${s.emoji ?? ''} ${s.title ?? ''}\n${s.text ?? ''}`.trim() : s
   )
   const isTeacherOnly = !!meta?.teacherOnly
-  const game = typeof meta?.slug === 'string' ? GAMES.find(g => g.slug === meta.slug) : undefined
+  const game = typeof meta?.slug === 'string' ? getGame(meta.slug) : undefined
 
   const sectionTitle = 'text-xs font-bold uppercase tracking-wider text-ink-soft'
 
@@ -104,8 +104,8 @@ export default async function TeacherCodingDayPage({ params }: Props) {
           className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-paper-edge text-ink-soft hover:bg-paper-deep hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         >←</Link>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">Coding{day.theme ? ` · ${day.theme}` : ''}</p>
-          <h1 className="font-display text-2xl font-semibold leading-tight truncate">{item.title}</h1>
+          <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">Coding{day.theme ? ` · ${catalogTheme(day.theme)}` : ''}</p>
+          <h1 className="font-display text-2xl font-semibold leading-tight truncate">{catalogTitle(item.metadata, item.title)}</h1>
         </div>
         {classroom && (
           <span className="rounded-md bg-paper-deep border border-paper-edge text-ink-soft text-xs font-bold px-3 py-1">

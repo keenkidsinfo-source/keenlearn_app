@@ -18,6 +18,7 @@ import {
 } from '@/lib/db/schema'
 import type { CodingCollection, CodingCollectionEntry, CodingEntryStatus } from './collection-types'
 import { codingDateFor, isIsoDate, mondayOf, teachingMonday } from '@/lib/school-week'
+import { catalogCard } from '@/lib/coding/games/lesson'
 
 interface Args {
   studentId: string
@@ -77,13 +78,15 @@ export function buildCollection(
       status = codingDow && codingDateFor(r.weekStartDate, codingDow) === today ? 'today' : 'this-week'
     } else status = 'past'
 
+    // A winter game's card comes from the catalog (a replaced game shows its successor).
+    const card = catalogCard(r.metadata)
     entries.push({
       dayId: r.dayId,
-      title: r.title,
+      title: card?.title ?? r.title,
       slug: typeof meta.slug === 'string' ? meta.slug : null,
-      coverUrl: typeof meta.coverUrl === 'string' ? meta.coverUrl : null,
-      coverAlt: typeof meta.coverAlt === 'string' ? meta.coverAlt : null,
-      prompt: typeof meta.prompt === 'string' ? meta.prompt : null,
+      coverUrl: card?.coverUrl ?? (typeof meta.coverUrl === 'string' ? meta.coverUrl : null),
+      coverAlt: card?.coverAlt ?? (typeof meta.coverAlt === 'string' ? meta.coverAlt : null),
+      prompt: card?.prompt ?? (typeof meta.prompt === 'string' ? meta.prompt : null),
       weekNumber: r.weekNumber,
       weekStartDate: r.weekStartDate,
       codingDow,

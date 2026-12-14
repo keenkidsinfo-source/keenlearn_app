@@ -44,13 +44,13 @@ describe('buildCollection', () => {
     // Wed Dec 9: Week 15 is stored as Dec 9 but taught Tue Dec 15.
     const c = buildCollection(rows, new Set(), 2, '2026-12-09')
     expect(c.primary?.title).toBe('Lantern Lookout')
-    expect(c.entries.some(e => e.title === 'Parcel Post')).toBe(false)
+    expect(c.entries.some(e => e.dayId === 'w15')).toBe(false)
   })
 
   it('the next week appears only once its week begins', () => {
     expect(buildCollection(rows, new Set(), 2, '2026-12-13').primary?.title).toBe('Lantern Lookout')
-    expect(buildCollection(rows, new Set(), 2, '2026-12-14').primary).toMatchObject({ title: 'Parcel Post', status: 'this-week' })
-    expect(buildCollection(rows, new Set(), 2, '2026-12-15').primary).toMatchObject({ title: 'Parcel Post', status: 'today' })
+    expect(buildCollection(rows, new Set(), 2, '2026-12-14').primary).toMatchObject({ title: 'Rooftop Drop', coverUrl: '/images/coding/rooftop-drop-v1.svg', status: 'this-week' })
+    expect(buildCollection(rows, new Set(), 2, '2026-12-15').primary).toMatchObject({ title: 'Rooftop Drop', status: 'today' })
   })
 
   it('a week with nothing assigned (Thanksgiving) has no primary but keeps earlier games', () => {

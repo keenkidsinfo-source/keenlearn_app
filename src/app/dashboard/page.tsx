@@ -15,6 +15,7 @@ import { DashboardView } from './DashboardView'
 
 import type { WeekNav } from '@/lib/student-week-nav'
 import { isIsoDate, isoDow, mondayOf, schoolToday, teachingMonday } from '@/lib/school-week'
+import { catalogTheme } from '@/lib/coding/games/lesson'
 import { getClassroomCalendar, weekFor } from '@/lib/classroom-week'
 
 export default async function DashboardPage({
@@ -83,7 +84,7 @@ export default async function DashboardPage({
   const weekDays = [1, 2, 3, 4, 5].map(dow => {
     const subject = dayToSubject.get(dow) ?? null
     const currDay = subject ? subjectToDay.get(subject) : undefined
-    return { dow, subject, dayId: currDay?.id ?? null, theme: currDay?.theme ?? null }
+    return { dow, subject, dayId: currDay?.id ?? null, theme: catalogTheme(currDay?.theme ?? null) }
   })
 
   // G1-2 students don't self-enter results — teacher handles their data via the chart page

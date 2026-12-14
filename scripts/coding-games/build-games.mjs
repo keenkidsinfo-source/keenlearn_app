@@ -2,7 +2,8 @@
 /**
  * build-games.mjs: builds the three winter Scratch games, deterministically.
  *
- * For each game (Lantern Lookout, Parcel Post, Moon Signal) it writes:
+ * For each game (Lantern Lookout, Rooftop Drop, Moon Signal, and the retired
+ * Parcel Post, still built for kids who saved work in it) it writes:
  *   public/scratch-starters/<slug>-v1.sb3                    starter, zero blocks
  *   tests/fixtures/coding-games/<slug>-solution.sb3          teacher solution
  *   tests/fixtures/coding-games/<slug>-solution.project.json the same project.json, pretty-printed
@@ -31,7 +32,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { GAMES, g12Game } from './games.mjs'
+import { BUILT_GAMES as GAMES, g12Game } from './games.mjs'
 import { buildProject, validateProject, usedOpcodes, zipProject, sha256 } from './lib/sb3.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -42,7 +43,7 @@ export const ALLOWED_OPCODES = new Set([
   'event_broadcast', 'event_broadcastandwait', 'control_wait', 'control_repeat', 'control_forever', 'control_if',
   'control_if_else', 'control_wait_until', 'control_repeat_until', 'control_stop', 'motion_gotoxy',
   'motion_glidesecstoxy', 'motion_changexby', 'motion_changeyby', 'motion_setx', 'motion_sety', 'motion_xposition',
-  'motion_yposition', 'motion_pointindirection', 'looks_switchcostumeto', 'looks_nextcostume',
+  'motion_yposition', 'motion_pointindirection', 'motion_movesteps', 'motion_ifonedgebounce', 'motion_goto', 'looks_switchcostumeto', 'looks_nextcostume',
   'looks_costumenumbername', 'looks_say', 'looks_sayforsecs', 'looks_think', 'looks_show', 'looks_hide',
   'looks_seteffectto', 'looks_changeeffectby', 'looks_cleargraphiceffects', 'looks_setsizeto', 'looks_gotofrontback',
   'data_setvariableto', 'data_changevariableby', 'data_showvariable', 'data_hidevariable', 'operator_add',

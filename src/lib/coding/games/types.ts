@@ -1,8 +1,8 @@
-// Shared contract for the winter Scratch games (Lantern Lookout, Parcel Post,
-// Moon Signal). Pure data — no DB, no React — so the publisher script, the
+// Shared contract for the winter Scratch games (Lantern Lookout, Rooftop Drop,
+// Moon Signal, and the retired Parcel Post). Pure data — no DB, no React — so the publisher script, the
 // dashboard and the tests all read the same source.
 
-export type GameSlug = 'lantern-lookout' | 'parcel-post' | 'moon-signal'
+export type GameSlug = 'lantern-lookout' | 'rooftop-drop' | 'moon-signal' | 'parcel-post'
 export type Band = 'g1-2' | 'g3-4'
 
 /** One instruction step, rendered by the existing StepPanel (rich-object form). */
@@ -54,6 +54,11 @@ export interface TeacherNotes {
 
 export interface GameDefinition {
   slug: GameSlug
+  /**
+   * A retired game this one took over from. Lessons already published under
+   * that slug teach this game, except to a child who saved work in the old one.
+   */
+  replaces?: GameSlug
   title: string
   /** Short read-aloud prompt for the dashboard card, e.g. "Click the lantern. Does it glow?" */
   prompt: string

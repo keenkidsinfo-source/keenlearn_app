@@ -1,4 +1,4 @@
-// The three winter games: stage, sprites, initial state and the teacher
+// The winter games: stage, sprites, initial state and the teacher
 // solution scripts. The starter is the same project with every script,
 // variable and broadcast removed (kids build all of it; see the steps in
 // src/lib/coding/games/<slug>.ts). No invisible helper scripts.
@@ -8,7 +8,7 @@
 
 import * as art from './lib/art.mjs'
 import {
-  broadcast, changeVar, clearEffects, costumeFrom, costumeName, eq, glide, goTo, gt, ifElse, ifThen,
+  and, bounce, broadcast, changeVar, changeY, forever, goToSprite, hide, moveSteps, repeat, touching, clearEffects, costumeFrom, costumeName, eq, glide, goTo, gt, ifElse, ifThen,
   keyPressed, lt, not, or, random, say, sayFor, setEffect, setVar, show, switchCostume, v, wait,
   waitUntil, whenClicked, whenFlag, whenKey, whenReceive,
 } from './lib/sb3.mjs'
@@ -55,7 +55,7 @@ export const lanternLookout = {
   ],
 }
 
-// ── 2. Parcel Post ───────────────────────────────────────────────────────────
+// ── Parcel Post (retired Week 15 game) ───────────────────────────────────────────────────────────
 // Left arrow -> Snow bin, right arrow -> Star bin (stretch: down -> Moon bin).
 // Ready = 1 only while a parcel waits on the counter, so a second key press,
 // the other arrow, or a held key can never deliver (or score) one parcel twice.
@@ -106,6 +106,69 @@ export const parcelPost = {
         deliver('left arrow', -150, -70, 'snowflake stamp', 3),
         deliver('right arrow', 150, -70, 'star stamp', 3),
         deliver('down arrow', 0, -85, 'moon stamp', 3), // stretch
+      ],
+    },
+  ],
+}
+
+// ── 2. Rooftop Drop (Week 15; replaced Parcel Post) ─────────────────────────
+// The Mail Plane flies back and forth forever. Space drops a parcel from the
+// plane: it falls 20 x 10 steps and lands at roof height. Touching the Chimney
+// scores, and the Chimney moves somewhere new (after the "Delivered!" second).
+// A "when key pressed" script is not restarted by another press while it is
+// running, so holding space can't drop two parcels at once.
+// The Parcel sits below the Chimney (layer order), so a good drop goes in.
+export const rooftopDrop = {
+  slug: 'rooftop-drop',
+  prefix: 'rd-',
+  backdrop: { name: 'Snowy Rooftops', svg: art.snowyRooftops },
+  variables: [{ name: 'Delivered', monitor: true }, { name: 'Parcels', monitor: true }],
+  messages: ['new chimney'],
+  sprites: [
+    {
+      name: 'Parcel',
+      costumes: [{ name: 'parcel', svg: art.parcelBox, cx: 20, cy: 20 }],
+      x: -160, y: 140, size: 100, direction: 90, rotationStyle: "don't rotate", visible: false,
+      scripts: [
+        [whenFlag(),
+          hide(),
+          setVar('Delivered', 0),
+          setVar('Parcels', 8)],
+        [whenKey('space'),
+          ifThen(and(gt(v('Parcels'), 0), lt(v('Delivered'), 5)),
+            changeVar('Parcels', -1),
+            goToSprite('Plane'),
+            show(),
+            repeat(20, changeY(-10)),
+            ifElse(touching('Chimney'),
+              [changeVar('Delivered', 1),
+                broadcast('new chimney'),
+                sayFor('Delivered!', 1)],
+              [sayFor('Missed!', 1)]),
+            hide())],
+      ],
+    },
+    {
+      name: 'Chimney',
+      costumes: [{ name: 'chimney', svg: art.chimneyArt, cx: 32, cy: 38 }],
+      x: 0, y: -50, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: [
+        [whenFlag(), goTo(0, -50)],
+        [whenReceive('new chimney'),
+          wait(1),
+          ifElse(eq(v('Delivered'), 5),
+            [say('All 5 parcels delivered!')],
+            [goTo(random(-180, 180), -50)])],
+      ],
+    },
+    {
+      name: 'Plane',
+      costumes: [{ name: 'plane', svg: art.mailPlane, cx: 55, cy: 34 }],
+      x: -160, y: 140, size: 100, direction: 90, rotationStyle: 'left-right', visible: true,
+      scripts: [
+        [whenFlag(),
+          goTo(-160, 140),
+          forever(moveSteps(6), bounce())],
       ],
     },
   ],
@@ -229,6 +292,33 @@ parcelPost.g12 = {
   },
 }
 
+// Fly, drop, check the chimney. The chimney moving (a broadcast) is part of
+// the core: it is what turns dropping into aiming. Bonuses: faster plane,
+// chimney back to the middle on the flag.
+rooftopDrop.g12 = {
+  variables: [{ name: 'Delivered', monitor: true }],
+  messages: ['new chimney'],
+  scripts: {
+    Parcel: [
+      [whenFlag(), hide(), setVar('Delivered', 0)],
+      [whenKey('space'),
+        goToSprite('Plane'),
+        show(),
+        repeat(20, changeY(-10)),
+        ifThen(touching('Chimney'),
+          changeVar('Delivered', 1),
+          sayFor('Delivered!', 1),
+          broadcast('new chimney')),
+        hide()],
+    ],
+    Chimney: [
+      [whenFlag(), goTo(0, -50)], // bonus
+      [whenReceive('new chimney'), goTo(random(-180, 180), -50)],
+    ],
+    Plane: [[whenFlag(), goTo(-160, 140), forever(moveSteps(8), bounce())]], // 5 in the core build, 8 with the bonus
+  },
+}
+
 // Broadcasts only: the Console plays the signal, clicking a beacon blinks it.
 const beaconG12 = (msg) => [
   [whenReceive(msg), switchCostume('on'), wait(0.5), switchCostume('off')],
@@ -263,4 +353,7 @@ export function g12Game(game) {
   }
 }
 
-export const GAMES = [lanternLookout, parcelPost, moonSignal]
+/** Teaching order. */
+export const GAMES = [lanternLookout, rooftopDrop, moonSignal]
+/** Everything the build writes: Parcel Post is retired but still built, for kids who saved work in it. */
+export const BUILT_GAMES = [...GAMES, parcelPost]

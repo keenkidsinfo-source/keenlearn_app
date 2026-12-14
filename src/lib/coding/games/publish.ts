@@ -1,6 +1,6 @@
 /**
  * publish.ts — narrowly scoped publisher for the three winter
- * Scratch games (Lantern Lookout, Parcel Post, Moon Signal).
+ * Scratch games (Lantern Lookout, Rooftop Drop, Moon Signal).
  *
  * NEVER run scripts/seed.ts against production: it deletes schedules and
  * rewrites users. This script touches only:
@@ -13,7 +13,8 @@
  *
  * Teaching weeks (Week 13 = Ski to the Lodge, coding Mon Nov 30 / Tue Dec 1):
  *   Week 14 → lantern-lookout   (target Mon Dec 7 / Tue Dec 8, 2026)
- *   Week 15 → parcel-post       (target Mon Dec 14 / Tue Dec 15, 2026)
+ *   Week 15 → rooftop-drop      (target Mon Dec 14 / Tue Dec 15, 2026; replaced
+ *                                parcel-post, whose rows it takes over in place)
  *   Week 16 → moon-signal       (next instructional week — date to be confirmed)
  *
  * Usage (from the repo root; DATABASE_URL in the environment):
@@ -31,15 +32,20 @@
  * item becomes first again.
  */
 import postgres from 'postgres'
-import { GAMES } from './catalog'
+import { GAMES, getGame } from './catalog'
 import { lessonMetadata } from './lesson'
 import type { Band, GameSlug } from './types'
 
 export const GAME_WEEKS: Record<GameSlug, number> = {
   'lantern-lookout': 14,
-  'parcel-post': 15,
+  'rooftop-drop': 15,
   'moon-signal': 16,
+  'parcel-post': 15, // retired: its rows now belong to rooftop-drop
 }
+
+/** Slugs whose rows belong to this game: its own and the one it replaced. */
+const slugsOf = (game: { slug: string; replaces?: string }) => (game.replaces ? [game.slug, game.replaces] : [game.slug])
+
 const BANDS: Band[] = ['g1-2', 'g3-4']
 const LOCK_KEY = 'kk-publish-winter-games'
 const PLACEHOLDER_THEME = /^Week \d+ Coding$/
@@ -102,11 +108,12 @@ async function publish(tx: Tx, s: Summary) {
       const meta = lessonMetadata(game, band)
       const lesson = game.bands[band]
 
-      // 1. Content item, keyed by slug + band.
+      // 1. Content item, keyed by slug + band. A row under the replaced slug is
+      // updated in place, so its links and every student save stay attached.
       const [existing] = await tx`
         SELECT id, title, description, step_count, (metadata = ${tx.json(meta as never)}::jsonb) AS same_meta FROM content_items
-        WHERE subject = 'coding' AND grade_band = ${band} AND metadata->>'slug' = ${game.slug}
-        ORDER BY created_at ASC LIMIT 1`
+        WHERE subject = 'coding' AND grade_band = ${band} AND metadata->>'slug' IN ${tx(slugsOf(game))}
+        ORDER BY (metadata->>'slug' = ${game.slug}) DESC, created_at ASC LIMIT 1`
       let itemId: string
       if (existing) {
         itemId = existing.id
@@ -156,9 +163,11 @@ async function publish(tx: Tx, s: Summary) {
             ORDER BY cc.order_index ASC NULLS LAST, cc.id ASC`
           const mine = links.find(l => l.item_id === itemId)
           const first = links[0]
-          // The day's subtitle on the dashboard and lesson page: only a placeholder theme is replaced.
+          // The day's subtitle on the dashboard and lesson page: only a placeholder theme
+          // (or the title of the game this one replaced) is replaced.
           const nameDay = async () => {
-            if (day.theme === null || PLACEHOLDER_THEME.test(day.theme)) {
+            const retiredTitle = game.replaces ? getGame(game.replaces)?.title : undefined
+            if (day.theme === null || PLACEHOLDER_THEME.test(day.theme) || (retiredTitle && day.theme === retiredTitle)) {
               await tx`UPDATE curriculum_days SET theme = ${game.title} WHERE id = ${day.id}`
               s.themesSet++
             }
@@ -186,7 +195,7 @@ async function publish(tx: Tx, s: Summary) {
 
 async function rollback(tx: Tx, s: Summary) {
   const r = { linksDeleted: 0, linksDemoted: 0, itemsDeleted: 0, weeksDeleted: 0, themesRestored: 0 }
-  const slugs = GAMES.map(g => g.slug)
+  const slugs = GAMES.flatMap(slugsOf)
   const items = await tx`SELECT id, title FROM content_items WHERE subject = 'coding' AND metadata->>'slug' IN ${tx(slugs)}`
   for (const it of items) {
     // Give the day back its placeholder name if it still carries the game's.
