@@ -1,5 +1,6 @@
 // Server-only: classify a child's saved project for a lesson whose game was
-// retired (Parcel Post → Rooftop Drop), so no one's work is traded away.
+// retired (Parcel Post → Rooftop Drop) or replaced for one school by a variant
+// with its own starter, so no one's work is traded away.
 import JSZip from 'jszip'
 import type { GameDefinition } from './types'
 
@@ -29,7 +30,7 @@ async function projectJson(data: string): Promise<{ targets?: Target[] } | null>
  * project. Only a save that is provably the old starter with zero blocks is
  * set aside.
  */
-export async function classifyRetiredSave(retired: GameDefinition, row: SavedRow): Promise<RetiredSave> {
+export async function classifyRetiredSave(retired: Pick<GameDefinition, 'spriteNames'>, row: SavedRow): Promise<RetiredSave> {
   if (!row.projectData) return row.r2Key ? 'work' : 'empty'
   try {
     const project = await projectJson(row.projectData)

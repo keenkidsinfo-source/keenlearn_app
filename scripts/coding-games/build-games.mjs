@@ -32,7 +32,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { BUILT_GAMES as GAMES, g12Game } from './games.mjs'
+import { BUILT_GAMES as GAMES, VARIANT_BUILDS, g12Game } from './games.mjs'
 import { buildProject, validateProject, usedOpcodes, zipProject, sha256 } from './lib/sb3.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -49,6 +49,7 @@ export const ALLOWED_OPCODES = new Set([
   'data_setvariableto', 'data_changevariableby', 'data_showvariable', 'data_hidevariable', 'operator_add',
   'operator_subtract', 'operator_equals', 'operator_gt', 'operator_lt', 'operator_and', 'operator_or', 'operator_not',
   'operator_random', 'operator_join', 'sensing_keypressed', 'sensing_mousedown', 'sensing_touchingobject',
+  'control_create_clone_of', 'control_start_as_clone', 'control_delete_this_clone',
 ])
 
 /** taughtOpcodes as written in the TypeScript lesson file (kept in sync by this check). */
@@ -146,10 +147,85 @@ async function buildGame(game) {
   }
 }
 
+/**
+ * A school variant's band opcodes as written in its lesson file
+ * (src/lib/coding/games/<base>-<school>.ts): the G1-2 band's taughtOpcodes
+ * come first in the file, the G3-4 band's second.
+ */
+function declaredVariantOpcodes(id) {
+  const [, stem, band] = id.match(/^(.*)-(g12|g34)$/)
+  const src = readFileSync(resolve(ROOT, `src/lib/coding/games/${stem}.ts`), 'utf8')
+  const all = [...src.matchAll(/taughtOpcodes:\s*\[([^\]]*)\]/g)].map((m) => [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]).sort())
+  const found = all[band === 'g12' ? 0 : 1]
+  if (!found) throw new Error(`${stem}.ts: ${band} taughtOpcodes not found`)
+  return found
+}
+
+function checkDeclared(id, projectJson) {
+  const opcodes = usedOpcodes(projectJson)
+  const declared = declaredVariantOpcodes(id)
+  if (JSON.stringify(opcodes) !== JSON.stringify(declared)) {
+    throw new Error(`${id}: taughtOpcodes mismatch\n  solution: ${opcodes.join(', ')}\n  declared: ${declared.join(', ')}`)
+  }
+  return opcodes
+}
+
+const fixtureFiles = (id, zip, projectJson) => ({
+  [`tests/fixtures/coding-games/${id}-solution.sb3`]: zip,
+  [`tests/fixtures/coding-games/${id}-solution.project.json`]: Buffer.from(JSON.stringify(projectJson, null, 2) + '\n'),
+})
+
+/** G1-2 variant: new scripts on the base game's sprites; it must use the base starter. */
+async function buildG12Variant(variant) {
+  const game = {
+    ...variant.base,
+    variables: variant.variables,
+    messages: variant.messages,
+    sprites: variant.base.sprites.map((s) => ({ ...s, scripts: variant.scripts[s.name] ?? [] })),
+  }
+  const solution = buildProject(game, { withCode: true })
+  validateProject(solution.projectJson, solution.assets, { allowedOpcodes: ALLOWED_OPCODES })
+  const starter = buildProject(game, { withCode: false })
+  const baseStarter = buildProject(variant.base, { withCode: false })
+  if (JSON.stringify(starter.projectJson) !== JSON.stringify(baseStarter.projectJson)) {
+    throw new Error(`${variant.id}: must use the base game's starter`)
+  }
+  const opcodes = checkDeclared(variant.id, solution.projectJson)
+  const zip = await zipProject(solution.projectJson, solution.assets)
+  return { files: fixtureFiles(variant.id, zip, solution.projectJson), opcodes, blockCount: countBlocks(solution.projectJson) }
+}
+
+/** G3-4 variant: a full game with its own starter. */
+async function buildG34Variant(game) {
+  const starter = buildProject(game, { withCode: false })
+  const solution = buildProject(game, { withCode: true })
+  validateProject(starter.projectJson, starter.assets, { expectZeroBlocks: true })
+  validateProject(solution.projectJson, solution.assets, { allowedOpcodes: ALLOWED_OPCODES })
+  const opcodes = checkDeclared(game.slug, solution.projectJson)
+  const starterZip = await zipProject(starter.projectJson, starter.assets)
+  const solutionZip = await zipProject(solution.projectJson, solution.assets)
+  return {
+    files: { [`public/scratch-starters/${game.slug}-v1.sb3`]: starterZip, ...fixtureFiles(game.slug, solutionZip, solution.projectJson) },
+    opcodes,
+    blockCount: countBlocks(solution.projectJson),
+  }
+}
+
+function countBlocks(projectJson) {
+  return projectJson.targets.reduce((n, t) => n + Object.values(t.blocks).filter((b) => !b.shadow).length, 0)
+}
+
+const JOBS = [
+  ...GAMES.map((game) => [game.slug, () => buildGame(game)]),
+  ...VARIANT_BUILDS.g12.map((v) => [v.id, () => buildG12Variant(v)]),
+  ...VARIANT_BUILDS.g34.map((g) => [g.slug, () => buildG34Variant(g)]),
+]
+
 let failed = false
-for (const game of GAMES) {
+for (const [name, job] of JOBS) {
+  const game = { slug: name }
   try {
-    const { files, opcodes, blockCount } = await buildGame(game)
+    const { files, opcodes, blockCount } = await job()
     for (const [rel, buf] of Object.entries(files)) {
       const abs = resolve(ROOT, rel)
       if (CHECK) {

@@ -6,8 +6,9 @@ import { db } from '@/lib/db'
 import { curriculum, curriculumDays, curriculumContent, contentItems, codingProjects, studentSessions } from '@/lib/db/schema'
 import { eq, and, desc } from 'drizzle-orm'
 import { CodingSandbox } from './CodingSandbox'
-import { catalogTheme, catalogTitle, withCatalogLesson } from '@/lib/coding/games/lesson'
+import { catalogGame, catalogTheme, catalogTitle, withCatalogLesson } from '@/lib/coding/games/lesson'
 import { getGame, isRetiredSlug } from '@/lib/coding/games/catalog'
+import { schoolSlugOfClassroom } from '@/lib/school-slug'
 import { classifyRetiredSave } from '@/lib/coding/games/retired-save'
 import { studentCanOpenDay } from '@/lib/classroom-week'
 
@@ -71,11 +72,26 @@ export default async function CodingDayPage({ params, searchParams }: Props) {
     ? await classifyRetiredSave(getGame(storedSlug)!, project)
     : null
   const keepRetired = retired === 'work'
-  const setAsideRetired = retired === 'empty'
+
+  // A school with its own version of the game (Mattos) gets its steps. When
+  // that version has its own starter, a save made from the base game's
+  // starter is either the child's work (kept, with the base steps) or an
+  // untouched starter (set aside so the school's starter loads).
+  const school = await schoolSlugOfClassroom(session.classroomId)
+  const base = keepRetired ? undefined : catalogGame(item.metadata)
+  const own = base ? catalogGame(item.metadata, { school }) : undefined
+  const ownLesson = own?.variant && (item.gradeBand === 'g1-2' || item.gradeBand === 'g3-4') ? own.bands[item.gradeBand] : undefined
+  let baseSave: 'work' | 'empty' | 'other' | null = null
+  if (!fresh && project && base && ownLesson?.starterUrl && ownLesson.spriteNames
+      && (await classifyRetiredSave({ spriteNames: ownLesson.spriteNames }, project)) === 'other') {
+    baseSave = await classifyRetiredSave(base, project)
+  }
+  const keepBase = baseSave === 'work'
+  const setAsideRetired = retired === 'empty' || baseSave === 'empty'
 
   // Language from metadata, fall back to grade band
   // Winter games (metadata.slug) read their steps from the catalog in code.
-  const meta = withCatalogLesson(item.metadata, item.gradeBand, { keepRetired }) as any
+  const meta = withCatalogLesson(item.metadata, item.gradeBand, { keepRetired, school, keepBase }) as any
   const language: 'scratch' | 'python' = meta?.language ?? (session.gradeBand === 'g3-4' ? 'python' : 'scratch')
 
   // If the student clicked "Start fresh", wipe the saved project server-side so the

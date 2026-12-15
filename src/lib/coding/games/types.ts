@@ -42,6 +42,14 @@ export interface BandLesson {
   stretchFrom?: number
   tagline: string
   description: string
+  /**
+   * Only in a school variant: this band's own starter, sprites and solution
+   * opcodes when they differ from the base game's (a harder game can add a
+   * sprite). Unset means the base game's.
+   */
+  starterUrl?: string
+  spriteNames?: string[]
+  taughtOpcodes?: string[]
 }
 
 export interface TeacherNotes {
@@ -73,4 +81,22 @@ export interface GameDefinition {
   taughtOpcodes: string[]
   bands: Record<Band, BandLesson>
   teacher: TeacherNotes
+  /** Set on a game resolved for one school: the variant that changed it. */
+  variant?: string
+}
+
+/**
+ * One school's own version of a catalog game. The lesson row (and so the
+ * week, the dashboard card and the title) stays the base game's; the steps,
+ * and for a band that sets one the starter, come from here for students and
+ * teachers of that school.
+ */
+export interface SchoolVariant {
+  /** Stable id, also the file name stem of its starter and solution fixtures. */
+  id: string
+  /** schools.slug, e.g. 'mattos'. */
+  school: string
+  base: GameSlug
+  bands: Partial<Record<Band, BandLesson>>
+  teacher?: TeacherNotes
 }

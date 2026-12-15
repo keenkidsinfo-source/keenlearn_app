@@ -13,8 +13,8 @@ import { TeacherSidebar } from '../../TeacherSidebar'
 import { CodingClassClient } from './CodingClassClient'
 import { getTeacherClassroom } from '@/lib/teacher-classroom'
 import { LessonGuide } from './LessonGuide'
-import { catalogTheme, catalogTitle, withCatalogLesson } from '@/lib/coding/games/lesson'
-import { getGame } from '@/lib/coding/games/catalog'
+import { catalogGame, catalogTheme, catalogTitle, withCatalogLesson } from '@/lib/coding/games/lesson'
+import { schoolSlugOfClassroom } from '@/lib/school-slug'
 
 interface Props {
   params: Promise<{ dayId: string }>
@@ -45,13 +45,16 @@ export default async function TeacherCodingDayPage({ params }: Props) {
 
   if (items.length === 0) notFound()
   const { contentItem: item } = items[0]
-  // Winter games read their steps from the catalog in code, as the student page does.
-  const meta = withCatalogLesson(item.metadata, item.gradeBand) as any
 
   // Load classroom
   const classroom = session.role === 'admin'
     ? null
     : await getTeacherClassroom(session.sub)
+
+  // Winter games read their steps from the catalog in code, as the student
+  // page does, in the version the classroom's school teaches.
+  const school = await schoolSlugOfClassroom(classroom?.id)
+  const meta = withCatalogLesson(item.metadata, item.gradeBand, { school }) as any
 
   // Load students
   const studentRows = classroom
@@ -90,7 +93,7 @@ export default async function TeacherCodingDayPage({ params }: Props) {
     typeof s === 'object' ? `${s.emoji ?? ''} ${s.title ?? ''}\n${s.text ?? ''}`.trim() : s
   )
   const isTeacherOnly = !!meta?.teacherOnly
-  const game = typeof meta?.slug === 'string' ? getGame(meta.slug) : undefined
+  const game = catalogGame(item.metadata, { school })
 
   const sectionTitle = 'text-xs font-bold uppercase tracking-wider text-ink-soft'
 
