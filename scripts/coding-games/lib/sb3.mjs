@@ -77,6 +77,11 @@ export const yPosition = () => blk('motion_yposition')
 export const goToSprite = (name) => blk('motion_goto', { inputs: { TO: menu('motion_goto_menu', 'TO', name) } })
 export const touching = (name) => blk('sensing_touchingobject', { inputs: { TOUCHINGOBJECTMENU: menu('sensing_touchingobjectmenu', 'TOUCHINGOBJECTMENU', name) } })
 export const hide = () => blk('looks_hide')
+export const changeX = (dx) => blk('motion_changexby', { inputs: { DX: num(dx) } })
+export const pointDir = (deg) => blk('motion_pointindirection', { inputs: { DIRECTION: { slot: 'prim', type: 8, value: deg } } })
+export const createCloneOf = (name) => blk('control_create_clone_of', { inputs: { CLONE_OPTION: menu('control_create_clone_of_menu', 'CLONE_OPTION', name) } })
+export const whenCloneStarts = () => blk('control_start_as_clone')
+export const deleteClone = () => blk('control_delete_this_clone')
 export const costumeFrom = (node, defaultCostume) => ({ node, defaultCostume })
 
 // ── Compiler ─────────────────────────────────────────────────────────────────

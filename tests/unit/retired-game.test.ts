@@ -83,3 +83,45 @@ describe('classifyRetiredSave', () => {
     expect(await classifyRetiredSave(parcelPost, { projectData: null, r2Key: 'projects/old.sb3' })).toBe('work')
   })
 })
+
+// Mabel Mattos teaches its own versions of Rooftop Drop. The live Week 15
+// rows are still stored as Parcel Post, so the school variant must apply on
+// top of the retired-game mapping.
+describe('Mabel Mattos versions of Week 15', () => {
+  type Meta = { starterUrl: string; steps: { title: string }[]; minutes?: number; tagline: string; slug: string }
+  const forBand = (band: 'g1-2' | 'g3-4', opts = {}) => withCatalogLesson(stored, band, opts) as unknown as Meta
+
+  it('Mattos G3-4 gets Storm Night with its own starter; G1-2 gets the 70-minute version', () => {
+    const g34 = forBand('g3-4', { school: 'mattos' })
+    expect(g34.slug).toBe('rooftop-drop')
+    expect(g34.starterUrl).toBe('/scratch-starters/rooftop-drop-mattos-g34-v1.sb3')
+    expect(g34.steps[0].title).toMatch(/Storm Night/)
+    expect(g34.minutes).toBe(60)
+    const g12 = forBand('g1-2', { school: 'mattos' })
+    expect(g12.starterUrl).toBe('/scratch-starters/rooftop-drop-v1.sb3')
+    expect(g12.minutes).toBe(70)
+    expect(g12.steps.map((s) => s.title)).toContain('Win at 5')
+  })
+
+  it('other schools, no school, and a child keeping base or retired work get the usual lessons', () => {
+    for (const opts of [{}, { school: 'sinnott' }, { school: null }, { school: 'mattos', keepBase: true }]) {
+      expect(forBand('g3-4', opts).starterUrl).toBe('/scratch-starters/rooftop-drop-v1.sb3')
+      expect(forBand('g3-4', opts).minutes).toBe(50)
+      expect(forBand('g1-2', opts).minutes).toBe(50)
+    }
+    const kept = withCatalogLesson(stored, 'g3-4', { school: 'mattos', keepRetired: true }) as unknown as Meta
+    expect(kept.slug).toBe('parcel-post')
+  })
+
+  it('tells a base-starter save from a Storm Night save', async () => {
+    const storm = { spriteNames: ['Parcel', 'Chimney', 'Wind Sock', 'Plane'] }
+    const rooftop = getGame('rooftop-drop')!
+    // A Storm Night project is never mistaken for base work...
+    expect(await classifyRetiredSave(storm, saveOf('tests/fixtures/coding-games/rooftop-drop-mattos-g34-solution.sb3'))).toBe('work')
+    expect(await classifyRetiredSave(storm, saveOf('public/scratch-starters/rooftop-drop-mattos-g34-v1.sb3'))).toBe('empty')
+    // ...and a base save lacks the Wind Sock, so it is classified against the base game.
+    expect(await classifyRetiredSave(storm, saveOf('tests/fixtures/coding-games/rooftop-drop-solution.sb3'))).toBe('other')
+    expect(await classifyRetiredSave(rooftop, saveOf('tests/fixtures/coding-games/rooftop-drop-solution.sb3'))).toBe('work')
+    expect(await classifyRetiredSave(rooftop, saveOf('public/scratch-starters/rooftop-drop-v1.sb3'))).toBe('empty')
+  })
+})

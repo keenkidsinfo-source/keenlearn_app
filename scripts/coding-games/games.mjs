@@ -11,6 +11,7 @@ import {
   and, bounce, broadcast, changeVar, changeY, forever, goToSprite, hide, moveSteps, repeat, touching, clearEffects, costumeFrom, costumeName, eq, glide, goTo, gt, ifElse, ifThen,
   keyPressed, lt, not, or, random, say, sayFor, setEffect, setVar, show, switchCostume, v, wait,
   waitUntil, whenClicked, whenFlag, whenKey, whenReceive,
+  changeX, pointDir, createCloneOf, whenCloneStarts, deleteClone, keyPressed as keyDown, repeatUntil, yPosition,
 } from './lib/sb3.mjs'
 
 // ── 1. Lantern Lookout ───────────────────────────────────────────────────────
@@ -352,6 +353,155 @@ export function g12Game(game) {
     sprites: game.sprites.map((s) => ({ ...s, scripts: game.g12.scripts[s.name] ?? [] })),
   }
 }
+
+// ── Mabel Mattos versions of Rooftop Drop (Week 15) ─────────────────────────
+// Mattos gets its own versions (src/lib/coding/games/rooftop-drop-mattos.ts).
+//
+// G1-2: the same starter and sprites, about 20 minutes longer and a little
+// harder: hit-or-miss with if/else, a Speed variable the chimney broadcast
+// turns up, and a plane that flies "repeat until Delivered = 5" then says
+// You win!. Delivered is reset in the Plane's own flag script, so the loop
+// never reads last game's 5 (the Plane's flag script runs first).
+export const rooftopDropMattosG12 = {
+  id: 'rooftop-drop-mattos-g12',
+  base: rooftopDrop,
+  variables: [{ name: 'Delivered', monitor: true }, { name: 'Speed', monitor: true }],
+  messages: ['new chimney'],
+  scripts: {
+    Parcel: [
+      [whenFlag(), hide()],
+      [whenKey('space'),
+        goToSprite('Plane'),
+        show(),
+        repeat(20, changeY(-10)),
+        ifElse(touching('Chimney'),
+          [changeVar('Delivered', 1),
+            sayFor('Delivered!', 1),
+            broadcast('new chimney')],
+          [sayFor('Missed!', 1)]),
+        hide()],
+    ],
+    Chimney: [
+      [whenFlag(), goTo(0, -50)],
+      [whenReceive('new chimney'), sayFor('Thank you!', 1), goTo(random(-180, 180), -50)], // the say is a bonus
+    ],
+    Plane: [
+      [whenFlag(),
+        setVar('Delivered', 0),
+        setVar('Speed', 5),
+        goTo(-160, 140),
+        repeatUntil(eq(v('Delivered'), 5), moveSteps(v('Speed')), bounce()),
+        say('You win!')],
+      [whenReceive('new chimney'), changeVar('Speed', 1)],
+    ],
+  },
+}
+
+// G3-4 "Storm Night": a harder game with its own starter (adds Wind Sock).
+// The arrow keys steer the Plane (forever-style key polling inside a referee
+// loop). Space makes a CLONE of the Parcel, so several parcels can fall at
+// once; each clone drifts by the Wind as it falls and is deleted after it
+// hits or misses. The Plane's flag script sets up every variable, then
+// broadcasts "start"; the Wind Sock and the Chimney start their loops on that
+// message, so nothing reads a variable before it is reset. The referee loop
+// ends on 10 deliveries, 0 lives or 0 seconds, sets Playing to 0 (which stops
+// the drops, the wind and the clock) and says win or lose.
+const stormPlaying = () => eq(v('Playing'), 1)
+export const rooftopStorm = {
+  slug: 'rooftop-drop-mattos-g34',
+  prefix: 'rs-',
+  backdrop: { name: 'Snowy Rooftops', svg: art.snowyRooftops },
+  variables: [
+    { name: 'Delivered', monitor: true },
+    { name: 'Lives', monitor: true },
+    { name: 'Time', monitor: true },
+    { name: 'Wind', monitor: true },
+    { name: 'Playing', monitor: false },
+  ],
+  messages: ['start', 'new chimney'],
+  sprites: [
+    {
+      name: 'Parcel',
+      costumes: [{ name: 'parcel', svg: art.parcelBox, cx: 20, cy: 20 }],
+      x: 0, y: 140, size: 100, direction: 90, rotationStyle: "don't rotate", visible: false,
+      scripts: [
+        [whenFlag(), hide()],
+        [whenCloneStarts(),
+          goToSprite('Plane'),
+          show(),
+          repeatUntil(or(touching('Chimney'), lt(yPosition(), -60)),
+            changeY(-8),
+            changeX(v('Wind'))),
+          ifElse(touching('Chimney'),
+            [changeVar('Delivered', 1),
+              broadcast('new chimney')],
+            [changeVar('Lives', -1)]),
+          deleteClone()],
+      ],
+    },
+    {
+      name: 'Chimney',
+      costumes: [{ name: 'chimney', svg: art.chimneyArt, cx: 32, cy: 38 }],
+      x: 0, y: -50, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: [
+        [whenFlag(), goTo(0, -50)],
+        [whenReceive('new chimney'), goTo(random(-180, 180), -50)],
+        [whenReceive('start'),
+          repeatUntil(or(eq(v('Playing'), 0), lt(v('Time'), 1)),
+            wait(1),
+            changeVar('Time', -1))],
+      ],
+    },
+    {
+      name: 'Wind Sock',
+      costumes: [
+        { name: 'calm', svg: art.windSockCalm, cx: 40, cy: 90 },
+        { name: 'right', svg: art.windSockRight, cx: 40, cy: 90 },
+        { name: 'left', svg: art.windSockLeft, cx: 40, cy: 90 },
+      ],
+      x: 214, y: -75, size: 100, direction: 90, rotationStyle: "don't rotate", visible: true,
+      scripts: [
+        [whenReceive('start'),
+          repeatUntil(eq(v('Playing'), 0),
+            setVar('Wind', random(-2, 2)),
+            ifElse(gt(v('Wind'), 0),
+              [switchCostume('right')],
+              [ifElse(lt(v('Wind'), 0),
+                [switchCostume('left')],
+                [switchCostume('calm')])]),
+            wait(3))],
+      ],
+    },
+    {
+      name: 'Plane',
+      costumes: [{ name: 'plane', svg: art.mailPlane, cx: 55, cy: 34 }],
+      x: 0, y: 140, size: 100, direction: 90, rotationStyle: 'left-right', visible: true,
+      scripts: [
+        [whenFlag(),
+          setVar('Delivered', 0),
+          setVar('Lives', 3),
+          setVar('Time', 60),
+          setVar('Playing', 1),
+          goTo(0, 140),
+          broadcast('start'),
+          repeatUntil(or(gt(v('Delivered'), 9), or(lt(v('Lives'), 1), lt(v('Time'), 1))),
+            ifThen(keyDown('right arrow'), pointDir(90), changeX(6)),
+            ifThen(keyDown('left arrow'), pointDir(-90), changeX(-6))),
+          setVar('Playing', 0),
+          ifElse(gt(v('Delivered'), 9),
+            [say('All 10 delivered! You win!')],
+            [say('Storm wins! Click the flag to try again.')])],
+        [whenKey('space'),
+          ifThen(stormPlaying(),
+            createCloneOf('Parcel'),
+            wait(0.5))],
+      ],
+    },
+  ],
+}
+
+/** School variants the build writes (see build-games.mjs). */
+export const VARIANT_BUILDS = { g12: [rooftopDropMattosG12], g34: [rooftopStorm] }
 
 /** Teaching order. */
 export const GAMES = [lanternLookout, rooftopDrop, moonSignal]

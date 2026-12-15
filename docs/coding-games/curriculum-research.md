@@ -96,3 +96,22 @@ projects are copied to `tests/fixtures/coding-games/historic/`.
 | Double-scoring was the recurring bug (Feast clones, Soccer goal) | Each game has an explicit guard (Ready/Listening flags, stop after win) |
 | Out-of-set opcodes appear in Soccer only | Winter solutions stay inside the translator set |
 | New concept per week: clones (W12), scrolling + lives (W13) | New concept per game: costume feedback (Lantern), if/else on costume name (Parcel), broadcast + ordered state (Moon) |
+
+## Mabel Mattos G3-4, Weeks 1–14 (calibration for Storm Night, Week 15)
+
+Teacher and curriculum material only (seed and patch scripts, teacher kits); no
+student projects were opened. Used to size a harder Week 15 game for Mattos
+G3-4 that still fits about 60 minutes (`src/lib/coding/games/rooftop-drop-mattos.ts`).
+
+| Status | Concepts (weeks) |
+|---|---|
+| Solid, practiced repeatedly | variables every week; lives/HP (W3–W6, W8, W10, W13); countdowns built from a variable + `wait 1` (W3, W4, W7, W9, W11); `forever` + `if key pressed?` polling (W4–W6, W8–W11, W13); `repeat until`; `pick random`; `touching`; `and`/`or` (W6, W8, W11, W15); win checks with `>` |
+| Emerging, once or twice or optional | clones (core only in W5; optional W6/W7); broadcast (W9, W11, W15); game-state variables (hasKey W11, optional Level W7); `sensing_timer` (optional W14/W15); `if/else` (W13 extras, W14); sensing "of" (W9) |
+| Never taught | lists, custom blocks, ask/answer, pen, join, clone-local variables |
+
+Signals: several weeks were cut for time (W1 15→8 steps, W8 enemy + lives
+moved to a challenge, W13 at its 25-step ceiling), so the harder game raises
+difficulty by combining solid concepts (key polling, lives, a variable
+countdown, an `or` referee condition) with one emerging concept taught in full
+(clones made from another sprite, deleted in one place), and no new territory.
+14 core steps + 4 challenges; first playable at step 5.

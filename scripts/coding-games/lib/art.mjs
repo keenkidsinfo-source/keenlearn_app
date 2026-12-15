@@ -323,3 +323,29 @@ export const chimneyArt = svg(64, 76, `
 <path d="M2 9Q12 0 22 5Q32 -1 42 5Q52 0 62 9V12H2Z" fill="#ffffff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
 <rect x="16" y="15" width="32" height="5" fill="${INK}" opacity="0.55"/>
 `)
+
+// Wind Sock (Storm Night, Mabel Mattos G3-4): a striped sock on a pole that
+// shows which way the wind blows. Rotation centre is the foot of the pole.
+const sockStripes = (dir) => {
+  // dir: 1 = blowing right, -1 = blowing left
+  const x0 = 40
+  const seg = (i) => {
+    const a = x0 + dir * (4 + i * 9)
+    const b = x0 + dir * (4 + (i + 1) * 9)
+    const h0 = 9 - i * 1.4
+    const h1 = 9 - (i + 1) * 1.4
+    return `<path d="M${a} ${14 - h0}L${b} ${14 - h1}L${b} ${14 + h1}L${a} ${14 + h0}Z" fill="${i % 2 ? '#ffffff' : '#e8452f'}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`
+  }
+  return [0, 1, 2, 3].map(seg).join('\n')
+}
+const windSock = (body) => svg(80, 90, `
+<rect x="37" y="6" width="6" height="84" rx="2" fill="#c9cdd6" stroke="${INK}" stroke-width="2.5"/>
+<circle cx="40" cy="6" r="4" fill="#ffd34d" stroke="${INK}" stroke-width="2"/>
+${body}
+`)
+export const windSockRight = windSock(sockStripes(1))
+export const windSockLeft = windSock(sockStripes(-1))
+export const windSockCalm = windSock(`
+<path d="M43 10L49 10L52 44L46 46Z" fill="#e8452f" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M44 22L50 21L51 32L45 33Z" fill="#ffffff" stroke="${INK}" stroke-width="1.5"/>
+`)

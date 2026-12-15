@@ -4,7 +4,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { GAMES, RETIRED_GAMES, currentGame, getGame, isRetiredSlug } from '@/lib/coding/games/catalog'
-import type { GameDefinition, GameStep } from '@/lib/coding/games/types'
+import type { Band, GameDefinition, GameStep } from '@/lib/coding/games/types'
+import { SCHOOL_VARIANTS, forSchool } from '@/lib/coding/games/variants'
 import { SUPPORTED_OPCODES } from '@/lib/coding/python/translate'
 
 // Content checks for the winter Scratch games: the lesson steps, the starter
@@ -59,6 +60,13 @@ const LABELS: Record<string, RegExp> = {
   motion_changeyby: /change y by \(/,
   looks_hide: /"hide"/,
   operator_and: /< > and < >/,
+  control_repeat_until: /repeat until </,
+  control_create_clone_of: /create clone of \(/,
+  control_start_as_clone: /when I start as a clone/,
+  control_delete_this_clone: /delete this clone/,
+  motion_pointindirection: /point in direction \(/,
+  motion_yposition: /\(y position\)/,
+  operator_or: /< < > or < > >|< > or < >/,
   // Optional challenges only (beyond the solution):
   looks_changesizeby: /change size by \(/,
   looks_setsizeto: /set size to \(/,
@@ -242,5 +250,98 @@ describe.each([...GAMES, ...RETIRED_GAMES].map((g) => [g.slug, g] as const))('%s
     expect(game.teacher.likelyMistake.length).toBeGreaterThan(0)
     expect(game.teacher.fix.length).toBeGreaterThan(0)
     expect(game.teacher.pythonMapping.length).toBeGreaterThanOrEqual(5)
+  })
+})
+
+// ── School variants (Mabel Mattos) ───────────────────────────────────────────
+// Same content rules as the catalog games, sized for their own class time:
+// G1-2 runs about 70 minutes, G3-4 is the harder Storm Night (about 60).
+
+const variantSolution = (id: string, band: Band): Project =>
+  JSON.parse(readFileSync(resolve(ROOT, `tests/fixtures/coding-games/${id}-${band === 'g1-2' ? 'g12' : 'g34'}-solution.project.json`), 'utf8'))
+
+describe.each(SCHOOL_VARIANTS.map((v) => [v.id, v] as const))('%s', (id, variant) => {
+  const base = getGame(variant.base)!
+  const game = forSchool(base, variant.school)
+
+  it('resolves for its school only', () => {
+    expect(game.variant).toBe(id)
+    expect(forSchool(base, 'sinnott')).toBe(base)
+    expect(forSchool(base, null)).toBe(base)
+    expect(game.title).toBe(base.title)
+  })
+
+  describe.each(Object.keys(variant.bands) as Band[])('%s', (band) => {
+    const lesson = variant.bands[band]!
+    const steps = lesson.steps
+    const sol = variantSolution(id, band)
+    const ops = opcodesOf(sol)
+    const optional = band === 'g1-2' ? /^Bonus:/ : /^Challenge:/
+    const spriteNames = lesson.spriteNames ?? base.spriteNames
+
+    it('taughtOpcodes is exactly what the solution uses, and the steps teach all of it', () => {
+      expect([...(lesson.taughtOpcodes ?? [])].sort()).toEqual(ops)
+      expect([...introduced(steps)].sort()).toEqual(ops)
+      for (const op of ops) expect(SUPPORTED_OPCODES.has(op), op).toBe(true)
+    })
+
+    it('is sized for its class time with the optional steps at the end', () => {
+      const core = lesson.stretchFrom! - 1
+      if (band === 'g1-2') {
+        expect(lesson.minutes).toBe(70)
+        expect(core).toBeGreaterThan(base.bands['g1-2'].stretchFrom! - 1)
+        expect(core).toBeLessThanOrEqual(14)
+      } else {
+        expect(lesson.minutes).toBe(60)
+        expect(core).toBeGreaterThanOrEqual(12)
+        expect(core).toBeLessThanOrEqual(16)
+        expect(steps.length - core).toBeGreaterThanOrEqual(4)
+        // Harder than the base G3-4 game: more kinds of blocks, and clones.
+        expect(ops.length).toBeGreaterThan(base.taughtOpcodes.length)
+        expect(ops).toContain('control_create_clone_of')
+      }
+      expect(lesson.firstPlayableAfter).toBeLessThanOrEqual(5)
+      for (const s of steps.slice(core)) expect(s.title).toMatch(optional)
+      for (const s of steps.slice(0, core)) expect(s.title).not.toMatch(/^(Bonus|Challenge|Stretch):/)
+    })
+
+    it('every step names its blocks and ends with a check', () => {
+      for (const s of steps) {
+        expect(s.text).toMatch(/Check:/)
+        for (const op of [...(s.introduces ?? []), ...(s.uses ?? [])]) {
+          expect(LABELS[op], `no label pattern for ${op}`).toBeDefined()
+          expect(s.text, `${s.title} should name ${op}`).toMatch(LABELS[op])
+        }
+        for (const op of s.uses ?? []) expect(SUPPORTED_OPCODES.has(op)).toBe(true)
+      }
+    })
+
+    it('names only real costumes, variables, messages and sprites', () => {
+      const costumes = new Set(sol.targets.slice(1).flatMap((t) => t.costumes.map((c) => c.name)))
+      const vars = new Set(Object.values(sol.targets[0].variables).map(([name]) => name))
+      const msgs = new Set(Object.values(sol.targets[0].broadcasts))
+      for (const s of steps) {
+        for (const [, name] of s.text.matchAll(/Make a Variable called ([A-Za-z]+)/g)) vars.add(name)
+        for (const [, name] of s.text.matchAll(/switch costume to \(([^)]+)\)/g)) expect(costumes, s.title).toContain(name)
+        for (const [, name] of s.text.matchAll(/(?:set|change) \[([A-Za-z]+)\] (?:to|by)/g)) expect(vars, s.title).toContain(name)
+        for (const [, name] of s.text.matchAll(/(?:receive|broadcast) \[([^\]]+)\]/g)) expect(msgs, s.title).toContain(name)
+      }
+      expect(sol.targets.slice(1).map((t) => t.name)).toEqual(spriteNames)
+    })
+
+    it('starts from its own zero-block starter, or the base game\'s', async () => {
+      const starterUrl = lesson.starterUrl ?? base.starterUrl
+      const { project } = await starterOf({ ...base, starterUrl })
+      expect(project.targets.slice(1).map((t) => t.name)).toEqual(spriteNames)
+      for (const t of project.targets) expect(Object.keys(t.blocks)).toEqual([])
+      expect(project.targets.map((t) => [t.name, t.costumes.map((c) => c.md5ext)])).toEqual(
+        sol.targets.map((t) => [t.name, t.costumes.map((c) => c.md5ext)]),
+      )
+      if (lesson.starterUrl) {
+        expect(lesson.starterUrl).toMatch(/-v\d+\.sb3$/)
+        // A save from the base starter must be told apart from one made from this starter.
+        expect(spriteNames.some((n) => !base.spriteNames.includes(n))).toBe(true)
+      }
+    })
   })
 })
