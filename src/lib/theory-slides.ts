@@ -1612,6 +1612,126 @@ const gingerbreadDeck: TheoryDeck = {
   ],
 }
 
+// ── Curtner Week 4 · Mini Fan · Motors + Circuits ───────────────────────────
+
+const miniFanDeck: TheoryDeck = {
+  gradeBand: 'both',
+  weekNumber: 4,
+  title: 'Mini Fan!',
+  subject: 'Motors & Circuits',
+  slides: [
+    {
+      emoji: '🌀',
+      color: 'orange',
+      title: 'What Are We Building?',
+      headline: 'A real electric fan you hold in your hand — press the button and feel the breeze!',
+      bullets: [
+        'A **motor** and **propeller** on top, sandwiched between two craft sticks.',
+        'A **9V battery** glued on the back of the handle and a **switch** on the front.',
+        'A decorated cardstock cover wraps the handle and hides all the wires.',
+        'Then the test: hold a tissue in front — your fan should blow it away!',
+      ],
+      tryThis: 'Watch the tissue in front of the demo fan — what do you think makes it fly?',
+    },
+    {
+      emoji: '⚙️',
+      color: 'blue',
+      title: 'The Motor: A Tiny Spinning Machine',
+      headline: 'Electricity goes in, spinning comes out!',
+      bullets: [
+        'Inside the motor are **magnets** fixed to the walls.',
+        'When electricity flows, the middle part becomes a magnet too.',
+        'Magnets **push each other** — so the middle spins and spins.',
+        'The metal rod sticking out is the **shaft** — the propeller sits on it and spins too.',
+      ],
+      vocab: { word: 'Motor', definition: 'A tiny spinning machine — electricity goes in, spinning comes out' },
+      tryThis: 'Point to the motor in your parts — can you find the shaft?',
+    },
+    {
+      emoji: '🏠',
+      color: 'green',
+      title: 'The Circuit: A Complete Loop',
+      headline: 'The battery is home. Electricity must make the full round trip!',
+      bullets: [
+        'Electricity leaves the battery, travels through the wires to the motor.',
+        'Then it **must come back home** into the battery — no shortcuts.',
+        'Break the loop anywhere and **everything stops** — no spinning at all.',
+        'That complete circle is called a **circuit**.',
+      ],
+      vocab: { word: 'Circuit', definition: 'A complete loop that electricity travels around' },
+      tryThis: 'Hold hands in a circle — that is a complete loop. One person lets go… broken! Everything stops.',
+    },
+    {
+      emoji: '🔘',
+      color: 'purple',
+      title: 'The Switch Is a Gate',
+      headline: 'Press the switch and the gate closes — electricity can flow!',
+      bullets: [
+        'The switch is a **gate** sitting in the loop.',
+        '**Press** it: gate closed, loop complete, fan ON.',
+        '**Let go**: gate open, loop broken, fan OFF.',
+        'One little gate controls the whole fan.',
+      ],
+      vocab: { word: 'Switch', definition: 'A gate in the circuit — press to close it, let go to open it' },
+      tryThis: 'Press and let go on the demo fan — on, off, on, off!',
+    },
+    {
+      emoji: '💡',
+      color: 'red',
+      title: 'Closed = ON, Open = OFF',
+      headline: 'Scientists call it a CLOSED circuit when it is ON — the opposite of a door!',
+      bullets: [
+        '**Closed circuit** = loop complete, electricity flows, fan ON.',
+        '**Open circuit** = loop broken, nothing flows, fan OFF.',
+        'A closed door blocks you — but a closed circuit **lets electricity through**.',
+        'It is backwards from doors, and that is the fun part to remember!',
+      ],
+      vocab: { word: 'Closed circuit', definition: 'A complete loop — electricity flows and the fan is ON' },
+      tryThis: 'Shout it out: I press the switch — closed or open? ON or OFF?',
+    },
+    {
+      emoji: '🛣️',
+      color: 'orange',
+      title: 'Red Road Out, Black Road Home',
+      headline: 'The red wire is the road out. The black wire is the road back home.',
+      bullets: [
+        '**Red** = electricity going out — from the battery, through the switch, to the motor.',
+        'The motor’s **blue** wire joins the **black** road coming back home to the battery.',
+        'Red always means **+** and black always means **−**, like road signs, so we never mix up the ends.',
+        'The colours are labels for us — electricity itself does not care!',
+      ],
+      tryThis: 'Trace the red road with your finger: battery, switch, motor. Now trace the road home.',
+    },
+    {
+      emoji: '💨',
+      color: 'blue',
+      title: 'Propeller Ramps Push Air',
+      headline: 'The blades are tilted like little ramps — spinning, they shove air forward. That is the breeze!',
+      bullets: [
+        'Flat blades would just stir the air around.',
+        '**Tilted** blades push air in one direction — right at your face!',
+        'Faster spin = stronger breeze.',
+        'The tissue test proves the air is really moving.',
+      ],
+      vocab: { word: 'Propeller', definition: 'Tilted blades that shove air forward when they spin' },
+      tryThis: 'Feel the breeze on your hand — now on your face. Where is it strongest?',
+    },
+    {
+      emoji: '🔬',
+      color: 'green',
+      title: 'You Are ENGINEERS!',
+      headline: 'Build it. Test it. Cover it. That’s engineering!',
+      bullets: [
+        '🌀 The **motor** spins when the loop is complete.',
+        '🔘 The **switch** is the gate: closed circuit ON, open circuit OFF.',
+        '🛣️ **Red** road out, **black** road home — blue joins the black road.',
+        '⚠️ Safety rule: **press, count to 5, let go and rest** — the motor gets warm if you hold it on.',
+      ],
+      tryThis: 'Build time! Glue station with your teacher — and remember, test your fan BEFORE the cover goes on.',
+    },
+  ],
+}
+
 // ── W13 Tri Fidget Spinner ────────────────────────────────────────────────────
 const fidgetSpinnerG12Deck: TheoryDeck = {
   gradeBand: 'g1-2',
@@ -1657,114 +1777,7 @@ const fidgetSpinnerG34Deck: TheoryDeck = {
   ],
 }
 
-// ── W14 · Paper Igloo ────────────────────────────────────────────────────────
-
-const paperIglooG12Deck: TheoryDeck = {
-  gradeBand: 'g1-2',
-  weekNumber: 14,
-  title: 'Paper Igloo!',
-  subject: 'Structures · Dome Shape · Engineering Design',
-  slides: [
-    {
-      emoji: '🏔️',
-      title: 'Your Challenge',
-      headline: 'Build a paper igloo dome that can hold the most weight!',
-      bullets: [
-        'Cut small paper rectangles — these are your "snow blocks"',
-        'Glue them in a ring for the base, then add layers on top',
-        'Each new layer tilts slightly INWARD — that is how the dome curves!',
-        'Close the top opening, let it dry, then test: how much weight can it hold? 🏆',
-      ],
-      color: 'blue',
-      tryThis: 'Look at your igloo from the side — do the walls curve in like a dome?',
-    },
-  ],
-}
-
-const paperIglooG34Deck: TheoryDeck = {
-  gradeBand: 'g3-4',
-  weekNumber: 14,
-  title: 'Paper Igloo!',
-  subject: 'Compression · Dome Geometry · Structural Engineering · Load Distribution',
-  slides: [
-    {
-      emoji: '🏔️',
-      title: 'The Engineering',
-      headline: 'A dome turns downward load into compression along its curved walls — one of the strongest shapes in construction.',
-      bullets: [
-        'Each layer shifts inward, and overlapping joints spread force sideways and downward instead of straight down',
-        'The curve converts vertical load into compressive force along the surface',
-        'This is why the Romans built domed roofs 2,000 years ago — and why igloo walls hold the weight of snow',
-        'Your challenge: tight overlapping joints, consistent inward tilt, and a precisely closed top',
-      ],
-      color: 'blue',
-      tryThis: 'Variable to test: uniform inward tilt on every layer vs. rushing the layers near the top.',
-    },
-  ],
-}
-
-// ── W15 · Face Mask Studio ───────────────────────────────────────────────────
-
-const faceMaskG12Deck: TheoryDeck = {
-  gradeBand: 'g1-2',
-  weekNumber: 15,
-  title: 'Face Mask Studio!',
-  subject: 'Mixing · Binding · Product Design · Packaging',
-  slides: [
-    {
-      emoji: '🌹',
-      title: 'Your Challenge',
-      headline: 'Make a mask recipe, then design the package that sells it!',
-      bullets: [
-        'Mix gram flour and rosewater into a thick paste — gram flour is the BINDER that holds it together',
-        'Spoon your mask into a souffle cup and put the lid on',
-        'Invent a brand name and draw a logo',
-        'Write your ingredient list — and one good thing about each ingredient',
-        'Build a package from cardstock or paper and show it off! 🏆',
-      ],
-      color: 'purple',
-      vocab: { word: 'Brand', definition: 'The name and look that make your product easy to recognise' },
-      tryThis: 'Can someone read your brand name from across the room?',
-    },
-  ],
-}
-
-const faceMaskG34Deck: TheoryDeck = {
-  gradeBand: 'g3-4',
-  weekNumber: 15,
-  title: 'Face Mask Studio!',
-  subject: 'Formulation · Binders · Branding · Packaging Engineering',
-  slides: [
-    {
-      emoji: '🧪',
-      title: 'Formulation',
-      headline: 'Every ingredient has a job — a good recipe is about getting the balance right.',
-      bullets: [
-        'Rosewater is the liquid: it adds scent and turns powder into a paste',
-        'Gram flour is the binder: its fine powder absorbs liquid and thickens the mixture',
-        'Adjust consistency a little at a time — too runny add flour, too crumbly add rosewater',
-        'Record your final ratio: it is part of your product story',
-      ],
-      color: 'purple',
-      vocab: { word: 'Binder', definition: 'An ingredient that holds other ingredients together' },
-    },
-    {
-      emoji: '📦',
-      title: 'Brand and Package',
-      headline: 'Great products pair a good formula with a strong brand and well-built packaging.',
-      bullets: [
-        'Brand name + logo + tagline: short, memorable, and fitted to your product',
-        'Label: full ingredient list, and a precise advantage for each ingredient',
-        'Plan a net (flat pattern) on copy paper, then build the final in cardstock',
-        'Check: snug fit, folds that line up, and a box that stands on its own',
-      ],
-      color: 'blue',
-      tryThis: 'Pitch your product in 30 seconds: brand, ingredients, and one design choice you are proud of.',
-    },
-  ],
-}
-
-export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, gingerbreadDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck, paperIglooG12Deck, paperIglooG34Deck, faceMaskG12Deck, faceMaskG34Deck]
+export const theoryDecks: TheoryDeck[] = [cableCarDeck, wellPulleyDeck, seesawDeck, balanceScaleDeck, marbleRunG12Deck, marbleRunG34Deck, paperFanG12Deck, paperFanG34Deck, parachuteG12Deck, parachuteG34Deck, catapultDeck, periscopeDeck, gingerbreadDeck, miniFanDeck, rubeGoldbergG12Deck, rubeGoldbergG34Deck, fidgetSpinnerG12Deck, fidgetSpinnerG34Deck]
 
 // Returns null if no deck exists for that week — caller should hide the Theory button
 export function getTheoryDeck(gradeBand: string, weekNumber: number): TheoryDeck | null {
