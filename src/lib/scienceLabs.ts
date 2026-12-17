@@ -1885,6 +1885,119 @@ export const scienceLabs: ScienceLab[] = [
     referenceVideo: '',
   },
 
+  // ── Week 15 — Instant Ice (Supercooled Water) ──────────────────────────────
+  {
+    id: 'w15-instant-ice',
+    date: '2026-12-17',
+    weekNumber: 15,
+    emoji: '🧊',
+    title: 'Instant Ice',
+    conceptShort: 'Supercooling · Freezing Point · Ice Crystals · Crystallization',
+    wowFactor: 'A bottle of water can be colder than ice and still be liquid — until one tap or one ice cube turns it to ice right before your eyes!',
+    kidExplanation:
+      'Water normally freezes at 32°F (0°C). But if water is very clean, very still, and has nothing to grab onto, it can get colder than 32°F and STILL stay liquid. That is called supercooling. The water is ready to freeze — it is just waiting for a starting point. Imagine water molecules as tiny building blocks floating around. When one tiny ice crystal forms, it gives the other blocks a pattern to follow. More and more blocks join in, and the whole bottle turns to ice in seconds! A tap on the bottle or a touch from an ice cube gives the water that starting point.',
+    vocab: [
+      { word: 'Freezing Point', definition: 'The temperature where water normally freezes: 32°F (0°C)', color: 'blue' },
+      { word: 'Supercooling', definition: 'When water stays liquid even though it is colder than its freezing point', color: 'purple' },
+      { word: 'Ice Crystals', definition: 'Tiny organized structures that form when water freezes', color: 'green' },
+      { word: 'Crystallization', definition: 'The process of forming crystals', color: 'orange' },
+      { word: 'Trigger', definition: 'Something that starts the freezing process, like a tap or an ice crystal', color: 'red' },
+    ],
+    realWorld: [
+      '🌧️ Freezing rain — raindrops can be supercooled and turn to ice the moment they hit a cold surface',
+      '✈️ Airplanes — supercooled water droplets in clouds can freeze onto wings, which is why planes have de-icing systems',
+      '🍦 Slushies and slush drinks — drinks cooled below freezing that turn slushy when you open or shake them',
+      '🏔️ Frost on windows — ice crystals spread across a surface from a starting point',
+      '❄️ Snowflakes — ice crystals that grow by water molecules joining a crystal pattern',
+    ],
+    materials: [
+      'Unopened plastic bottles of purified/distilled water (1 per demo, plus 1–2 spares)',
+      'Freezer (around 0°F / -18°C)',
+      'Ice cubes',
+      'Bowl or glass (to set upside down) and a tray',
+      'Clean glass for pouring',
+      'Timer',
+      'Prediction and observation sheets',
+    ],
+    setupNotes: [
+      'Put unopened plastic bottles of water in the freezer about 1.5 to 2 hours before class — do NOT shake or bump them',
+      'Use purified or distilled water if possible; very clean water supercools more reliably',
+      'Pull a bottle out GENTLY and check it: if it is still liquid, you are ready. If it already froze solid, it cannot be reliably reused',
+      'Prepare spares because timing varies by freezer — pull one first as a test',
+      'Ice tower setup: set a bowl or glass upside down on a tray, put an ice cube on top, then pour the supercooled water slowly onto the ice cube',
+    ],
+    sessionPlan: [
+      {
+        time: '0–5 min',
+        phase: 'The Mystery',
+        instructions: [
+          'Ask: "Imagine taking a bottle of water out of the freezer. It is colder than ice, but it is still liquid! What do you think will happen if we pour it over an ice cube?"',
+          'Big Question: "Can water be colder than freezing temperature and still remain liquid?"',
+          'Collect a few ideas on the board.',
+        ],
+      },
+      {
+        time: '5–10 min',
+        phase: 'Predictions',
+        instructions: [
+          'Students complete the prediction sheet: Will water below 32°F always freeze? What will happen when we pour it over an ice cube? Freeze immediately or slowly? What do you think triggers the freezing?',
+          'Take a class vote and have 2–3 students explain their reasoning.',
+        ],
+      },
+      {
+        time: '10–20 min',
+        phase: 'The Experiment',
+        instructions: [
+          'Show the bottle: it is still liquid, colder than ice. Remind students: heat boils and evaporates water; cold freezes it into ice.',
+          'Ice tower: place an ice cube on an upside-down bowl on a tray and pour the supercooled water slowly onto the ice cube. Watch the "ice mountain" grow.',
+          'Tap or pour: give a sealed bottle a sharp tap to watch it freeze inside, or pour it into a clean glass with an ice cube.',
+          'Have students watch closely and time how fast it freezes.',
+        ],
+      },
+      {
+        time: '20–30 min',
+        phase: 'Explain: What is Supercooling?',
+        instructions: [
+          'Water normally freezes at 32°F (0°C), but clean, still water can stay liquid below that — this is supercooling.',
+          'Use the building-block explanation: molecules float freely; when one ice crystal forms it gives the others a pattern to follow, and ice spreads quickly through the water.',
+          'Ask: What triggered the freezing? (the tap or the ice cube)',
+        ],
+      },
+      {
+        time: '30–40 min',
+        phase: 'Record and Reflect',
+        instructions: [
+          'Students record: what the water looked like before, what happened when it touched the ice, how quickly it froze, and what surprised them most.',
+          'Review the vocabulary: freezing point, supercooling, ice crystals, crystallization, trigger.',
+          'Emphasize: cold does not always mean frozen; water needs a starting point to freeze; freezing spreads.',
+        ],
+      },
+    ],
+    discussionQuestions: [
+      {
+        question: 'Can water be colder than 32°F (0°C) and still be liquid?',
+        answer: 'Yes. If water is very clean, still, and has nothing to start ice crystals, it can stay liquid below its freezing point. This is called supercooling.',
+      },
+      {
+        question: 'What made the supercooled water freeze so fast?',
+        answer: 'A trigger — a tap, a disturbance, or an ice crystal from the ice cube — gave the water molecules a starting point. Once one ice crystal formed, nearby molecules joined it and the freezing spread through the water.',
+      },
+      {
+        question: 'Why does the water not freeze right away in the freezer?',
+        answer: 'For water to freeze, tiny ice crystals need to start forming. Very clean, still water has no easy starting point, so it can stay liquid below freezing until something triggers it.',
+      },
+      {
+        question: 'What did you notice about how fast the ice formed?',
+        answer: 'Once the first ice crystal formed, the freezing spread quickly through the water — it looked almost instant.',
+      },
+    ],
+    scienceBehindIt:
+      'Water normally freezes at 0°C (32°F), but freezing requires ice crystals to begin forming. Very clean, still water can lack a nucleation site, so it can remain liquid below 0°C. This is called supercooling. Water molecules are always moving; tiny particles, impurities, or an existing ice crystal can provide a surface where ice formation begins. Tiny air bubbles may influence freezing too, but they are not necessarily the main trigger. When supercooled water is disturbed, or an ice crystal is introduced, stable ice crystals form and act as a template for nearby molecules to join the ice structure. The ice formation spreads rapidly through the water, making it appear to freeze instantly. The water does not become colder as it freezes: freezing releases a small amount of heat, called latent heat, into the surroundings.',
+    safetyNotes:
+      'Use plastic bottles only (never glass) and do not leave them in the freezer longer than needed — frozen bottles can burst or crack. Handle bottles gently so they do not freeze before the demo. The water is very cold: pour slowly and keep hands away from ice mountains if they feel painfully cold. Wipe up spills so floors do not become slippery.',
+    referenceVideo: 'https://www.youtube.com/watch?v=dGbhHX7WBu0',
+  },
+
 ]
 
 export const scienceLabGeneralTips: string[] = [

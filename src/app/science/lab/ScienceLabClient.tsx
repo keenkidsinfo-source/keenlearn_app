@@ -552,6 +552,24 @@ export function ScienceLabClient({
       : 'In your own words — how does changing the SIZE of a gear change how fast it spins? Use the words "gear ratio" or "teeth"!'
     reflectApplyQ      = 'Find ONE machine in your home or school that uses gears or wheels. Describe where it is and what job the gears do!'
     predictionCorrectIsDown = true
+  } else if (lab.title.toLowerCase().includes('instant ice') || lab.title.toLowerCase().includes('supercool') || lab.id.includes('instant-ice')) {
+    labAnimation       = null
+    setupCaption       = 'Watch the teacher take a bottle of water out of the freezer. It is colder than ice — but still liquid! What happens when it touches an ice cube?'
+    predictionQ        = isG12
+      ? 'The teacher pours very cold water, still liquid, onto an ice cube. What do you think will happen?'
+      : 'Water below 32°F (0°C) is poured over an ice cube. Will it freeze immediately, freeze slowly, or stay liquid — and what do you think triggers it?'
+    voteUp             = { emoji: '⚡', label: 'Freezes instantly!' }
+    voteSide           = { emoji: '🤔', label: "I'm not sure…" }
+    voteDown           = { emoji: '💧', label: 'Stays liquid / slow' }
+    observePlaceholder = 'What did YOUR EYES see? What did the water look like before? What happened when it touched the ice, and how fast?'
+    causePlaceholder   = 'Why do you think the water froze so fast? What gave it a starting point?'
+    reflectSurpriseQ   = 'What surprised you the most about the instant ice? 🧊'
+    reflectWonderQ     = 'What is ONE question you still have about freezing or ice crystals?'
+    reflectOwnQ        = isG12
+      ? 'In your own words — why did the water turn to ice when it touched the ice cube? Try the words "ice crystal" and "starting point"!'
+      : 'In your own words — how can water be colder than freezing and still stay liquid, and what makes it freeze instantly? Use the words "supercooled" and "ice crystal"!'
+    reflectApplyQ      = 'Where have you seen ice or frost start from one spot and spread? Describe it!'
+    predictionCorrectIsDown = false
   } else if (lab.title.toLowerCase().includes('rises') || lab.title.toLowerCase().includes('convection') || lab.id.includes('hot-rises')) {
     labAnimation       = null
     setupCaption       = isG12
